@@ -20,6 +20,7 @@
   <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script defer src="/site.js"></script>
+  <script defer src="/box-hop.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
@@ -153,59 +154,115 @@
       </div>
     </section>
 
-    <section class="chapter" aria-labelledby="ideas-title">
-      <h2 id="ideas-title">What would you ask?</h2>
+    <section class="chapter" id="examples" aria-labelledby="ideas-title">
+      <div class="ideas-bar">
+        <h2 id="ideas-title">What would you ask?</h2>
+        <div class="choices" role="group" aria-label="Sample conversations" hidden>
+          <button aria-pressed="true" aria-controls="game">Game</button>
+          <button aria-pressed="false" aria-controls="poster">Poster</button>
+          <button aria-pressed="false" aria-controls="pass">Find a file</button>
+        </div>
+      </div>
+
       <div class="examples">
-        <div class="choices" role="group" aria-label="Example tasks" hidden>
-          <button aria-pressed="true" aria-controls="trip">Travel</button>
-          <button aria-pressed="false" aria-controls="files">Files</button>
-          <button aria-pressed="false" aria-controls="dinner">Dinner</button>
+        <div class="chat-bar">
+          <img src="/obox.svg?v=4" width="34" height="34" alt="">
+          <div class="host">Mac mini <span>via Codex</span></div>
+          <span class="demo-label">Sample chat</span>
+          <button class="copy" title="Copy first message" aria-label="Copy prompt" hidden>
+            <svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy prompt</span>
+          </button>
         </div>
-        <div class="example" id="trip">
-          <div class="ask">
-            <h3>Pack for a weekend</h3>
-            <p>Make a carry-on checklist for two rainy days in Kyoto. Include a long walk and a visit to a temple.</p>
-          </div>
-          <div class="sample travel" role="img" aria-label="Example packing list for Kyoto with a compact umbrella, walking shoes and spare socks">
-            <div class="checklist paper" aria-hidden="true">
-              <div class="scenery"></div>
-              <b>Kyoto weekend</b>
-              <span>Compact umbrella</span>
-              <span>Walking shoes</span>
-              <span>Spare socks</span>
+
+        <article class="example" id="game" aria-label="Make a game">
+          <div class="mac-screen">
+            <div class="app-window">
+              <div class="app-title">Box Hop — Safari</div>
+              <button id="box-hop" disabled aria-label="Play Box Hop. Tap or press Space to jump. Jump twice to go higher.">
+                <canvas width="640" height="332" aria-hidden="true"></canvas>
+                <span class="game-cta">Box Hop</span>
+              </button>
             </div>
           </div>
-        </div>
-        <div class="example" id="files">
-          <div class="ask">
-            <h3>Sort your screenshots</h3>
-            <p>Group my desktop screenshots by month. Show me the folders you’d create before moving anything.</p>
-          </div>
-          <div class="sample files" role="img" aria-label="Example proposed folders for March, April and May with 12, 28 and 16 screenshots">
-            <div aria-hidden="true"><i></i>March<span>12 items</span></div>
-            <div aria-hidden="true"><i></i>April<span>28 items</span></div>
-            <div aria-hidden="true"><i></i>May<span>16 items</span></div>
-          </div>
-        </div>
-        <div class="example" id="dinner">
-          <div class="ask">
-            <h3>Split the bill</h3>
-            <p>Three of us shared dinner. Food was $84, drinks were $18 and we left a $12 tip. Make a receipt that shows what each of us owes.</p>
-          </div>
-          <div class="sample dinner" role="img" aria-label="Example dinner receipt totaling 114 dollars, or 38 dollars each">
-            <div class="receipt paper" aria-hidden="true">
-              <b>Dinner for three</b>
-              <span>Food <span>$84</span></span>
-              <span>Drinks <span>$18</span></span>
-              <span>Tip <span>$12</span></span>
-              <span>Total <span>$114</span></span>
-              <strong>Each <span>$38</span></strong>
+          <div class="conversation">
+            <div class="thread" role="log" aria-label="Game conversation" aria-live="polite">
+              <p class="me">Can you build me a game in Safari?</p>
+              <p>I opened Box Hop in Safari. Tap to jump over the rocks.</p>
+              <p class="me">Can I double jump?</p>
+              <p>Now you can. Tap again in midair.</p>
+              <p class="me follow" hidden>Make it nighttime.</p>
+              <p class="result" hidden>I added a moon and a sky full of stars.</p>
             </div>
           </div>
-        </div>
-        <button class="copy" hidden><svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy prompt</span></button>
+        </article>
+
+        <article class="example" id="poster" aria-label="Design a travel poster">
+          <div class="mac-screen" role="img" aria-label="Big Sur travel poster with a coastal bridge at sunset in Preview">
+            <div class="app-window">
+              <div class="app-title">Big Sur.pdf — Preview</div>
+              <div class="print">
+                <div class="coast"><b>BIG SUR</b><span>California</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="conversation">
+            <div class="thread" role="log" aria-label="Poster conversation" aria-live="polite">
+              <p class="me">Make a poster from my Big Sur photos.</p>
+              <p>I found a sunset shot of the bridge. What style do you want?</p>
+              <p class="me">Like a 1970s travel ad.</p>
+              <p>I saved it as Big Sur.pdf and opened it in Preview.</p>
+              <p class="me follow" hidden>Set the photo as your wallpaper.</p>
+              <p class="result" hidden>Done. The sunset fills my whole desktop.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="example" id="pass" aria-label="Find a boarding pass">
+          <div class="mac-screen" role="img" aria-label="Sample boarding pass from San Francisco to Tokyo. Boarding at 6:20 PM at gate G4.">
+            <div class="app-window">
+              <div class="app-title">Tokyo<span> copy</span>.pdf — Preview</div>
+              <div class="pass-sheet">
+                <div class="ticket">
+                  <div class="route">
+                    <b>SFO<small>San Francisco</small></b>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10h3L3 3h2l5 7h5l-1-9h2l4 9c5 0 5 4 0 4l-4 9h-2l1-9h-5l-5 7H3l2-7H2Z"/></svg>
+                    <b>HND<small>Tokyo</small></b>
+                  </div>
+                  <div class="ticket-info">
+                    <span>Flight<b>OB 42</b></span>
+                    <span>Boarding<b class="mark">6:20 PM</b></span>
+                    <span>Gate<b class="mark">G4</b></span>
+                    <span>Seat<b>8A</b></span>
+                  </div>
+                  <div class="stub">Sample boarding pass</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="conversation">
+            <div class="thread" role="log" aria-label="Boarding pass conversation" aria-live="polite">
+              <p class="me">Where did I save my boarding pass?</p>
+              <p>I found two in Downloads. Tokyo or Seattle?</p>
+              <p class="me">Tokyo. When do I board?</p>
+              <p>6:20 PM at gate G4. I opened the pass in Preview.</p>
+              <p class="me follow" hidden>Highlight the gate and time.</p>
+              <p class="result" hidden>I highlighted both on a copy. Your original is untouched.</p>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
+
+    <template id="suggestion">
+      <button class="suggestion">
+        <span></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+      </button>
+      <button class="restart" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-6v6h6"/></svg>
+        Reset sample chat
+      </button>
+    </template>
 
     <section class="chapter answers" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Before you start.</h2>

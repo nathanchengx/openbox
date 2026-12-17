@@ -120,37 +120,98 @@ for (const clip of document.querySelectorAll('.chapter video')) {
   tour.addEventListener('toggle', updatePlayback)
 }
 
+// The public page only plays scripted conversations. Nothing is sent to a Mac.
 const choices = document.querySelector('.choices')
 const copy = document.querySelector('.copy')
 const copyText = copy.querySelector('span')
-let timer
+let copyTimer
+
 function selectExample(button) {
   for (const choice of choices.querySelectorAll('button')) {
     const selected = button === choice
     choice.setAttribute('aria-pressed', String(selected))
     document.getElementById(choice.getAttribute('aria-controls')).hidden = !selected
   }
-  clearTimeout(timer)
+  clearTimeout(copyTimer)
   copyText.textContent = 'Copy prompt'
+  copy.classList.remove('copied')
 }
+
 for (const choice of choices.querySelectorAll('button')) {
   choice.onclick = () => selectExample(choice)
 }
 selectExample(choices.querySelector('button'))
 choices.hidden = copy.hidden = false
+
+for (const example of document.querySelectorAll('.example')) {
+  const thread = example.querySelector('.thread')
+  const follow = thread.querySelector('.follow')
+  const result = thread.querySelector('.result')
+  const screen = example.querySelector('.mac-screen')
+  const description = screen.getAttribute('aria-label')
+  const reply = result.textContent
+  const message = follow.textContent
+  const controls = document.getElementById('suggestion').content.cloneNode(true)
+  const send = controls.querySelector('.suggestion')
+  const reset = controls.querySelector('.restart')
+  send.querySelector('span').textContent = message
+  send.setAttribute('aria-label', 'Send sample message. ' + message)
+  thread.after(controls)
+
+  for (const line of thread.children) {
+    const speaker = document.createElement('span')
+    speaker.className = 'speaker'
+    speaker.textContent = line.classList.contains('me') ? 'You. ' : 'Mac mini. '
+    line.prepend(speaker)
+  }
+  send.onclick = () => {
+    if (!follow.hidden) return
+    result.lastChild.textContent = 'Working…'
+    follow.hidden = result.hidden = false
+    send.setAttribute('aria-disabled', 'true')
+    const scrollY = window.scrollY
+    setTimeout(() => {
+      example.classList.add('applied')
+      if (example.id === 'poster') screen.setAttribute('aria-label', 'Sunset at the Big Sur bridge as the Mac desktop wallpaper.')
+      if (example.id === 'pass') screen.setAttribute('aria-label', description + ' The time and gate are highlighted.')
+      result.lastChild.textContent = reply
+      reset.hidden = false
+      if (document.activeElement === send) reset.focus({ preventScroll: true })
+      send.hidden = true
+      // Keep the changed desktop in view on phones unless the visitor has scrolled away.
+      if (example.hidden || window.scrollY !== scrollY) return
+      const target = example.offsetHeight <= window.innerHeight ? example : screen
+      target.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'instant' : 'smooth' })
+    }, 550)
+  }
+  reset.onclick = () => {
+    example.classList.remove('applied')
+    if (description) screen.setAttribute('aria-label', description)
+    follow.hidden = result.hidden = true
+    send.hidden = false
+    send.removeAttribute('aria-disabled')
+    send.focus({ preventScroll: true })
+    reset.hidden = true
+  }
+}
+
 copy.onclick = async () => {
-  const prompt = document.querySelector('.example:not([hidden]) p')
-  clearTimeout(timer)
+  const message = document.querySelector('.example:not([hidden]) .me').lastChild
+  clearTimeout(copyTimer)
   try {
-    await navigator.clipboard.writeText(prompt.textContent)
+    await navigator.clipboard.writeText(message.textContent)
     copyText.textContent = 'Copied'
   } catch {
     const range = document.createRange()
-    range.selectNodeContents(prompt)
+    range.selectNodeContents(message)
     const selection = window.getSelection()
     selection.removeAllRanges()
     selection.addRange(range)
     copyText.textContent = 'Text selected. Copy to use.'
   }
-  timer = setTimeout(() => { copyText.textContent = 'Copy prompt' }, 2400)
+  copy.classList.add('copied')
+  copyTimer = setTimeout(() => {
+    copyText.textContent = 'Copy prompt'
+    copy.classList.remove('copied')
+  }, 2400)
 }
