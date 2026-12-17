@@ -4,20 +4,32 @@ Give Claude Code or Codex a Mac of its own. Send a task from your phone or lapto
 
 **One menu bar app for macOS. One browser on your network.** No Obox account, hosted relay, or controller install.
 
+[**Download Obox for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.0/Obox.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.0/Obox.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.0.zip)
+
+macOS 14+ · Apple silicon and Intel · MIT · Early access
+
 ![Obox in a browser with a Mac mini display on the left and a conversation on the right](docs/desktop.png)
 
 *Example session captured in Chrome with a simulated display and agent reply.*
 
 ## Get started
 
-Use a Mac running macOS 14 or later, on a trusted home or office network. For chat, install and sign in to [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview) on that Mac. Normal provider usage limits and charges apply.
+Use a Mac on a trusted network. The other device only needs a modern browser. No phone app or GitHub login is required for the direct download.
 
-1. **Install the driver.** [Download the source](https://github.com/nathanchengx/obox/archive/refs/heads/main.zip), unzip it, and double-click **Build Obox.command** with Xcode Command Line Tools installed. The script opens the app and shows it in Finder. You can move it to Applications.
+1. **Install the driver.** Open the disk image and drag **Obox Driver** into Applications. This preview uses an ad hoc signature and is not notarized by Apple. If macOS blocks the download, [build from source](#build-and-test) instead.
 2. **Start sharing.** Choose a project folder and network address. Select **Start sharing**. To try it on one computer, pick **This Mac only**.
 3. **Pair a browser.** On the same network, scan the QR code or open the displayed HTTPS address and enter the six digits. On first connection, check the self-signed certificate as described below.
 4. **Send a task.** Choose an agent and try “Summarize this project and tell me how to run its tests.” You can close the tab and return to the same session while sharing stays on.
 
-For a prebuilt test image, open the latest successful main build in [Actions](https://github.com/nathanchengx/obox/actions/workflows/check.yml) and download its **Obox-macOS** artifact while available. GitHub requires sign-in for artifacts. These are development builds with an ad hoc signature. They are not notarized by Apple. Build locally if Gatekeeper blocks a downloaded build.
+## Choose how to run it
+
+Choose **Agents** on the Mac before starting a session. The browser cannot change this setting.
+
+| Mode | What you need on the Mac |
+| --- | --- |
+| Installed agents | Sign in to [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview). Choose either available agent in the browser. Normal provider limits and charges apply. |
+| Codex + local Ollama model | Install the [open-source Codex CLI](https://github.com/openai/codex), start [Ollama](https://github.com/ollama/ollama), and choose a downloaded model that supports tools. Obox lists models from the local Ollama server on port 11434 and starts Codex with its OSS provider. No hosted AI plan is needed. |
+| Desktop only | No agent or model required. Enable **Share screen** to start. This mode hides chat and disables agent launches. |
 
 ## See and control the Mac
 
@@ -49,6 +61,8 @@ Obox shows the latest 40 messages in memory and resumes a separate CLI conversat
 
 ## Build and test
 
+Install Xcode Command Line Tools with `xcode-select --install` if needed. Unzip the [source archive](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.0.zip) and double-click **Build Obox.command** to compile and launch it, or use the terminal commands below.
+
 The Swift package uses macOS frameworks. Browser assets are plain HTML, CSS and JavaScript. No npm install is required.
 
 ```sh
@@ -59,8 +73,10 @@ swift test
 open "dist/Obox Driver.app"
 ```
 
+To create a universal image with a compatible Xcode toolchain, run `OBOX_UNIVERSAL=1 ./scripts/build.sh --dmg`. Find the image and checksum in `dist/`. To verify a downloaded build, put the image and checksum in the same directory and run `shasum -a 256 -c Obox.dmg.sha256` there.
+
 Tests use temporary directories, local CLI doubles and a loopback HTTPS server. They require no AI accounts or active screen capture. See [testing and troubleshooting](docs/guide.md) for manual checks and project structure.
 
 ## License
 
-[MIT](LICENSE). Codex and Claude Code are installed separately and have their own terms.
+The entire Obox driver, browser controller, desktop tools, tests, build scripts and icon source are [MIT licensed](LICENSE). Obox has no proprietary server component. macOS, optional third-party agents and models are separate and keep their own licenses.

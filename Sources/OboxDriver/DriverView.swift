@@ -58,9 +58,33 @@ struct DriverView: View {
                 HStack {
                     Label("Agents", systemImage: "terminal")
                     Spacer()
-                    Text(driver.agents.isEmpty ? "None detected" :
-                        driver.agents.map { $0 == "codex" ? "Codex" : "Claude Code" }.joined(separator: " · "))
-                        .foregroundStyle(.secondary)
+                    Menu {
+                        Button("Installed agents") { driver.mode = .installed }
+                        Button("Codex + local Ollama model…", action: driver.findModels)
+                            .disabled(!driver.agents.contains("codex"))
+                        Button("Desktop only") { driver.mode = .desktop }
+                    } label: {
+                        Text(driver.checkingModels ? "Checking…" : driver.modeLabel)
+                    }
+                    .fixedSize().disabled(driver.sharing || driver.starting || driver.checkingModels)
+                    .popover(isPresented: $driver.pickingModel) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Choose a local model").font(.headline)
+                            ScrollView {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    ForEach(driver.models, id: \.self) { model in
+                                        Button(model) {
+                                            driver.mode = .ollama(model)
+                                            driver.pickingModel = false
+                                        }
+                                    }
+                                }
+                            }.frame(height: min(185, CGFloat(driver.models.count) * 33))
+                        }.padding()
+                    }
+                }
+                if let model = driver.mode.model {
+                    Text(model).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Divider()
                 Toggle(isOn: Binding(get: { driver.screen }, set: { driver.setAccess(screen: $0, control: false) })) {
@@ -68,12 +92,12 @@ struct DriverView: View {
                 }
                 if driver.screen {
                     Toggle(isOn: Binding(get: { driver.control }, set: { driver.setAccess(screen: true, control: $0) })) {
-                        HStack { Label("Allow browser and agent control", systemImage: "cursorarrow"); Spacer() }
+                        HStack { Label(driver.mode == .desktop ? "Allow browser control" : "Allow browser and agent control", systemImage: "cursorarrow"); Spacer() }
                     }
                 }
             }.toggleStyle(.switch).controlSize(.small).padding(15)
                 .background(.background, in: RoundedRectangle(cornerRadius: 14))
-            if driver.agents.isEmpty {
+            if driver.agents.isEmpty && driver.mode != .desktop {
                 HStack {
                     Text("Install and sign in to").foregroundStyle(.secondary)
                     Link("Codex", destination: URL(string: "https://developers.openai.com/codex/cli/")!)
@@ -81,9 +105,11 @@ struct DriverView: View {
                     Link("Claude Code", destination: URL(string: "https://code.claude.com/docs/en/overview")!)
                 }
             }
-            Text(driver.control ?
+            Text(driver.mode == .desktop ?
+                 "Chat is off. Pair only a trusted browser. With control enabled, it can click and type anywhere on this Mac." :
+                 driver.control ?
                  "Control includes clicking and typing anywhere on this Mac. Agents can send screenshots to their AI provider." :
-                 "Pair only a trusted browser. It can run installed agents as you. An agent may access files outside the workspace.")
+                 "Pair only a trusted browser. It can run agents as you. An agent may access files outside the workspace.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if let error = driver.error {
                 Text(error).foregroundStyle(.red).font(.callout).fixedSize(horizontal: false, vertical: true)
@@ -97,7 +123,7 @@ struct DriverView: View {
                         .font(.body.bold()).frame(maxWidth: .infinity).padding(.vertical, 6)
                 }
                 .buttonStyle(.borderedProminent).tint(driver.sharing ? .red : orange)
-                .controlSize(.large).disabled(driver.starting)
+                .controlSize(.large).disabled(driver.starting || driver.checkingModels || (!driver.sharing && driver.mode == .desktop && !driver.screen))
             }
             HStack {
                 Toggle("Open at login", isOn: Binding(get: { driver.login }, set: driver.setLogin))

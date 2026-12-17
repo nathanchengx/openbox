@@ -45,6 +45,8 @@ final class Session {
     private struct Prompt: Decodable { let agent: String; let text: String }
     private struct State: Encodable {
         let host, workspace: String
+        let desktopOnly: Bool
+        let localModel: String?
         let agents: [String]
         let running, screen, control: Bool
         let messages: [ChatMessage]
@@ -147,6 +149,7 @@ final class Session {
             switch (req.method, req.path) {
             case ("GET", "/api/state"):
                 let state = State(host: host, workspace: runner.workspace.lastPathComponent,
+                                  desktopOnly: runner.mode == .desktop, localModel: runner.mode.model,
                                   agents: runner.available, running: runner.running,
                                   screen: canView, control: canControl, messages: runner.messages)
                 return send(.json(state))

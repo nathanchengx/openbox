@@ -1,8 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-swift build -c release
-bin="$(swift build -c release --show-bin-path)"
+build=(swift build -c release)
+if [[ "${OBOX_UNIVERSAL:-0}" == 1 ]]; then
+    build+=(--arch arm64 --arch x86_64)
+fi
+"${build[@]}"
+bin="$("${build[@]}" --show-bin-path)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 app="$tmp/Obox Driver.app"
@@ -11,6 +15,10 @@ swift scripts/icon.swift "$tmp/Obox.iconset"
 iconutil --convert icns "$tmp/Obox.iconset" --output "$app/Contents/Resources/Obox.icns"
 cp Resources/Info.plist "$app/Contents/"
 cp "$bin/OboxDriver" "$app/Contents/MacOS/"
+if [[ "${OBOX_UNIVERSAL:-0}" == 1 ]]; then
+    lipo "$app/Contents/MacOS/OboxDriver" -verify_arch arm64
+    lipo "$app/Contents/MacOS/OboxDriver" -verify_arch x86_64
+fi
 mkdir "$app/Contents/Resources/Web"
 cp Sources/OboxDriver/Web/{app.js,app.css,index.html} "$app/Contents/Resources/Web/"
 codesign --force --sign "${SIGN_IDENTITY:--}" --options runtime "$app"

@@ -12,6 +12,9 @@
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
+  <key>NSAppTransportSecurity</key><dict>
+    <key>NSAllowsLocalNetworking</key><true/>
+  </dict>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSLocalNetworkUsageDescription</key><string>Connect a paired browser directly to Obox Driver over your local network.</string>
   <key>NSScreenCaptureUsageDescription</key><string>Show the main display to your paired browser and, when you allow control, your agent.</string>

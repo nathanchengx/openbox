@@ -30,6 +30,44 @@ final class Driver: ObservableObject {
     @Published var running = false
     @Published var expiry = Date.distantPast
     @Published var agents: [String] = []
+    @Published var mode: AgentMode = {
+        let saved = UserDefaults.standard.data(forKey: "agentMode") ?? Data()
+        return (try? JSONDecoder().decode(AgentMode.self, from: saved)) ?? .installed
+    }() {
+        didSet {
+            UserDefaults.standard.set(try? JSONEncoder().encode(mode), forKey: "agentMode")
+            error = nil
+        }
+    }
+    @Published var models: [String] = []
+    @Published var checkingModels = false
+    @Published var pickingModel = false
+
+    var modeLabel: String {
+        switch mode {
+        case .desktop: return "Desktop only"
+        case .ollama: return "Codex + Ollama"
+        case .installed:
+            return agents.isEmpty ? "None detected" :
+                agents.map { $0 == "codex" ? "Codex" : "Claude Code" }.joined(separator: " · ")
+        }
+    }
+
+    func findModels() {
+        guard !sharing, !starting, !checkingModels else { return }
+        error = nil
+        checkingModels = true
+        Task { @MainActor in
+            defer { checkingModels = false }
+            do {
+                models = try await Ollama.localModels()
+                guard !models.isEmpty else { throw DriverError("No downloaded models found. Add a local model to Ollama first.") }
+                pickingModel = true
+            } catch {
+                self.error = (error as? DriverError)?.errorDescription ?? "Open Ollama on this Mac, then try again."
+            }
+        }
+    }
     @Published var login = SMAppService.mainApp.status == .enabled
     var url: String { "https://\(address.ip):\(Self.port)" }
 
@@ -116,7 +154,7 @@ final class Driver: ObservableObject {
 
     private func listen(_ identity: NetworkIdentity) throws {
         fingerprint = identity.fingerprint
-        let session = Session(runner: AgentRunner(workspace: workspace), desktop: desktop)
+        let session = Session(runner: AgentRunner(workspace: workspace, mode: mode), desktop: desktop)
         session.panelVisible = panelVisible
         session.shareScreen = screen
         session.allowControl = control
@@ -192,7 +230,7 @@ final class Driver: ObservableObject {
             }
             address = choices.first { !$0.usesSharedRange } ?? .loopback
         }
-        let found = (active?.runner ?? AgentRunner(workspace: workspace)).available
+        let found = AgentRunner(workspace: workspace).available
         if agents != found { agents = found }
         sync()
     }

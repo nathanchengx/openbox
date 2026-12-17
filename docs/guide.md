@@ -13,6 +13,12 @@
 | A build fails | Use a current macOS SDK and Swift 5.10 or later. Run `xcode-select --install` if the command line tools are missing. |
 | Server cannot start | Check that port 9437 is free on the selected address. After changing Wi-Fi, stop sharing and start again. |
 
+## Running with local inference
+
+Start Ollama with a downloaded model on the host and install Codex CLI. In the driver, open **Agents → Codex + local Ollama model** and choose the model. Only the Mac can change models. Obox launches Codex with `--oss --local-provider ollama --model` and that selection. The local model determines how well tools and screenshots work. Removing a model or stopping Ollama can interrupt the task. There is no automatic switch to a paid agent.
+
+Local inference does not prevent an agent from accessing internet resources through its tools. Use **Desktop only** to disable agent launches.
+
 ## Layout
 
 - `Driver.swift` and `DriverView.swift` own the menu bar app and explicit sharing controls.

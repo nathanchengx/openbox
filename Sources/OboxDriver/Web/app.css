@@ -226,9 +226,10 @@ dialog p { font-size: .95rem; margin: 6px 0 22px; }
 }
 @media (max-height: 600px) and (max-width: 620px) {
   #workspace:not(.expanded) .panes { grid-template: auto minmax(0, 1fr) / 1fr; }
-  #workspace:not(.expanded) .desktop .stage { height: 0; }
-  #workspace:not(.expanded) .hint { display: none; }
+  #workspace:not(.expanded, .desktop-only) .desktop .stage { height: 0; }
+  #workspace:not(.expanded, .desktop-only) .hint { display: none; }
 }
+#workspace.desktop-only .panes { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }

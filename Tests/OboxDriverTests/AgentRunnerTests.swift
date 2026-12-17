@@ -136,4 +136,28 @@ final class AgentRunnerTests: XCTestCase {
         XCTAssertEqual(runner.messages.last?.role, "error")
         XCTAssertFalse(runner.messages.last?.text.contains("private log") ?? true)
     }
+    func testOnlyHostCanChooseAgentMode() throws {
+        try install("codex", """
+        printf '%s' '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}'
+        """)
+        try install("claude", "exit 1")
+        runner = AgentRunner(workspace: folder, searchPaths: [folder.path], mode: .desktop)
+        XCTAssertEqual(runner.available, [])
+        XCTAssertThrowsError(try runner.start(agent: "codex", text: "no"))
+        XCTAssertThrowsError(try runner.start(agent: "claude", text: "no"))
+        let model = "local:4b"
+        runner = AgentRunner(workspace: folder, searchPaths: [folder.path], mode: .ollama(model))
+        XCTAssertEqual(runner.available, ["codex"])
+        XCTAssertThrowsError(try runner.start(agent: "claude", text: "no"))
+        try runner.start(agent: "codex", text: "hello")
+        waitForTask()
+        let flags = try file("flags")
+        XCTAssertTrue(flags.contains("--oss\n--local-provider\nollama\n--model\nlocal:4b"))
+        XCTAssertEqual(runner.messages.last?.text, "ok")
+    }
+
+    func testModelListSkipsCloudAndInvalidEntries() throws {
+        let catalog = Data(#"{"models":[{"name":"local:4b"},{"name":"remote","remote_host":"https://example.org"},{"name":"hosted:cloud"},{"name":"--flag"}]}"#.utf8)
+        XCTAssertEqual(try Ollama.names(from: catalog), ["local:4b"])
+    }
 }

@@ -139,14 +139,16 @@ async function refresh() {
     $('workspace').hidden = false;
     $('host').textContent = $('host').title = state.host;
     $('folder').textContent = $('folder').title = state.workspace;
-    renderConversation();
+    $('workspace').classList.toggle('desktop-only', !!state.desktopOnly);
+    $('conversation').hidden = !!state.desktopOnly;
+    if (!state.desktopOnly) renderConversation();
     updateActions();
     if (state.screen && !frameTimer && !document.hidden) nextFrame();
     if (!state.screen) {
       stopFrames();
-      showScreenNote('Show the desktop', 'Unlock the Mac, enable Share screen in Obox Driver, then close its window. You can still chat.');
+      showScreenNote('Show the desktop', 'Unlock the Mac, enable Share screen in Obox Driver, then close its window.' + (state.desktopOnly ? '' : ' You can still chat.'));
     }
-    if (entered && !matchMedia('(pointer: coarse)').matches) $('prompt').focus();
+    if (entered && !state.desktopOnly && !matchMedia('(pointer: coarse)').matches) $('prompt').focus();
   } catch (error) {
     if (version !== stateVersion) return;
     if (error.status === 401) {
@@ -195,8 +197,11 @@ async function action(name, data = {}) {
 
 function renderConversation() {
   const agent = $('agent');
-  const available = state.agents.filter(id => Object.hasOwn(names, id));
-  if (agent.dataset.options !== available.join()) {
+  const model = state.localModel || '';
+  names.codex = model ? 'Codex · Ollama' : 'Codex';
+  const available = state.agents.filter(id => model ? id === 'codex' : Object.hasOwn(names, id));
+  if (agent.dataset.options !== available.join() || agent.title !== model) {
+    agent.title = model;
     const old = agent.value;
     agent.replaceChildren(...available.map(id => new Option(names[id], id)));
     if (available.includes(old)) agent.value = old;
@@ -212,7 +217,7 @@ function renderConversation() {
   $('model').hidden = !available.length;
   $('working').hidden = !state.running;
   $('empty').hidden = state.messages.length > 0 || state.running;
-  const snapshot = JSON.stringify(state.messages);
+  const snapshot = JSON.stringify([model, state.messages]);
   if (snapshot === previousMessages) return;
   const stream = $('messages');
   const atEnd = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 70;
@@ -222,6 +227,7 @@ function renderConversation() {
     if (message.role !== 'user') {
       const author = document.createElement('strong');
       author.textContent = message.role === 'error' ? 'Task error' : (names[message.agent] || 'Agent');
+      if (model && message.role === 'assistant') author.title = model;
       item.append(author);
     }
     item.append(document.createTextNode(message.text));
@@ -238,7 +244,7 @@ function updateActions() {
   const blocked = busy || offline;
   $('disconnect').disabled = busy;
   $('agent').disabled = blocked || state.running;
-  $('prompt').disabled = offline || manual || !$('agent').value;
+  $('prompt').disabled = state.desktopOnly || offline || manual || !$('agent').value;
   $('prompt').placeholder = manual ? 'Release control to chat' : !$('agent').value ? 'No agent connected' : 'Ask ' + names[$('agent').value] + '…';
   $('submit').disabled = blocked || $('prompt').disabled || !$('prompt').value.trim();
   $('submit').hidden = state.running;
@@ -278,7 +284,7 @@ $('disconnect').onclick = () => {
     closedOffline = true;
     return reset('Connection lost. Stop sharing on the Mac to revoke browser access.');
   }
-  ask('Disconnect this browser?', 'This ends your session and stops the current task. You’ll need another code to reconnect.', 'Disconnect', () => {
+  ask('Disconnect this browser?', state.desktopOnly ? 'You’ll need another code to reconnect.' : 'This ends your session and stops the current task. You’ll need another code to reconnect.', 'Disconnect', () => {
     setManual(false);
     action('logout');
   });

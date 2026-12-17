@@ -1,6 +1,17 @@
 import Darwin
 import Foundation
 
+enum AgentMode: Equatable, Codable {
+    case installed
+    case desktop
+    case ollama(String)
+
+    var model: String? {
+        if case .ollama(let name) = self { return name }
+        return nil
+    }
+}
+
 struct ChatMessage: Codable {
     let role: String
     let text: String
@@ -23,6 +34,7 @@ private struct RunnerError: LocalizedError {
 /// and transcripts. Obox remembers the IDs it started, never the user's "last" session.
 final class AgentRunner {
     let workspace: URL
+    let mode: AgentMode
     var desktopServer: (() -> DesktopServer?)?
     private(set) var messages: [ChatMessage] = []
     private let paths: [String]
@@ -32,9 +44,18 @@ final class AgentRunner {
     private var discardResult = false
 
     var running: Bool { process != nil }
-    var available: [String] { ["codex", "claude"].filter { executable(for: $0) != nil } }
+    var available: [String] {
+        let names: [String]
+        switch mode {
+        case .installed: names = ["codex", "claude"]
+        case .desktop: names = []
+        case .ollama: names = ["codex"]
+        }
+        return names.filter { executable(for: $0) != nil }
+    }
 
-    init(workspace: URL, searchPaths: [String]? = nil) {
+    init(workspace: URL, searchPaths: [String]? = nil, mode: AgentMode = .installed) {
+        self.mode = mode
         self.workspace = workspace
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         let defaults = [
@@ -57,7 +78,7 @@ final class AgentRunner {
 
     func start(agent: String, text: String) throws {
         guard !running else { throw RunnerError("An agent is already working.") }
-        guard let executable = executable(for: agent) else {
+        guard available.contains(agent), let executable = executable(for: agent) else {
             throw RunnerError("Install Codex or Claude Code and sign in on the Mac first.")
         }
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, text.utf8.count <= 16_384 else {
@@ -144,6 +165,9 @@ final class AgentRunner {
     private func arguments(for agent: String, desktop: DesktopServer?) throws -> [String] {
         if agent == "codex" {
             var args = ["exec", "--skip-git-repo-check", "--ignore-user-config", "--sandbox", "workspace-write", "--json"]
+            if let model = mode.model {
+                args += ["--oss", "--local-provider", "ollama", "--model", model]
+            }
             if let desktop {
                 // JSON-escaped strings and arrays are also valid TOML. Forward environment
                 // variables by name only so their values never appear in the process list.
@@ -184,6 +208,10 @@ final class AgentRunner {
             if let session = result.session { sessions[agent] = session }
             append("assistant", reply, agent)
         } else {
+            if let model = mode.model {
+                append("error", "No reply from local Codex. Check that Ollama is running and \(model) is installed with tool support.", agent)
+                return
+            }
             let name = agent == "codex" ? "Codex" : "Claude Code"
             append("error", "\(name) returned no answer. Check its sign-in and usage limits on the Mac. Clear the conversation to start a new session.", agent)
         }
