@@ -253,6 +253,39 @@ final class AgentRunnerTests: XCTestCase {
         XCTAssertFalse(runner.messages.last?.text.contains("private log") ?? true)
     }
 
+    func testSuccessfulMCPClickAppearsInTheNextBrowserFrame() throws {
+        try install("codex", "exec /bin/sleep 60")
+        let desktop = FakeDesktop()
+        let session = Session(runner: runner, desktop: desktop)
+        let headers = ["cookie": "__Host-obox=" + (try pairBrowser(session))]
+        session.allowControl = true
+        let makeServer = try XCTUnwrap(runner.desktopServer)
+        var server: DesktopServer?
+        runner.desktopServer = { server = makeServer(); return server }
+        try runner.start(agent: "codex", text: "test")
+        let name = try XCTUnwrap(server?.environment["OBOX_PORT"])
+        let finished = expectation(description: "Agent click")
+        DispatchQueue.global().async {
+            let reply = DesktopTools.call(name, ["name": "click", "arguments": ["x": 0.3, "y": 0.7]])
+            XCTAssertNil(reply["isError"])
+            finished.fulfill()
+        }
+        wait(for: [finished], timeout: 3)
+        runner.stop()
+        // The turn may end before the browser polls for its next frame.
+        var response: Response?
+        session.handle(Request(method: "GET", path: "/api/frame", headers: headers, body: Data())) { response = $0 }
+        desktop.delayed?(Data([255, 216, 255]))
+        let pointer = try XCTUnwrap(response?.pointer)
+        XCTAssertEqual(pointer.clicks.count, 1)
+        let click = try XCTUnwrap(pointer.clicks.first)
+        XCTAssertTrue(click.agent)
+        XCTAssertEqual(click.x, 0.3)
+        XCTAssertEqual(click.y, 0.7)
+        XCTAssertEqual(click.count, 1)
+        waitForTask()
+    }
+
     func testPanelHidesHistoryAndLockStopsAnActiveTask() throws {
         try install("codex", "exec /bin/sleep 60")
         let desktop = FakeDesktop()

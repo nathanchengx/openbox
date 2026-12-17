@@ -86,6 +86,12 @@ final class Desktop {
     var hasControlPermission: Bool { CGPreflightPostEventAccess() }
     var canControl: Bool { canView && hasControlPermission }
 
+    // Sample only when an authorized browser frame is ready. No event monitors.
+    var pointer: PointerPosition? {
+        guard canView, let location = CGEvent(source: nil)?.location else { return nil }
+        return PointerPosition(location, in: CGDisplayBounds(CGMainDisplayID()))
+    }
+
     func requestView() { _ = CGRequestScreenCaptureAccess() }
     func requestControl() { _ = CGRequestPostEventAccess() }
 
@@ -137,7 +143,7 @@ final class Desktop {
         let scale = min(Double(filter.pointPixelScale), 1440 / Double(display.width), 1800 / Double(display.height))
         config.width = max(1, Int(Double(display.width) * scale))
         config.height = max(1, Int(Double(display.height) * scale))
-        config.showsCursor = true
+        config.showsCursor = false
         let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
         try Task.checkCancellation()
         let data = NSMutableData()

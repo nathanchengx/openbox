@@ -16,11 +16,11 @@ let stateTimer, frameTimer, noticeTimer;
 let previousMessages = '';
 const frame = $('frame');
 
-function notify(text) {
+function notify(text, duration = 5500) {
   clearTimeout(noticeTimer);
   $('notice-text').textContent = text;
   $('notice').hidden = !text;
-  if (text) noticeTimer = setTimeout(() => notify(''), 5500);
+  if (text) noticeTimer = setTimeout(() => notify(''), duration);
 }
 $('dismiss').onclick = () => notify('');
 
@@ -45,7 +45,7 @@ async function request(path, body, timeout = 8000) {
     const data = await res.json().catch(() => ({}));
     throw Object.assign(new Error(data.error || 'Request failed (' + res.status + ').'), { status: res.status });
   }
-  if (path === 'frame') return res.blob();
+  if (path === 'frame') return { blob: await res.blob(), pointer: res.headers.get('X-Obox-Pointer') };
   return res.status === 204 ? {} : res.json();
 }
 
@@ -348,6 +348,7 @@ function updateActions() {
   $('take-control').hidden = !state.control || !state.screen;
   $('take-control').disabled = blocked || frame.hidden;
   $('control-note').hidden = !state.screen || state.control;
+  cursorButton.hidden = !state.screen || offline || frame.hidden;
   $('expand-view').hidden = !state.screen && !$('workspace').classList.contains('expanded');
 }
 
@@ -380,10 +381,87 @@ $('clear-chat').onclick = () => ask('Clear conversation?', 'The messages in this
 $('disconnect').onclick = () => {
   if (offline) return disconnectOffline();
   ask('Disconnect this browser?', state.desktopOnly ? 'You’ll need another code to reconnect.' : 'This ends your session and stops the current task. You’ll need another code to reconnect.', 'Disconnect', () => {
-    setManual(false);
+    stopFrames();
     action('logout');
   });
 };
+
+const cursorButton = $('show-cursor');
+const layer = $('pointer-layer');
+const cursor = $('cursor');
+let showCursor = true, pointerTimer, lastClick = 0;
+try { showCursor = localStorage.getItem('obox.cursor') !== 'off'; } catch {}
+cursorButton.setAttribute('aria-pressed', String(showCursor));
+cursorButton.onclick = () => {
+  showCursor = !showCursor;
+  cursorButton.setAttribute('aria-pressed', String(showCursor));
+  try { localStorage.setItem('obox.cursor', showCursor ? 'on' : 'off'); } catch {}
+  clearPointer();
+  notify('Cursor and clicks ' + (showCursor ? 'shown' : 'hidden') + '. Control unchanged.', 1800);
+};
+
+function clearPointer() {
+  clearTimeout(pointerTimer);
+  layer.hidden = true;
+  cursor.removeAttribute('style');
+  $('clicks').replaceChildren();
+  // The next frame establishes a baseline so old clicks never replay on resume.
+  lastClick = null;
+}
+
+// Both input and feedback use the same centered object-fit: contain rectangle.
+function displayRect(image = frame) {
+  const rect = frame.getBoundingClientRect();
+  const scale = Math.min(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
+  const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+  return { width, height, left: rect.left + (rect.width - width) / 2, top: rect.top + (rect.height - height) / 2 };
+}
+function sizeLayer(image) {
+  const { width, height } = displayRect(image);
+  if (!width || !height) return clearPointer();
+  layer.style.width = width + 'px';
+  layer.style.height = height + 'px';
+}
+new ResizeObserver(() => { if (!layer.hidden) sizeLayer(frame); }).observe(frame);
+
+function validPoint(point) {
+  return point && Number.isFinite(point.x) && Number.isFinite(point.y) &&
+    point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1;
+}
+function position(element, point) {
+  element.style.left = point.x * 100 + '%';
+  element.style.top = point.y * 100 + '%';
+}
+function drawPointer(header, image, started) {
+  const remaining = 1200 - (performance.now() - started);
+  if (!showCursor || document.hidden || !state?.screen || frame.hidden || remaining <= 0 ||
+      !header || header.length > 4096) return clearPointer();
+  let point;
+  try { point = JSON.parse(atob(header)); } catch { return clearPointer(); }
+  if (!validPoint(point) || !Array.isArray(point.clicks) || point.clicks.length > 8) return clearPointer();
+
+  clearTimeout(pointerTimer);
+  pointerTimer = setTimeout(clearPointer, remaining);
+  layer.hidden = false;
+  sizeLayer(image);
+  if (layer.hidden) return;
+  position(cursor, point);
+  const baseline = lastClick === null;
+  if (baseline) lastClick = 0;
+  for (const click of point.clicks) {
+    if (!validPoint(click) || !Number.isSafeInteger(click.id) || click.id <= lastClick ||
+        (click.count !== 1 && click.count !== 2)) continue;
+    lastClick = click.id;
+    if (baseline) continue;
+    for (let i = 0; i < click.count; i++) {
+      const ring = document.createElement('span');
+      ring.className = i ? 'click-ring second' : 'click-ring';
+      position(ring, click);
+      $('clicks').append(ring);
+      setTimeout(() => ring.remove(), 800);
+    }
+  }
+}
 
 function showScreenNote(title, help) {
   $('screen-note').hidden = false;
@@ -392,6 +470,8 @@ function showScreenNote(title, help) {
 }
 function stopFrames() {
   frameVersion++;
+  clearPointer();
+  cursorButton.hidden = true;
   clearTimeout(frameTimer);
   frameTimer = null;
   setManual(false);
@@ -407,7 +487,7 @@ async function nextFrame() {
   const started = performance.now();
   let delay = 325;
   try {
-    const blob = await request('frame');
+    const { blob, pointer } = await request('frame');
     if (version !== frameVersion) return;
     if (!blob.size || blob.type !== 'image/jpeg') throw new Error();
     const image = new Image();
@@ -419,6 +499,7 @@ async function nextFrame() {
     frame.src = image.src;
     frame.hidden = false;
     $('screen-note').hidden = true;
+    drawPointer(pointer, image, started);
     updateActions();
   } catch (error) {
     if (version !== frameVersion) return;
@@ -505,13 +586,10 @@ frame.onkeydown = event => {
   event.preventDefault();
 };
 
-// Map only the visible portion of the aspect-fitted image, excluding letterboxing.
 function coordinates(event) {
-  const rect = frame.getBoundingClientRect();
-  const scale = Math.min(rect.width / frame.naturalWidth, rect.height / frame.naturalHeight);
-  const x = (event.clientX - rect.left - rect.width / 2) / (scale * frame.naturalWidth) + 0.5;
-  const y = (event.clientY - rect.top - rect.height / 2) / (scale * frame.naturalHeight) + 0.5;
-  return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y } : null;
+  const rect = displayRect();
+  const point = { x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height };
+  return validPoint(point) ? point : null;
 }
 let clickTimer, gesture, lastTap;
 frame.onpointerdown = event => {

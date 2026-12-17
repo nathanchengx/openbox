@@ -69,6 +69,7 @@ struct Response {
     let type: String
     let data: Data
     var cookie: String?
+    var pointer: PointerFrame?
 
     static func json<T: Encodable>(_ value: T, status: Int = 200) -> Response {
         Response(status: status, type: "application/json", data: (try? JSONEncoder().encode(value)) ?? Data())
@@ -88,6 +89,9 @@ struct Response {
                      "Cross-Origin-Opener-Policy: same-origin",
                      "Permissions-Policy: camera=(), microphone=(), geolocation=(), display-capture=()",
                      "Cross-Origin-Resource-Policy: same-origin", "X-Frame-Options: DENY", "Connection: close"]
+        if status == 200, type == "image/jpeg", let pointer, let metadata = try? JSONEncoder().encode(pointer) {
+            lines.append("X-Obox-Pointer: \(metadata.base64EncodedString())")
+        }
         if let cookie { lines.append("Set-Cookie: __Host-obox=\(cookie); Secure; HttpOnly; SameSite=Strict; Path=/" + (cookie.isEmpty ? "; Max-Age=0" : "")) }
         return Data((lines.joined(separator: "\r\n") + "\r\n\r\n").utf8) + data
     }

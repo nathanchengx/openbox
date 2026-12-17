@@ -57,6 +57,17 @@ followLink()
 
 // Each demo loops independently while visible. Remember a visitor’s manual pause.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const art = document.querySelector('.art')
+const cursor = art.querySelector('.cursor-toggle')
+function showCursor(show) {
+  art.classList.toggle('show-cursor', show)
+  cursor.setAttribute('aria-checked', String(show))
+}
+showCursor(!reducedMotion.matches)
+cursor.hidden = false
+cursor.onclick = () => showCursor(!art.classList.contains('show-cursor'))
+reducedMotion.addEventListener('change', () => showCursor(!reducedMotion.matches))
+
 for (const clip of document.querySelectorAll('.chapter video')) {
   const button = clip.closest('.step')?.querySelector('.switch')
   let visible = false

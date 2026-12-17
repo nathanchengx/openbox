@@ -2,9 +2,9 @@
 
 # Open Box
 
-Run Codex or Claude Code on your Mac. Send tasks from a phone or laptop on the same trusted private network. You only install Open Box on the Mac.
+Control your Mac with AI agents from a browser on the same trusted private network. Watch Codex or Claude Code click and type, or take over yourself. You only install Open Box on the Mac.
 
-[**Download Open Box for Mac**](https://github.com/nathanchengx/openbox/releases/download/v0.1.9/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/openbox/releases/download/v0.1.9/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.9.zip) · [Website](https://obox.dev)
+[**Download Open Box for Mac**](https://github.com/nathanchengx/openbox/releases/download/v0.1.10/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/openbox/releases/download/v0.1.10/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.10.zip) · [Website](https://obox.dev)
 
 macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
@@ -27,6 +27,8 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 3. Enter the six-digit code from the Mac and select **Connect**. If the four digits shown in the browser match those in the Driver, click **Approve** on the Mac within 60 seconds.
 
 The Driver window hides after pairing. Click Box Buddy in the menu bar to hide the desktop and chat history from the browser and block new tasks. An active task may continue. Close the window to resume.
+
+In the Desktop toolbar, **Show cursor and clicks** toggles the pointer and click highlights. This only changes your view.
 
 Try “Plan a day in Kyoto.” If you have both agents installed, you can switch between them in chat. Open Box uses the agent’s login on the Mac. Your plan’s limits and any usage charges apply.
 

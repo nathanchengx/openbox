@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fbfbf9">
-  <title>obox.dev — Your Mac, in your browser</title>
-  <meta name="description" content="Run Claude Code or Codex on your Mac. Send tasks, see the desktop, and take control from a browser on your network. Free and open source.">
+  <title>obox.dev — Control your Mac with AI agents</title>
+  <meta name="description" content="Control your Mac with AI agents from a browser on your network. Watch your agent click and type, or take over yourself. Free and open source.">
   <link rel="canonical" href="https://obox.dev/">
   <meta property="og:url" content="https://obox.dev/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="obox.dev — Your Mac, in your browser">
-  <meta property="og:description" content="Send tasks to Codex or Claude Code and control your Mac from a phone or laptop on the same network. Free and open source.">
-  <meta property="og:image" content="https://obox.dev/preview.png?v=5">
+  <meta property="og:title" content="obox.dev — Control your Mac with AI agents">
+  <meta property="og:description" content="Watch your agent click and type on your Mac. Take over from any browser on your network. Free and open source.">
+  <meta property="og:image" content="https://obox.dev/preview.png?v=6">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -39,20 +39,75 @@
 
     <div class="hero">
       <div class="intro">
-        <h1>Your Mac,<br>in your browser<span>.</span></h1>
-        <p>Send tasks to Codex or Claude&nbsp;Code. Control your Mac from any device on the same network.</p>
+        <h1>Control your Mac<br>with AI agents<span>.</span></h1>
+        <p>Guide your agent from any browser on your network. Watch it click and type, or take over yourself.</p>
         <div class="actions">
-          <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.9/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+          <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.10/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
           <a class="tour" href="https://github.com/nathanchengx/openbox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
       </div>
-      <img class="art" src="/devices.svg?v=5" width="640" height="540" fetchpriority="high" alt="A phone connected to a Mac mini over Wi-Fi, showing the Mac desktop and a chat with Codex.">
+      <div class="art">
+        <img src="/devices.svg?v=6" width="640" height="540" fetchpriority="high" alt="Open Box on a phone showing an agent organizing screenshots on a Mac mini.">
+        <svg class="agent-preview" viewBox="0 0 640 540" aria-hidden="true">
+          <defs>
+            <g id="folder">
+              <path fill="#2d95eb" d="M0 2Q0 0 2 0H9L12 3H22Q24 3 24 5V17Q24 19 22 19H2Q0 19 0 17Z"/>
+              <rect x=".6" y="5" width="22.8" height="12" rx="1" fill="white"/>
+              <rect y="6" width="24" height="13" rx="1.6" fill="url(#folder-blue)"/>
+            </g>
+            <linearGradient id="folder-blue" x2="0" y2="1">
+              <stop stop-color="#88deff"/><stop offset="1" stop-color="#3ba9fc"/>
+            </linearGradient>
+            <g id="photo">
+              <rect width="26" height="18" rx="1.5" fill="currentColor"/>
+              <circle cx="17" cy="5.7" r="3" fill="#fff6cc"/>
+              <path d="M0 11 7 6 17 13 23 10 26 13V18H0Z" fill="#30245b" opacity=".6"/>
+            </g>
+            <clipPath id="demo-bounds"><rect width="176" height="101" rx="3"/></clipPath>
+          </defs>
+          <!-- Match the phone screen's projection in devices.svg. -->
+          <g transform="matrix(.935 -.248 0 1 417 80)">
+            <path class="preview-tool" transform="translate(150 75) scale(.57)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8 8 13 5-5.6 2.4L13 21zM8 2v2M2 8h2M3.5 3.5l1.4 1.4M12 5l1.6-1.6M5 12l-1.6 1.6"/>
+            <g transform="translate(14 96)" clip-path="url(#demo-bounds)">
+              <g fill="white" font-family="Arial, sans-serif" text-anchor="middle" font-size="6.5" font-weight="600">
+                <use href="#folder" x="124" y="18"/>
+                <text x="136" y="45">Screenshots</text>
+              </g>
+              <g class="demo-window" font-family="Arial, sans-serif" font-size="7" fill="#242424" text-anchor="middle">
+                <rect x="18" y="14" width="140" height="73" rx="5" fill="#31102f" opacity=".22"/>
+                <rect x="18" y="12" width="140" height="72" rx="5" fill="white"/>
+                <circle cx="26" cy="20" r="2.5" fill="#ff6059"/>
+                <circle cx="34" cy="20" r="2.5" fill="#ffbd42"/>
+                <circle cx="42" cy="20" r="2.5" fill="#27c841"/>
+                <path d="M18 28h140" stroke="#e8e8e8" stroke-width=".8"/>
+                <g class="months">
+                  <text x="88" y="23" font-weight="600">Screenshots</text>
+                  <use href="#folder" x="34" y="39"/><use href="#folder" x="76" y="39"/><use href="#folder" x="118" y="39"/>
+                  <text x="46" y="69">April</text><text x="88" y="69">May</text><text x="130" y="69">June</text>
+                </g>
+                <g class="photos">
+                  <text x="88" y="23" font-weight="600">May</text>
+                  <use href="#photo" x="33" y="40" color="#ffad6a"/><use href="#photo" x="75" y="40" color="#a3d6ff"/><use href="#photo" x="117" y="40" color="#e796b8"/>
+                  <text x="46" y="69">May 3</text><text x="88" y="69">May 7</text><text x="130" y="69">May 9</text>
+                </g>
+              </g>
+              <g class="demo-pointer">
+                <circle class="click-ring" r="15" fill="#ff7b27" fill-opacity=".19" stroke="#ff6c15" stroke-width="2"/>
+                <path class="arrow" d="M0 0 2 20 7 15 11 23 15 21 11 13 18 12Z" fill="#ff5d11" stroke="white" stroke-linejoin="round" stroke-width="1.8"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <button class="cursor-toggle" role="switch" aria-checked="true" aria-label="Show cursor and clicks in the preview" hidden>
+          <span class="toggle-track" aria-hidden="true"></span>Show cursor
+        </button>
+      </div>
     </div>
 
     <div class="compat">
       <span>macOS 14+ <span aria-hidden="true">·</span> Apple silicon &amp; Intel</span>
       <nav aria-label="Project">
-        <a href="https://github.com/nathanchengx/openbox/releases/tag/v0.1.9">v0.1.9 preview</a>
+        <a href="https://github.com/nathanchengx/openbox/releases/tag/v0.1.10">v0.1.10 preview</a>
         <a href="https://github.com/nathanchengx/openbox#readme">Guide <svg aria-hidden="true"><use href="#up-right"/></svg></a>
       </nav>
     </div>
@@ -171,7 +226,7 @@
         <details>
           <summary>What can the browser and AI see?</summary>
           <p>Screen Recording is required to pair. The paired browser can see your main display. Open Box doesn’t sandbox agents. They run as your Mac user and may access files even when desktop control is off. Hosted AI providers may receive prompts, file contents and screenshots.</p>
-          <p>To let the browser and agents click and type anywhere on your Mac, allow <strong>Mouse and keyboard</strong> and grant Accessibility. This is optional. Turn it off to revoke control immediately.</p>
+          <p>To let the browser and agents click and type anywhere on your Mac, allow <strong>Mouse and keyboard</strong> and grant Accessibility. This is optional. Turn it off to revoke control immediately. The cursor icon in the browser only hides or shows the pointer and click highlights.</p>
         </details>
         <details>
           <summary>How do I stop sharing?</summary>
@@ -186,7 +241,7 @@
     <img src="/obox.svg?v=4" alt="" width="68" height="68">
     <h2>Get Open Box.</h2>
     <div class="actions">
-      <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.9/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+      <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.10/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
       <a class="tour" href="https://github.com/nathanchengx/openbox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
     </div>
     <nav aria-label="More links">
@@ -217,16 +272,16 @@
       <figure hidden>
         <div class="preview"><img loading="lazy" src="/phone.png?v=5" alt="A request for a Kyoto itinerary and a simulated Codex reply"></div>
         <figcaption>
-          <h3>Send a task</h3>
+          <h3>Guide your agent</h3>
           <p>Sign in to <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> on the Mac. Your plan’s limits and usage charges apply.</p>
-          <p>Type a task in the browser. Codex is selected by default. If both agents are installed, you can switch here.</p>
+          <p>Tell your agent what to do on the Mac. You can switch between Codex and Claude Code here if both are installed.</p>
         </figcaption>
       </figure>
       <figure hidden>
         <div class="preview"><img loading="lazy" src="/desktop.png?v=5" alt="A simulated Mac desktop with the completed itinerary next to the chat"></div>
         <figcaption>
           <h3>See your Mac’s screen</h3>
-          <p>Opening the Driver window hides the desktop and chat history from the browser and blocks new tasks. An active task may continue. Close the window to resume.</p>
+          <p>Watch the cursor move and see a ring where your agent clicks. Use the cursor icon next to Expand to hide or show both. This only changes your view.</p>
           <p>For clicks and typing, click <strong>Allow</strong> next to <strong>Mouse and keyboard</strong> and grant Accessibility. Close the Driver window and select <strong>Take control</strong> in the browser.</p>
         </figcaption>
       </figure>

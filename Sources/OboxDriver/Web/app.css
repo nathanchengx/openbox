@@ -128,8 +128,42 @@ p { color: var(--muted); }
 #keys button { min-width: 34px; padding: 6px; }
 #type-text { padding: 6px 8px; min-width: 0; flex: 1; }
 #take-control[aria-pressed=true] { color: var(--rust); background: #fff4ec; border-color: #ffc9ae; }
+#show-cursor .icon { width: 20px; height: 20px; }
+#show-cursor[aria-pressed=true] { color: var(--rust); background: #fff4ec; box-shadow: inset 0 0 0 1px #ffc9ae; }
+#show-cursor[aria-pressed=true] .icon { fill: var(--orange); }
 .manual #frame { cursor: crosshair; touch-action: none; -webkit-touch-callout: none; }
 .manual .stage::after { position: absolute; content: ""; inset: 0; pointer-events: none; border: 2px solid var(--orange); }
+
+/* The overlay fits the image, leaving letterbox margins untouched. */
+#pointer-layer { position: absolute; inset: 0; margin: auto; pointer-events: none; overflow: hidden; --glide: 120ms; }
+#cursor {
+  position: absolute;
+  width: clamp(19px, 2.2vw, 28px);
+  transform: translate(-8.333%, -8.333%);
+  transition: left var(--glide) ease-out, top var(--glide) ease-out;
+  fill: var(--orange);
+  stroke: white;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px #0009);
+}
+.click-ring {
+  position: absolute;
+  width: clamp(34px, 4vw, 54px);
+  aspect-ratio: 1;
+  border: 3px solid var(--orange);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px white, inset 0 0 0 1px white, 0 1px 6px #0007;
+  background: #fc651c24;
+  opacity: 0;
+  animation: ripple 520ms ease-out var(--glide);
+}
+.click-ring.second { animation-delay: calc(var(--glide) + 145ms); }
+@keyframes ripple {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(.25); }
+  45% { opacity: .95; }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
 
 /* Conversation */
 #messages { flex: 1; min-height: 0; padding: 0 4px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
@@ -216,6 +250,10 @@ dialog p { font-size: .95rem; margin: 6px 0 22px; }
   .host { margin-left: 10px; }
   .panes:has(.hint:not([hidden])) { grid-template-rows: min(46dvh, calc(58vw + 84px)) minmax(0,1fr); }
 }
+@media (max-width: 375px) {
+  .bar h2 .icon, #take-control .icon { display: none; }
+  .bar { padding-left: 10px; gap: 2px; }
+}
 @media (max-height: 560px) {
   .topbar { height: 48px; }
   .bar { height: 42px; }
@@ -236,4 +274,6 @@ dialog p { font-size: .95rem; margin: 6px 0 22px; }
 #workspace.expanded .desktop { border-radius: 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  .click-ring { opacity: 1; transform: translate(-50%, -50%) scale(.8); }
+  .click-ring.second { transform: translate(-50%, -50%) scale(.45); }
 }

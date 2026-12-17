@@ -48,7 +48,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 
 .hero { display: grid; grid-template-columns: 50% 50%; align-items: center; padding: 14px 0 30px; }
 h1 {
-  font-size: min(5.76vw, 78px);
+  font-size: min(5.22vw, 70px);
   line-height: 1.04;
   font-weight: 610;
   letter-spacing: -.056em;
@@ -72,7 +72,58 @@ p { color: var(--muted); line-height: 1.55; letter-spacing: -.016em; text-wrap: 
 .primary:hover { background: #383936; color: white; }
 .tour { gap: 7px; }
 .tour svg { width: 18px; height: 18px; }
-.art { width: 105%; height: auto; max-height: 69svh; object-fit: contain; }
+.art { position: relative; width: 105%; max-height: 69svh; }
+.art > img { width: 100%; height: auto; max-height: inherit; object-fit: contain; }
+.agent-preview { stroke: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cursor-toggle {
+  position: absolute;
+  top: 88%;
+  left: 31%;
+  transform: translate(-50%, -50%);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 510;
+  letter-spacing: -.02em;
+  color: var(--muted);
+}
+.toggle-track { display: block; width: 29px; padding: 2px; border-radius: 16px; background: #b0b1ac; }
+.toggle-track::before { content: ""; display: block; width: 13px; height: 13px; background: white; border-radius: 50%; }
+.cursor-toggle[aria-checked=true] .toggle-track { background: var(--orange); }
+.cursor-toggle[aria-checked=true] .toggle-track::before { transform: translateX(12px); }
+.preview-tool { stroke: var(--muted); }
+.show-cursor .preview-tool { stroke: var(--orange); }
+.demo-pointer, .photos { opacity: 0; }
+.show-cursor .demo-pointer { opacity: 1; animation: point 7s ease-in-out infinite; }
+.show-cursor .arrow { filter: drop-shadow(0 1px 1px #34213677); animation: press 7s ease-out infinite; }
+.show-cursor .click-ring { animation: click 7s ease-out infinite; }
+.show-cursor .demo-window { animation: folder-window 7s ease-out infinite; transform-origin: 136px 28px; }
+.show-cursor .months { animation: folders 7s step-end infinite; }
+.show-cursor .photos { animation: pictures 7s step-end infinite; }
+@keyframes point {
+  0%, 6%, 95%, 100% { transform: translate(58px,57px); }
+  20%, 32% { transform: translate(136px,28px); }
+  44%, 58% { transform: translate(88px,49px); }
+  73%, 83% { transform: translate(26px,20px); }
+}
+@keyframes press {
+  0%, 21%, 25%, 45%, 49%, 74%, 78%, 100% { transform: scale(1); }
+  22%, 46%, 75% { transform: scale(.78); }
+}
+@keyframes click {
+  0%, 22%, 46%, 75% { opacity: 0; transform: scale(.18); }
+  22.1%, 46.1%, 75.1% { opacity: 1; transform: scale(.18); }
+  30%, 54%, 83%, 100% { opacity: 0; transform: scale(1.4); }
+}
+@keyframes folder-window {
+  0%, 23%, 79%, 100% { opacity: 0; transform: translateY(2px); }
+  27%, 76% { opacity: 1; transform: translateY(0); }
+}
+@keyframes folders { 0%, 82% { opacity: 1; } 47% { opacity: 0; } }
+@keyframes pictures { 0%, 82% { opacity: 0; } 47% { opacity: 1; } }
 .compat { font-size: 13px; color: var(--muted); letter-spacing: -.01em; min-height: clamp(74px, 10svh, 108px); }
 .compat span span { padding: 0 4px; }
 nav { gap: 24px; }
@@ -111,7 +162,7 @@ summary { font-size: 14px; letter-spacing: -.015em; }
 @media (max-width: 850px) {
   :root { --pad: 6vw; }
   .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: clamp(20px, 4.8svh, 46px); padding: 34px 0 20px; align-content: center; }
-  h1 { font-size: min(11.7vw, 68px); }
+  h1 { font-size: min(10.45vw, 68px); }
   .intro p { font-size: clamp(16px, 3.9vw, 19px); margin: 19px auto 0; line-height: 1.5; }
   .actions { margin-top: 24px; justify-content: center; gap: 24px; }
   .actions a { min-height: 48px; font-size: 15px; }
@@ -246,7 +297,6 @@ summary { font-size: 14px; letter-spacing: -.015em; }
   background: white;
   flex: none;
 }
-.verify { white-space: nowrap; }
 .step p { font-size: clamp(15px, 1.21vw, 17px); margin: 10px 0 30px; }
 .step video {
   margin-top: auto;

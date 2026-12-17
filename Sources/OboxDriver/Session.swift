@@ -85,11 +85,15 @@ protocol DesktopService: AnyObject {
     func requestControl()
     var canView: Bool { get }
     var canControl: Bool { get }
+    var pointer: PointerPosition? { get }
     func frame(_ completion: @escaping (Data?) -> Void)
     func send(_ input: DesktopInput) throws
 }
 
-extension DesktopService { func invalidateFrames() {} }
+extension DesktopService {
+    var pointer: PointerPosition? { nil }
+    func invalidateFrames() {}
+}
 extension Desktop: DesktopService {}
 
 final class Session {
@@ -111,7 +115,10 @@ final class Session {
     private(set) var pairing = Pairing()
     private(set) var browserHost: String?
     var panelVisible: () -> Bool = { false }
-    var allowControl = false
+    var allowControl = false {
+        didSet { if !allowControl { pointerHistory.clear() } }
+    }
+    private var pointerHistory = PointerHistory()
     var onChange: () -> Void = {}
     private var port: DesktopPort?
     private var snapshot: Data?
@@ -142,6 +149,7 @@ final class Session {
 
     func pauseDesktop() {
         frameGeneration &+= 1
+        pointerHistory.clear()
         snapshot = nil
         capturing = false
         desktop.invalidateFrames()
@@ -161,6 +169,11 @@ final class Session {
         port = nil
         capturing = false
         snapshot = nil
+    }
+
+    private func sendInput(_ input: DesktopInput, agent: Bool) throws {
+        try desktop.send(input)
+        pointerHistory.record(input, agent: agent)
     }
 
     private func makeDesktopTools() -> DesktopServer? {
@@ -184,7 +197,7 @@ final class Session {
                 }
                 return Data([0])
             }
-            do { try self.desktop.send(input); return Data([1]) }
+            do { try self.sendInput(input, agent: true); return Data([1]) }
             catch { return nil }
         }
         guard let port else { return nil }
@@ -257,6 +270,8 @@ final class Session {
             }
             return send(ok)
         }
+        // The host can lose Accessibility between the Driver's permission polls.
+        if !pointerHistory.isEmpty && !canControl { pointerHistory.clear() }
         do {
             switch (req.method, req.path) {
             case ("GET", "/api/state"):
@@ -277,13 +292,15 @@ final class Session {
                         self.revoke()
                         return send(.error(401, "Pair this browser on the Mac."))
                     }
+                    if !self.pointerHistory.isEmpty && !self.canControl { self.pointerHistory.clear() }
                     guard self.canView, let frame else { return send(.error(503, "Screen unavailable.")) }
-                    send(Response(status: 200, type: "image/jpeg", data: frame))
+                    let pointer = self.pointerHistory.frame(self.desktop.pointer)
+                    send(Response(status: 200, type: "image/jpeg", data: frame, pointer: pointer))
                 }
             case ("POST", "/api/input"):
                 guard canControl else { return send(.error(403, "Allow Mouse and keyboard on the Mac.")) }
                 guard !runner.running else { return send(.error(409, "Stop the task before taking control.")) }
-                try desktop.send(decoder.decode(DesktopInput.self, from: req.body))
+                try sendInput(decoder.decode(DesktopInput.self, from: req.body), agent: false)
             case ("POST", "/api/chat"):
                 guard canView else { return send(.error(403, "Close the Driver window to start a task.")) }
                 guard !runner.running else { return send(.error(409, "An agent is already working.")) }

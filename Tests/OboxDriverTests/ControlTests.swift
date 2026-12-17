@@ -13,11 +13,21 @@ final class FakeDesktop: DesktopService {
     var controlRequests = 0
     var delayed: ((Data?) -> Void)?
     var sent = [DesktopInput]()
+    var sendError: Error?
+    var position: PointerPosition?
+    private(set) var samples = 0
+    var pointer: PointerPosition? {
+        samples += 1
+        return position
+    }
 
     func requestView() { viewRequests += 1 }
     func requestControl() { controlRequests += 1 }
     func frame(_ completion: @escaping (Data?) -> Void) { delayed = completion }
-    func send(_ input: DesktopInput) throws { sent.append(input) }
+    func send(_ input: DesktopInput) throws {
+        if let sendError { throw sendError }
+        sent.append(input)
+    }
 }
 
 final class ControlTests: XCTestCase {
