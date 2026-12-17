@@ -4,7 +4,7 @@
 
 Run Codex or Claude Code on your Mac. Send tasks from any phone or laptop on the same network. You only install Open Box on the Mac.
 
-[**Download Open Box for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.6/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.6/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.6.zip) · [Website](https://obox.dev)
+[**Download Open Box for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.7/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.7/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.7.zip) · [Website](https://obox.dev)
 
 macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
@@ -14,9 +14,11 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
 1. Drag **Open Box Driver** into Applications and open it.
 2. Install [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview) on this Mac. In Terminal, run `codex` or `claude` and sign in with your subscription account. Already signed in? Skip this step.
-3. Check **Network** and **Agent**. Codex is the default. You can also choose Claude Code, a [local Ollama model or Desktop only](docs/guide.md#choose-a-mode).
-4. For clicks and typing, click **Allow** next to **Computer use** and grant Accessibility. This is optional and you can do it later.
-5. Click **Allow** next to **Screen sharing** and grant macOS Screen Recording access. Reopen the app if prompted. When the row says **Ready**, click **Start sharing**.
+3. Choose an **Agent**. Codex is the default. You can also choose Claude Code, a [local Ollama model or Desktop only](docs/guide.md#choose-a-mode).
+4. Click **Allow** next to **Screen sharing** and grant macOS Screen Recording access. Reopen the app if prompted.
+5. For optional control, allow **Mouse and keyboard** and grant Accessibility.
+6. To pair a phone or laptop, click **Allow** next to **Local network**. Choose a trusted address if prompted. Leave it off for **This Mac only** (no QR code).
+7. Click **Start sharing** to get a pairing code.
 
 ## In your browser
 
@@ -34,7 +36,7 @@ Try “Plan a day in Kyoto.” If you have both agents installed, you can switch
 
 ## Optional control
 
-**Computer use** lets the browser and agents click and type anywhere on the Mac. Close the Driver window and choose **Take control** in the browser. Turn **Computer use** off on the Mac to revoke control immediately. It resets when you disconnect or stop sharing.
+**Mouse and keyboard** lets the browser and agents click and type anywhere on the Mac. You can allow it before or during a session. Close the Driver window and choose **Take control** in the browser. Click **Turn off** beside **Mouse and keyboard** on the Mac to revoke control immediately.
 
 ![Example Open Box session in a browser with the Mac desktop enabled](docs/desktop.png)
 
@@ -44,7 +46,8 @@ Try “Plan a day in Kyoto.” If you have both agents installed, you can switch
 
 - Pair only a browser you trust. Agents run as you and may access files outside their workspace.
 - The browser connects directly to the Mac. Your AI provider may still receive prompts, files and screenshots.
-- **Stop sharing** on the Mac ends access and stops the current task. Closing the browser tab leaves the task running.
+- **Disconnect** in the browser ends pairing, stops the task and turns off mouse and keyboard control. Closing the tab leaves the task running.
+- **Stop sharing** on the Mac also closes the listener and turns off **Local network**.
 
 Right-click Box Buddy in the menu bar to choose **Open at Login** or quit the app.
 

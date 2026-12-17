@@ -6,6 +6,7 @@ private let orange = Color(red: 0.83, green: 0.28, blue: 0.04)
 
 struct DriverView: View {
     @ObservedObject var driver: Driver
+    @State private var pickingNetwork = false
     @State private var certificate = false
     @State private var copied = false
 
@@ -38,12 +39,12 @@ struct DriverView: View {
 
             VStack(alignment: .leading, spacing: 15) {
                 if !driver.sharing {
-                    network
                     agentChooser
                     Divider()
                 }
-                computerUse
                 screenSharing
+                computerUse
+                localNetwork
             }
             .padding(16)
             .background(.background, in: RoundedRectangle(cornerRadius: 16))
@@ -53,7 +54,7 @@ struct DriverView: View {
                 Text("Allow Screen Recording for Open Box Driver in System Settings. Reopen the app if macOS asks.")
                     .font(.callout)
             } else if driver.needsControlPermission {
-                Text("Grant Accessibility to Open Box Driver, then click Allow next to Computer use again.")
+                Text("Grant Accessibility to Open Box Driver, then click Allow next to Mouse and keyboard again.")
                     .font(.callout)
             } else if let agent = driver.mode.defaultAgent, !driver.agents.contains(agent) {
                 if agent == "codex" {
@@ -74,29 +75,43 @@ struct DriverView: View {
     }
 
     private var introduction: String {
-        if localOnly {
-            return driver.choices.count > 1
-                ? "To pair another device, choose a trusted network below."
-                : "To pair another device, connect to private Wi-Fi or Ethernet, then choose its address below."
+        if driver.choices.isEmpty {
+            return "Connect to private Wi-Fi or Ethernet to pair another device."
         }
+        if localOnly { return "Allow Local network to pair a phone or laptop." }
         if driver.address.usesSharedRange {
             return "This address uses a shared range. Only share on a private network you trust."
         }
         return "Pair a browser on your network with this Mac."
     }
 
-    private var network: some View {
-        HStack {
-            Text("Network").fontWeight(.medium)
-            Spacer()
-            Menu {
-                ForEach(driver.choices, id: \.ip) { choice in
-                    Button(choice == .loopback ? "This Mac only" : choice.ip) { driver.address = choice }
-                }
-            } label: {
-                Text(localOnly ? "This Mac only" : driver.address.ip)
+    private var localNetwork: some View {
+        let available = !driver.choices.isEmpty
+        let detail = localOnly ? (available ? "This Mac only" : "No private network") : driver.address.ip
+        let action: String? = localOnly ? (available && !driver.sharing ? "Allow" : nil) : "Turn off"
+        return permission("Local network", detail: detail, status: localOnly ? "Off" : "On", action: action) {
+            if !localOnly {
+                driver.turnOffLocalNetwork()
+            } else if let choice = driver.singlePrivateNetwork {
+                driver.allowLocalNetwork(choice)
+            } else {
+                pickingNetwork = true
             }
-            .frame(width: 154).disabled(locked)
+        }
+        .popover(isPresented: $pickingNetwork) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Choose a trusted network").font(.headline)
+                Text("Devices on this network can pair after you start sharing. Avoid public Wi-Fi.")
+                    .font(.callout).foregroundStyle(.secondary)
+                ForEach(driver.choices, id: \.ip) { choice in
+                    Button(choice.usesSharedRange ? "\(choice.ip) · Shared address" : choice.ip) {
+                        pickingNetwork = false
+                        driver.allowLocalNetwork(choice)
+                    }
+                }
+                Button("Cancel") { pickingNetwork = false }.buttonStyle(.link)
+            }
+            .padding().frame(width: 280).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -140,7 +155,7 @@ struct DriverView: View {
     }
 
     private var computerUse: some View {
-        permission("Computer use", detail: "Accessibility · Click and type",
+        permission("Mouse and keyboard", detail: "Accessibility · Computer use",
                    status: driver.control ? "On" : "Off", action: driver.control ? "Turn off" : "Allow") {
             if driver.needsControlPermission {
                 driver.showControlSettings()
@@ -195,7 +210,7 @@ struct DriverView: View {
             Button {
                 if driver.sharing { driver.stop() } else { driver.start() }
             } label: {
-                Text(driver.starting ? "Starting…" : driver.sharing ? "Stop sharing" : "Start sharing")
+                Text(driver.starting ? "Starting…" : driver.sharing ? "Stop sharing" : localOnly ? "Start sharing on this Mac" : "Start sharing")
                     .font(.body.bold()).frame(maxWidth: .infinity).padding(.vertical, 5)
             }
             .buttonStyle(.borderedProminent).tint(driver.sharing ? .red : orange)

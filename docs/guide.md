@@ -4,7 +4,7 @@
 
 ## Choose a mode
 
-In Open Box Driver, check **Network** and **Agent** before sharing. Choose **This Mac only** to try it in a browser on the same Mac.
+Choose an **Agent** in Open Box Driver before sharing.
 
 | Agent | Setup on the Mac |
 | --- | --- |
@@ -19,7 +19,10 @@ For local inference, Open Box lists models from Ollama on port 11434 and starts 
 
 ## Pair safely
 
-Click **Allow** next to **Screen sharing** and grant Screen Recording access to Open Box Driver. Reopen the app if macOS asks. **Ready** means permission is granted and sharing is still off. Click **Start sharing** to get a pairing code. If you skip **Allow**, **Start sharing** will request the same permission.
+1. Click **Allow** next to **Screen sharing** and grant macOS Screen Recording access to Open Box Driver. Reopen the app if prompted.
+2. For optional desktop control, allow **Mouse and keyboard** and grant Accessibility. You can do this during a session too.
+3. **Local network** is a permission in Open Box Driver. It defaults to **This Mac only**. To pair a phone or laptop, click **Allow**. If the Mac has multiple addresses or uses a shared address range, choose a trusted address when prompted.
+4. Click **Start sharing** to get a pairing code. Granting permissions alone never starts sharing.
 
 - Use a trusted private network. Both devices need the same local IPv4 subnet. Avoid public Wi-Fi and never forward port 9437 to the internet.
 - Open the HTTPS address shown in the driver. **Copy** copies just the address. **This Mac only** shows a local address and code without a QR code.
@@ -32,14 +35,16 @@ Open Box creates `~/Library/Application Support/Obox/Workspace` automatically. A
 ## Use the desktop
 
 1. Keep the Mac awake and unlocked with an active display. The Driver window hides after pairing. Click Box Buddy in the menu bar to pause the view. Close the window to resume.
-2. **Computer use** starts off. For clicks and typing, click **Allow** next to **Computer use** before sharing or during a session. Grant Accessibility if prompted. If the row still says **Off**, click **Allow** again. New agent tasks can then request screenshots and interact with the entire desktop through Open Box’s MCP tools.
-3. Close the Driver window. In the browser, select **Take control**. Stop any active task first. Click, double-click, scroll or type. On a touchscreen, long-press for a right-click and swipe to scroll. Choose **Release control** when you finish. To revoke browser and agent control immediately, turn off **Computer use** on the Mac.
+2. **Mouse and keyboard** starts off. Click **Allow** and grant Accessibility for computer use. If the row still says **Off**, click **Allow** again. New agent tasks can then request screenshots and interact with the entire desktop through Open Box’s MCP tools.
+3. Close the Driver window. In the browser, select **Take control**. Stop any active task first. Click, double-click, scroll or type. On a touchscreen, long-press for a right-click and swipe to scroll. Choose **Release control** when you finish. To revoke browser and agent control immediately, turn off **Mouse and keyboard** on the Mac.
 
 Open Box sends compressed snapshots of the main display a few times per second. It has no audio, video stream or virtual display.
 
 ## End a session
 
-**Disconnect** revokes the browser session, clears its chat and stops the current task. **Stop sharing** on the Mac also closes the network listener. Both reset **Computer use** to off.
+**Disconnect** in the browser ends pairing, clears the chat, stops the current task and turns off **Mouse and keyboard**. The Driver keeps listening.
+
+**Stop sharing** on the Mac also closes the listener and resets **Local network** to **This Mac only**. Clicking **Turn off** next to **Local network** ends network sharing too.
 
 Right-click Box Buddy in the Mac menu bar to choose **Open at Login** or quit the app. Opening at login leaves sharing off.
 
@@ -51,20 +56,20 @@ Open Box keeps the latest 40 messages in memory and resumes a separate conversat
 
 | Problem | Try this |
 | --- | --- |
-| Only **This Mac only** appears | Connect the Mac to Wi-Fi or Ethernet. Open Box supports private, link-local and shared IPv4 addresses. Select a shared address manually. |
+| No QR code | **This Mac only** is the default. Connect to Wi-Fi or Ethernet, stop sharing, allow **Local network** in the Driver and click **Start sharing** again. |
 | Browser cannot reach the Mac | Check the current address and subnet. Guest Wi-Fi often blocks connections between devices. Check that the macOS firewall permits incoming connections for Open Box Driver. |
-| Code expired or cookie lost | Choose **Get a new pairing code**. If the Mac still says **Connected**, stop sharing and start again. |
+| Code expired or cookie lost | Choose **Get a new pairing code**. If the Mac still says **Connected**, stop sharing, allow **Local network** for other devices and start again. |
 | No agent or no reply | Run the command in Terminal on the Mac and verify sign-in. Open Box checks common Homebrew, npm and user bin directories plus its launch PATH. Finder may have a different PATH from Terminal. |
 | No pairing code | Grant Screen Recording to Open Box Driver in System Settings → Privacy & Security. Reopen the app if prompted and click **Start sharing** again. |
 | Blank desktop | Unlock the Mac, check for an active display and close the Driver window. |
-| Agent cannot click or type | Check **Computer use** and Accessibility on the Mac. Close the Driver window before starting a new task. macOS or the agent may block some actions. |
-| Sharing fails to start | Check that port 9437 is free. After changing networks, stop sharing and start again. |
+| Agent cannot click or type | Check **Mouse and keyboard** in the Driver and Accessibility on the Mac. Close the Driver window before starting a new task. macOS or the agent may block some actions. |
+| Sharing fails to start | Check that port 9437 is free. After changing networks, allow **Local network** again before restarting sharing. |
 
 When reporting a problem, omit pairing codes, cookies, private keys, screenshots of personal content, prompts and credentials.
 
 ## Build and test
 
-Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.6.zip), unzip it and double-click **Build Open Box.command** to compile and launch the app. Or run the following in Terminal.
+Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.7.zip), unzip it and double-click **Build Open Box.command** to compile and launch the app. Or run the following in Terminal.
 
 ```sh
 git clone https://github.com/nathanchengx/obox.git
@@ -80,11 +85,11 @@ For a universal image with a compatible Xcode toolchain, run `OBOX_UNIVERSAL=1 .
 
 ### Test with two devices
 
-1. Show only test content on the Mac. Start sharing with **Computer use** off. Verify the certificate and pair a phone. Confirm a second browser cannot reuse the code.
+1. Show only test content on the Mac. Allow **Local network**, leave **Mouse and keyboard** off and start sharing. Verify the certificate and pair a phone. Confirm a second browser cannot reuse the code.
 2. Ask the default agent to draft a short itinerary. Refresh the tab, check the conversation, stop a task and switch providers if both are installed.
-3. Open a blank document on the Mac. Enable **Computer use**, grant Accessibility, close the Driver window, take control, type sample text and release control.
+3. Open a blank document on the Mac. Enable **Mouse and keyboard**, grant Accessibility, close the Driver window, take control, type sample text and release control.
 4. With only test content visible, ask the agent to inspect the screen and type into the document. This may send the display to the provider and consume plan usage.
-5. Reopen the Driver window and confirm the view pauses. Turn off **Computer use**, close the window and verify the browser can only view the desktop. Stop sharing, restart and verify the old session cookie fails.
+5. Reopen the Driver window and confirm the view pauses. Turn off **Mouse and keyboard**, close the window and verify the browser can only view the desktop. Stop sharing and confirm **This Mac only** is restored. Allow **Local network** again, restart sharing and verify the old session cookie fails.
 
 ## Source layout
 

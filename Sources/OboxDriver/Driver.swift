@@ -10,14 +10,17 @@ final class Driver: ObservableObject {
     private var server: LocalServer?
     private var active: Session?
     private let desktop: DesktopService
+    private let networkAddresses: () -> [LocalAddress]
     private var timer: Timer?
     private var startup = UUID()
     var updateIcon: (Bool) -> Void = { _ in }
     var hidePanel: () -> Void = {}
     var panelVisible: () -> Bool = { false }
 
-    @Published var address: LocalAddress
-    @Published var choices: [LocalAddress]
+    // Incoming HTTPS does not require a macOS Local Network prompt. Only
+    // an explicit Allow action can change the bind address from loopback.
+    @Published private(set) var address: LocalAddress = .loopback
+    @Published private(set) var choices: [LocalAddress]
     let workspace = Driver.base.appendingPathComponent("Workspace", isDirectory: true)
     @Published private(set) var screenAllowed: Bool
     @Published private(set) var needsScreenPermission = false
@@ -72,12 +75,11 @@ final class Driver: ObservableObject {
     @Published var login = SMAppService.mainApp.status == .enabled
     var url: String { "https://\(address.ip):\(Self.port)" }
 
-    init(desktop: DesktopService = Desktop()) {
+    init(desktop: DesktopService = Desktop(), networkAddresses: @escaping () -> [LocalAddress] = LocalAddress.available) {
         self.desktop = desktop
+        self.networkAddresses = networkAddresses
         screenAllowed = desktop.hasScreenPermission
-        let list = LocalAddress.available() + [.loopback]
-        choices = list
-        address = list.first { !$0.usesSharedRange } ?? .loopback
+        choices = networkAddresses()
         agents = AgentRunner(workspace: workspace).available
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
     }
@@ -91,6 +93,41 @@ final class Driver: ObservableObject {
             if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
             login = SMAppService.mainApp.status == .enabled
         } catch { self.error = "Move Open Box Driver to Applications and check Login Items in System Settings." }
+    }
+
+    // A shared address or several interfaces need an explicit choice.
+    var singlePrivateNetwork: LocalAddress? {
+        guard choices.count == 1, let only = choices.first, !only.usesSharedRange else { return nil }
+        return only
+    }
+
+    func allowLocalNetwork(_ choice: LocalAddress) {
+        guard !sharing, !starting, address == .loopback, choice != .loopback else { return }
+        guard choices.contains(choice), networkAddresses().contains(choice) else {
+            refreshNetwork()
+            error = "Network changed. Choose a trusted network again."
+            return
+        }
+        address = choice
+        error = nil
+    }
+
+    func turnOffLocalNetwork() {
+        guard address != .loopback else { return }
+        if sharing || starting { stop() }
+        else { address = .loopback }
+    }
+
+    @discardableResult
+    func refreshNetwork() -> Bool {
+        let available = networkAddresses()
+        if choices != available { choices = available }
+        guard address == .loopback || available.contains(address) else {
+            turnOffLocalNetwork()
+            error = "Network changed. Allow Local network again to pair another device."
+            return false
+        }
+        return true
     }
 
     // Both Allow and Start sharing are local actions. Approving Screen
@@ -127,8 +164,7 @@ final class Driver: ObservableObject {
         }
     }
 
-    // The switch can be armed locally before sharing. It never grants screen
-    // access or starts a listener. Only an explicit switch-on can request input.
+    // Only a local Allow action can request mouse and keyboard access.
     func setControl(_ enabled: Bool) {
         if enabled {
             guard !starting, !sharing || requireScreenPermission() else { return }
@@ -163,7 +199,7 @@ final class Driver: ObservableObject {
     }
 
     func start() {
-        guard server == nil && !starting else { return }
+        guard server == nil, !starting, refreshNetwork() else { return }
         refreshPermissions()
         error = nil
         requestScreenPermission()
@@ -186,7 +222,7 @@ final class Driver: ObservableObject {
     }
 
     private func listen(_ identity: NetworkIdentity) throws {
-        guard requireScreenPermission() else { return }
+        guard refreshNetwork(), requireScreenPermission() else { return }
         fingerprint = identity.fingerprint
         let session = Session(runner: AgentRunner(workspace: workspace, mode: mode), desktop: desktop)
         session.panelVisible = panelVisible
@@ -196,7 +232,7 @@ final class Driver: ObservableObject {
         server = listener
         active = session
         listener.start(ready: { [weak self] in
-            guard let self, self.requireScreenPermission() else { return }
+            guard let self, self.refreshNetwork(), self.requireScreenPermission() else { return }
             self.starting = false
             self.sharing = true
             self.updateIcon(true)
@@ -208,7 +244,7 @@ final class Driver: ObservableObject {
     }
 
     func invite() {
-        guard sharing, requireScreenPermission() else { return }
+        guard sharing, refreshNetwork(), requireScreenPermission() else { return }
         active?.invite()
     }
 
@@ -224,6 +260,7 @@ final class Driver: ObservableObject {
         active?.onChange = {}
         active?.revoke()
         active = nil
+        address = .loopback
         code = nil
         sharing = false
         starting = false
@@ -252,15 +289,7 @@ final class Driver: ObservableObject {
 
     private func refresh() {
         refreshPermissions()
-        let available = LocalAddress.available() + [.loopback]
-        if choices != available { choices = available }
-        if !choices.contains(address) {
-            if sharing || starting {
-                stop()
-                error = "Network changed. Start sharing again to pair."
-            }
-            address = choices.first { !$0.usesSharedRange } ?? .loopback
-        }
+        refreshNetwork()
         let found = AgentRunner(workspace: workspace).available
         if agents != found { agents = found }
         sync()
