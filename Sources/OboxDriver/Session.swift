@@ -1,4 +1,3 @@
-import AppKit
 import Foundation
 import SystemConfiguration
 
@@ -122,6 +121,9 @@ final class Session {
     private var pointerHistory = PointerHistory()
     var onChange: () -> Void = {}
     private var port: DesktopPort?
+    var launch: (MacLaunch, @escaping (Bool) -> Void) -> Void = { $0.open(completion: $1) }
+    private var launchResult: Data?
+    private var launchID = UUID()
     private var snapshot: Data?
     private var capturing = false
     private var frameGeneration = 0
@@ -168,6 +170,7 @@ final class Session {
 
     func detachTools() {
         port = nil
+        launchResult = nil
         capturing = false
         snapshot = nil
     }
@@ -183,9 +186,18 @@ final class Session {
             guard let self, self.pairing.paired, self.runner.running, self.canControl,
                   payload.count <= 16384,
                   let input = try? JSONDecoder().decode(DesktopInput.self, from: payload) else { return nil }
-            if input.type == "open_website" {
-                guard let url = DesktopTools.website(input.url), NSWorkspace.shared.open(url) else { return nil }
-                return Data([1])
+            // The MCP helper serializes requests. Poll for the asynchronous
+            // Launch Services result without opening the app a second time.
+            if input.type == "launch_status" { return self.launchResult }
+            if let target = MacLaunch(input) {
+                let id = UUID()
+                self.launchID = id
+                self.launchResult = Data([0])
+                self.launch(target) { [weak self, weak port = self.port] success in
+                    guard let self, let port, self.port === port, self.launchID == id else { return }
+                    self.launchResult = Data([success ? 1 : 2])
+                }
+                return self.launchResult
             }
             if input.type == "screenshot" {
                 if let frame = self.snapshot { self.snapshot = nil; return frame }

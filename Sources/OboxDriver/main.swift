@@ -43,7 +43,7 @@ private func menuIcon(sharing: Bool) -> NSImage {
 
 @MainActor
 func makeDriverWindow(_ driver: Driver) -> NSWindow {
-    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 386, height: 380),
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 380),
                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true

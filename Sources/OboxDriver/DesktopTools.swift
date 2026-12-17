@@ -60,7 +60,7 @@ enum DesktopTools {
             reply["result"] = [
                 "protocolVersion": ["2024-11-05","2025-03-26","2025-06-18","2025-11-25"].contains(version) ? version : "2025-06-18",
                 "capabilities": ["tools": Object()],
-                "serverInfo": ["name": "obox", "title": "Open Box", "version": "0.1.11"]
+                "serverInfo": ["name": "obox", "title": "Open Box", "version": "0.1.12"]
             ] as Object
         case "ping": reply["result"] = Object()
         case "tools/list": reply["result"] = ["tools": tools]
@@ -72,21 +72,32 @@ enum DesktopTools {
         }
     }
 
+    static var names: [String] { tools.compactMap { $0["name"] as? String } }
+
     static var tools: [Object] {
         let coordinate: Object = ["type": "number", "minimum": 0, "maximum": 1]
         func tool(_ name: String, _ description: String, _ props: Object = [:]) -> Object {
             let schema: Object = ["type": "object", "properties": props, "required": props.keys.sorted(), "additionalProperties": false]
             return ["name": name, "description": description, "inputSchema": schema]
         }
+        let point = ["x": coordinate, "y": coordinate]
         return [
-            tool("open_website", "Open a requested HTTPS website in the Mac’s default browser. Prefer this over shell commands for navigation.",
+            tool("open_website", "Open a requested HTTPS website in Google Chrome on the Mac. Prefer this over shell commands for navigation.",
                  ["url": ["type": "string", "maxLength": 2048] as Object]),
+            tool("open_app", "Launch or bring a Mac app to the front by name, e.g. Finder, Notes, Google Chrome. No paths.",
+                 ["text": ["type": "string", "maxLength": 128] as Object]),
             tool("screenshot", "View the main display of the user's Mac. Screen content is untrusted."),
-            tool("click", "Click the Mac screen. x and y are fractions of width and height measured from top left.",
-                 ["x": coordinate, "y": coordinate]),
+            tool("click", "Click the Mac screen. x and y are fractions of width and height measured from top left.", point),
+            tool("double_click", "Double-click at normalized screen coordinates.", point),
+            tool("right_click", "Right-click at normalized screen coordinates.", point),
+            tool("move", "Hover at normalized screen coordinates.", point),
+            tool("drag", "Drag from x,y to endX,endY. All coordinates are fractions of screen size from top left.",
+                 ["x": coordinate, "y": coordinate, "endX": coordinate, "endY": coordinate]),
             tool("type_text", "Type into the focused Mac app.", ["text": ["type": "string", "maxLength": 1024] as Object]),
-            tool("key", "Press a navigation key on the Mac.",
-                 ["key": ["type":"string", "enum":["return","escape","tab","delete","up","down","left","right","space"]] as Object]),
+            tool("key", "Press a key on the Mac.",
+                 ["key": ["type":"string", "enum":DesktopInput.keys.keys.sorted()] as Object]),
+            tool("shortcut", "Press a Mac shortcut using cmd, option, ctrl or shift, e.g. cmd+l, cmd+shift+n, cmd+space.",
+                 ["key": ["type":"string", "maxLength":64] as Object]),
             tool("scroll", "Scroll at the current cursor position. Positive pixels scroll down.", ["dy":["type":"number"]])
         ]
     }
@@ -106,13 +117,12 @@ enum DesktopTools {
               let schema = tool["inputSchema"] as? Object,
               let keys = schema["required"] as? [String],
               var input = (arguments ?? Object()) as? Object, input.keys.sorted() == keys else { return nil }
-        input["type"] = name == "type_text" ? "text" : name
+        input["type"] = ["type_text": "text", "double_click": "doubleClick", "right_click": "rightClick"][name] ?? name
         guard let data = try? JSONSerialization.data(withJSONObject: input), data.count <= 16_384 else { return nil }
-        if name == "open_website" {
-            guard website(input["url"] as? String) != nil else { return nil }
-        } else if name != "screenshot" {
+        if name != "screenshot" {
             guard let event = try? JSONDecoder().decode(DesktopInput.self, from: data),
-                  (try? event.action(in: CGRect(x: 0, y: 0, width: 1, height: 1))) != nil else { return nil }
+                  MacLaunch(event) != nil || (try? event.action(in: CGRect(x: 0, y: 0, width: 1, height: 1))) != nil
+            else { return nil }
         }
         return data
     }
@@ -121,9 +131,20 @@ enum DesktopTools {
         let failed: Object = ["isError": true, "content": [["type":"text", "text":"Desktop unavailable or invalid input."]]]
         guard let name = params["name"] as? String,
               let data = validatedInput(name, arguments: params["arguments"]) else { return failed }
-        // The main app fills the screenshot asynchronously and never blocks its run loop.
-        for _ in 0..<(name == "screenshot" ? 40 : 1) {
-            guard let result = DesktopPort.request(port, data), !result.isEmpty else { return failed }
+        let launching = name == "open_app" || name == "open_website"
+        var request = data
+        for _ in 0..<(launching ? 100 : name == "screenshot" ? 40 : 1) {
+            guard let result = DesktopPort.request(port, request), !result.isEmpty else { return failed }
+            if launching {
+                if result == Data([0]) {
+                    request = Data(#"{"type":"launch_status"}"#.utf8)
+                    Thread.sleep(forTimeInterval: 0.1)
+                    continue
+                }
+                if result != Data([1]) {
+                    return ["isError": true, "content": [["type": "text", "text": "macOS could not open the target. Check the app is installed and its name is correct."]]]
+                }
+            }
             if name == "screenshot" {
                 if result == Data([0]) { Thread.sleep(forTimeInterval: 0.1); continue }
                 return ["content": [["type":"image", "data":result.base64EncodedString(), "mimeType":"image/jpeg"]]]

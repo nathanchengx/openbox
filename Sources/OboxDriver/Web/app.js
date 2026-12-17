@@ -368,7 +368,7 @@ function updateActions() {
   $('take-control').disabled = blocked || frame.hidden;
   let hint = 'On your Mac, select Allow next to Mouse and keyboard in Open Box Driver.';
   if (state.controlPermission) hint = 'macOS access granted. Select Allow next to Mouse and keyboard in Open Box Driver.';
-  if (state.driverOpen && state.controlPermission && state.inputEnabled) hint = 'View only while Driver settings are open.';
+  if (state.driverOpen && state.controlPermission && state.inputEnabled) hint = 'Hide Driver settings on your Mac to let the agent use apps.';
   $('control-note').textContent = hint;
   $('control-note').hidden = !state.screen || state.control;
   cursorButton.hidden = !state.screen || offline || frame.hidden;
@@ -491,8 +491,10 @@ function showScreenNote(title, help) {
   $('screen-title').textContent = title;
   $('screen-help').textContent = help;
 }
+let missedFrames = 0;
 function stopFrames() {
   frameVersion++;
+  missedFrames = 0;
   clearPointer();
   cursorButton.hidden = true;
   clearTimeout(frameTimer);
@@ -504,6 +506,17 @@ function stopFrames() {
     frame.removeAttribute('src');
   }
 }
+// Load the next JPEG before replacing the live image. A browser can reject
+// decode() during layout changes even when the image loads successfully.
+function loadFrame(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const timer = setTimeout(() => reject(new Error('Image load timed out')), 3000);
+    image.onload = () => { clearTimeout(timer); resolve(image); };
+    image.onerror = () => { clearTimeout(timer); reject(new Error('Invalid image')); };
+    image.src = url;
+  });
+}
 async function nextFrame() {
   const version = ++frameVersion;
   frameTimer = -1;
@@ -513,23 +526,30 @@ async function nextFrame() {
     const { blob, pointer } = await request('frame');
     if (version !== frameVersion) return;
     if (!blob.size || blob.type !== 'image/jpeg') throw new Error();
-    const image = new Image();
-    image.src = URL.createObjectURL(blob);
-    try { await image.decode(); }
-    catch (error) { URL.revokeObjectURL(image.src); throw error; }
-    if (version !== frameVersion) return URL.revokeObjectURL(image.src);
-    if (frame.hasAttribute('src')) URL.revokeObjectURL(frame.src);
-    frame.src = image.src;
+    const url = URL.createObjectURL(blob);
+    let image;
+    try { image = await loadFrame(url); }
+    catch (error) { URL.revokeObjectURL(url); throw error; }
+    if (version !== frameVersion) return URL.revokeObjectURL(url);
+    const previous = frame.getAttribute('src');
+    frame.src = url;
     frame.hidden = false;
+    if (previous) URL.revokeObjectURL(previous);
+    missedFrames = 0;
     $('screen-note').hidden = true;
-    drawPointer(pointer, image, started);
+    // Cursor metadata is optional. Its rendering must never blank the desktop.
+    try { drawPointer(pointer, image, started); } catch { clearPointer(); }
     updateActions();
   } catch (error) {
     if (version !== frameVersion) return;
     if (error.status === 401) return reset('Session ended. Pair again to reconnect.');
-    stopFrames();
-    showScreenNote('Waiting for display', 'Check Screen Recording access on the Mac.');
-    delay = 1350;
+    clearPointer();
+    setManual(false);
+    if (error.status || ++missedFrames >= 2 || frame.hidden) {
+      stopFrames();
+      showScreenNote('Reconnecting to display…', 'Retrying the live view automatically.');
+      delay = 600;
+    }
     updateActions();
   }
   frameTimer = setTimeout(nextFrame, Math.max(20, delay - (performance.now() - started)));

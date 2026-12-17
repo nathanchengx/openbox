@@ -5,6 +5,43 @@ import XCTest
 final class DesktopTests: XCTestCase {
     private let bounds = CGRect(x: -1440, y: 20, width: 1440, height: 900)
 
+    func testMacAppAndBrowserTargetsAreStructured() throws {
+        let chrome = try XCTUnwrap(MacLaunch(.init(type: "open_app", text: "Chrome")))
+        let link = try XCTUnwrap(MacLaunch(.init(type: "open_website", url: "https://www.facebook.com/")))
+        XCTAssertEqual(link.applicationURL, chrome.applicationURL)
+        if FileManager.default.fileExists(atPath: "/Applications/Google Chrome.app") {
+            XCTAssertEqual(Bundle(url: try XCTUnwrap(link.applicationURL))?.bundleIdentifier, "com.google.Chrome")
+        }
+        for app in ["Finder", "TextEdit", "Notes"] {
+            XCTAssertNotNil(MacLaunch.app(app).applicationURL)
+        }
+        for bad in ["", "/tmp/app", "../app", "https:bad", "A\nB", String(repeating: "a", count: 129)] {
+            XCTAssertNil(DesktopTools.validatedInput("open_app", arguments: ["text": bad]))
+        }
+        XCTAssertNil(DesktopTools.validatedInput("open_app", arguments: ["text": "Notes", "args": ["file"]]))
+        XCTAssertNil(MacLaunch(.init(type: "open_website", url: "file:///tmp/test")))
+    }
+
+    func testMacGesturesAndShortcuts() throws {
+        func action(_ tool: String, _ args: [String: Any]) throws -> DesktopInput.Action {
+            let data = try XCTUnwrap(DesktopTools.validatedInput(tool, arguments: args))
+            return try JSONDecoder().decode(DesktopInput.self, from: data).action(in: bounds)
+        }
+        let coords = ["x": 0.5, "y": 0.5]
+        let here = CGPoint(x: -720, y: 470)
+        XCTAssertEqual(try action("move", coords), .move(here))
+        XCTAssertEqual(try action("right_click", coords), .click(here, right: true, count: 1))
+        XCTAssertEqual(try action("double_click", coords), .click(here, right: false, count: 2))
+        XCTAssertEqual(try action("drag", ["x": 0.5, "y": 0.5, "endX": 1, "endY": 1]),
+                       .drag(here, CGPoint(x: -1, y: 919)))
+        XCTAssertNil(DesktopTools.validatedInput("drag", arguments: ["x": 0, "y": 0, "endX": 1.1, "endY": 0]))
+        XCTAssertEqual(try action("shortcut", ["key": "cmd+shift+n"]), .shortcut(45, [.maskCommand, .maskShift]))
+        XCTAssertEqual(try action("shortcut", ["key": "cmd+l"]), .shortcut(37, .maskCommand))
+        for bad in ["cmd", "cmd+", "alt+a", "cmd+cmd+a", "cmd+bogus", "a"] {
+            XCTAssertNil(DesktopTools.validatedInput("shortcut", arguments: ["key": bad]))
+        }
+    }
+
     func testImageCoordinatesStayOnTargetDisplay() throws {
         let click = DesktopInput(type: "click", x: 0, y: 0)
         XCTAssertEqual(try click.action(in: bounds),

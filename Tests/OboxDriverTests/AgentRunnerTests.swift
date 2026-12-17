@@ -204,6 +204,18 @@ final class AgentRunnerTests: XCTestCase {
             waitForTask()
             let flags = try file("flags")
             XCTAssertTrue(flags.contains("--desktop-tools"))
+            XCTAssertTrue(flags.contains("open_website"))
+            XCTAssertTrue(flags.contains("open_app"))
+            if name == "claude" {
+                XCTAssertTrue(flags.contains("mcp__obox__drag"))
+                XCTAssertTrue(flags.contains("mcp__obox__shortcut"))
+            } else {
+                XCTAssertTrue(flags.contains("--sandbox\nworkspace-write"))
+                for tool in DesktopTools.names {
+                    XCTAssertTrue(flags.contains("mcp_servers.obox.tools.\(tool).approval_mode=\"approve\""))
+                }
+                XCTAssertFalse(flags.contains("default_tools_approval_mode"))
+            }
             XCTAssertFalse(flags.contains("test-local-capability"))
             XCTAssertFalse(flags.contains("dangerously"))
             let repeated = runner.messages.count > 4
@@ -218,6 +230,8 @@ final class AgentRunnerTests: XCTestCase {
         waitForTask()
         XCTAssertFalse(try file("flags").contains("resume"))
         XCTAssertFalse(try file("flags").contains("--desktop-tools"))
+        XCTAssertTrue(try file("flags").contains("desktop control is off"))
+        XCTAssertFalse(try file("flags").contains("approval_mode"))
     }
 
     func testOneTaskAtATimeAndStop() throws {
@@ -255,6 +269,52 @@ final class AgentRunnerTests: XCTestCase {
         waitForTask()
         XCTAssertEqual(runner.messages.last?.role, "error")
         XCTAssertFalse(runner.messages.last?.text.contains("private log") ?? true)
+    }
+
+    func testAgentLaunchWaitsForMacAndStopsAtPermissionBoundary() throws {
+        try install("codex", "exec /bin/sleep 60")
+        let desktop = FakeDesktop()
+        let session = Session(runner: runner, desktop: desktop)
+        _ = try pairBrowser(session)
+        let makeServer = try XCTUnwrap(runner.desktopServer)
+        XCTAssertNil(makeServer())
+        session.allowControl = true
+        session.panelVisible = { true }
+        XCTAssertNil(makeServer())
+        session.panelVisible = { false }
+        var launches: [MacLaunch] = []
+        session.launch = { target, complete in
+            launches.append(target)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) { complete(target != .app("Missing")) }
+        }
+        var server: DesktopServer?
+        runner.desktopServer = { server = makeServer(); return server }
+        try runner.start(agent: "codex", text: "test")
+        let port = try XCTUnwrap(server?.environment["OBOX_PORT"])
+        func check(_ name: String, _ arguments: [String: String], success: Bool) {
+            let done = expectation(description: name)
+            DispatchQueue.global().async {
+                let result = DesktopTools.call(port, ["name": name, "arguments": arguments])
+                XCTAssertEqual(result["isError"] as? Bool ?? false, !success)
+                done.fulfill()
+            }
+            wait(for: [done], timeout: 3)
+        }
+        let site = "https://www.facebook.com/"
+        check("open_website", ["url": site], success: true)
+        check("open_app", ["text": "Notes"], success: true)
+        check("open_app", ["text": "Missing"], success: false)
+        session.panelVisible = { true }
+        check("open_app", ["text": "Notes"], success: false)
+        session.panelVisible = { false }
+        desktop.hasControlPermission = false
+        check("open_website", ["url": site], success: false)
+        desktop.hasControlPermission = true
+        runner.stop()
+        waitForTask()
+        check("open_app", ["text": "Notes"], success: false)
+        XCTAssertEqual(launches, [.web(URL(string: site)!), .app("Notes"), .app("Missing")])
+        XCTAssertTrue(desktop.sent.isEmpty)
     }
 
     func testSuccessfulMCPClickAppearsInTheNextBrowserFrame() throws {

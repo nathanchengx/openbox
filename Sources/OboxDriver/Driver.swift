@@ -12,6 +12,7 @@ final class Driver: ObservableObject {
     private let desktop: DesktopService
     private let networkAddresses: () -> [LocalAddress]
     private var timer: Timer?
+    private var sharingActivity: NSObjectProtocol?
     private var startup = UUID()
     var updateIcon: (Bool) -> Void = { _ in }
     var showRequest: () -> Void = {}
@@ -95,7 +96,15 @@ final class Driver: ObservableObject {
         timer = refreshTimer
     }
 
-    deinit { timer?.invalidate() }
+    deinit {
+        timer?.invalidate()
+        endSharingActivity()
+    }
+
+    private func endSharingActivity() {
+        if let sharingActivity { ProcessInfo.processInfo.endActivity(sharingActivity) }
+        sharingActivity = nil
+    }
 
     func setLogin(_ enabled: Bool) {
         do {
@@ -295,6 +304,7 @@ final class Driver: ObservableObject {
     }
 
     func stop() {
+        endSharingActivity()
         startup = UUID()
         server?.stop()
         server = nil
@@ -330,7 +340,15 @@ final class Driver: ObservableObject {
         if paired && !pairing.paired { setControl(false) }
         if paired != pairing.paired {
             paired = pairing.paired
-            if paired { hidePanel() }
+            if paired {
+                // Keep serving the paired browser when the last window disappears.
+                // Do not prevent sleep, lock, or display power management.
+                sharingActivity = ProcessInfo.processInfo.beginActivity(
+                    options: .userInitiatedAllowingIdleSystemSleep, reason: "Sharing the Mac display with a paired browser")
+                hidePanel()
+            } else {
+                endSharingActivity()
+            }
         }
         if !paired, expiry != pairing.expires { expiry = pairing.expires }
         if running != session.runner.running { running = session.runner.running }

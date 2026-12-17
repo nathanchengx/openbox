@@ -4,7 +4,7 @@
 
 Tell your Mac what to do. Chat with Codex or Claude Code from any browser on the same trusted private network. Your agent works on your Mac and replies in chat. You only install Open Box on the Mac.
 
-[**Download Open Box for Mac**](https://github.com/nathanchengx/openbox/releases/download/v0.1.11/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/openbox/releases/download/v0.1.11/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.11.zip) · [Website](https://obox.dev)
+[**Download Open Box for Mac**](https://github.com/nathanchengx/openbox/releases/download/v0.1.12/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/openbox/releases/download/v0.1.12/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.12.zip) · [Website](https://obox.dev)
 
 macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
@@ -42,7 +42,7 @@ The Driver window hides after pairing. Reopening it keeps the desktop and chat l
 
 ## Watch your agent work
 
-With **Mouse and keyboard** enabled, your agent can click and type anywhere on the Mac. Keep the Driver window closed and ask in chat. In the Desktop toolbar, **Show cursor and clicks** toggles the pointer and click highlights. This only changes your view.
+With **Mouse and keyboard** allowed and Driver settings hidden, your agent can open and switch apps, use keyboard shortcuts, drag items, and click and type on your Mac. Try “Open obox.dev in Chrome, then switch to Finder.” In the Desktop toolbar, **Show cursor and clicks** toggles the pointer and click highlights. This only changes your view.
 
 ![Codex opens the Big Sur bridge poster in Preview after a follow-up request](docs/desktop.png)
 

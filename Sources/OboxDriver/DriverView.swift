@@ -87,7 +87,8 @@ struct DriverView: View {
 
     private var localNetwork: some View {
         let available = !driver.choices.isEmpty
-        let detail = localOnly ? (available ? "This Mac only" : "No private network") : driver.address.ip
+        let detail = localOnly ? (available ? "This Mac only" : "No private network")
+            : (driver.paired ? "Connected · " : "") + driver.address.ip
         let action: String? = localOnly ? (available && !driver.sharing ? "Allow" : nil) : "Turn off"
         return permission("Local network", detail: detail, allowed: !localOnly, action: action) {
             if !localOnly {
@@ -163,7 +164,7 @@ struct DriverView: View {
 
     private var computerUse: some View {
         let waiting = driver.needsControlPermission
-        return permission("Mouse and keyboard", detail: waiting ? "Waiting for Accessibility" : "Accessibility",
+        return permission("Mouse and keyboard", detail: waiting ? "Waiting for Accessibility" : "Mac app control",
                           allowed: driver.control, action: waiting ? "Cancel" : (driver.control ? "Turn off" : "Allow")) {
             driver.setControl(!waiting && !driver.control)
             if driver.needsControlPermission { driver.showControlSettings() }
@@ -203,7 +204,7 @@ struct DriverView: View {
             return driver.control ? "Pair only a trusted browser. It can click and type anywhere on this Mac." : "Only share your screen with a browser you trust."
         }
         if driver.control {
-            return "Your browser and agents can click and type on this Mac. Agents may send screenshots to their provider."
+            return "Your browser and agents can control Mac apps. Agents can open websites and may send screenshots to their provider."
         }
         return "Your paired browser can see your screen. Agents run as you and can access your files."
     }
@@ -225,7 +226,8 @@ struct DriverView: View {
     private var pairing: some View {
         VStack(alignment: .leading, spacing: 12) {
             if driver.paired {
-                Button("Hide this window", action: driver.hidePanel).buttonStyle(.link)
+                Button(driver.control ? "Hide settings to enable control" : "Hide this window", action: driver.hidePanel)
+                    .buttonStyle(.link)
             } else if let pending = driver.pending {
                 if pending.approved {
                     Text("Waiting for your browser…").font(.headline)

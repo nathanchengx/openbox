@@ -162,7 +162,7 @@ final class LocalServer {
             conn.stateUpdateHandler = { [weak self, weak conn] state in
                 switch state {
                 case .cancelled, .failed:
-                    conn?.cancel()
+                    if case .failed = state { conn?.cancel() }
                     if self?.active[key] === conn { self?.active.removeValue(forKey: key) }
                 default: break
                 }
@@ -181,7 +181,15 @@ final class LocalServer {
                 return
             }
             func send(_ response: Response) {
-                conn.send(content: response.bytes, completion: .contentProcessed { _ in conn.cancel() })
+                // A queued write is not a delivered JPEG. Finish the TLS stream,
+                // then wait for the peer to close (bounded by the connection timer).
+                conn.send(content: response.bytes, contentContext: .finalMessage, isComplete: true,
+                          completion: .contentProcessed { error in
+                    guard error == nil, !finished else { conn.cancel(); return }
+                    conn.receive(minimumIncompleteLength: 1, maximumLength: 1) { _, _, _, _ in
+                        conn.cancel()
+                    }
+                })
             }
             do {
                 let buffer = partial + data

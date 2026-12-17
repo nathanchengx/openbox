@@ -3,10 +3,10 @@ import XCTest
 @testable import OboxDriver
 
 // Exercise the real two-step flow, including local approval, for all session tests.
-func pairBrowser(_ session: Session) throws -> String {
+func pairBrowser(_ session: Session, authority: String = "") throws -> String {
     session.invite()
     let pin = try XCTUnwrap(session.pairing.code)
-    let pair = Request(method: "POST", path: "/api/pair", headers: [:],
+    let pair = Request(method: "POST", path: "/api/pair", headers: ["host": authority],
                        body: try JSONEncoder().encode(["code": pin]))
     var reply: Response?
     session.handle(pair) { reply = $0 }
@@ -18,7 +18,7 @@ func pairBrowser(_ session: Session) throws -> String {
     let prompt = try XCTUnwrap(session.pairing.pending)
     XCTAssertEqual(challenge["approval"], prompt.digits)
     session.approve(prompt.id)
-    let approval = Request(method: "POST", path: "/api/approval", headers: [:],
+    let approval = Request(method: "POST", path: "/api/approval", headers: ["host": authority],
                            body: try JSONEncoder().encode(["request": request]))
     reply = nil
     session.handle(approval) { reply = $0 }

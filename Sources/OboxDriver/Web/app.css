@@ -262,12 +262,12 @@ dialog p { font-size: .95rem; margin: 6px 0 22px; }
   #workspace:not(.expanded) .bar { padding: 0 6px; }
 }
 @media (max-height: 560px) and (max-width: 640px) {
-  .panes, .panes:has(.manual) { grid-template: auto minmax(0,1fr) / minmax(0,1fr); }
-  #workspace:not(.expanded,.desktop-only) .desktop:not(.manual) .stage,
-  #workspace:not(.expanded,.desktop-only) .desktop:not(.manual) #take-control,
+  /* Keep a live preview even with the phone keyboard up. */
+  .panes, .panes:has(.manual), .panes:has(.hint:not([hidden])) {
+    grid-template: minmax(100px, 45dvh) minmax(0, 1fr) / minmax(0,1fr);
+  }
   #workspace:not(.expanded,.desktop-only) .hint { display: none; }
-  #workspace:not(.expanded,.desktop-only) .desktop.manual { height: min(60dvh, calc(58vw + 100px)); }
-  .panes:has(.manual), .panes:has(.hint:not([hidden])) { grid-template-rows: auto minmax(0,1fr); }
+  .panes:has(.manual) { grid-template-rows: minmax(135px, 54dvh) minmax(0,1fr); }
   #empty { min-height: 0; }
 }
 #workspace:is(.expanded,.desktop-only,.offline) .panes { grid-template: minmax(0,1fr) / minmax(0,1fr); }
