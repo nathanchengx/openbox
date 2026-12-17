@@ -26,30 +26,172 @@
     <symbol id="up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
     <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.8a1.6 1.6 0 0 1 2.4-1.4l12 7.2a1.6 1.6 0 0 1 0 2.8l-12 7.2A1.6 1.6 0 0 1 6 19.2Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 6v12M16 6v12"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
   </svg>
 
-  <header>
-    <a class="brand" href="/" aria-label="obox.dev home"><img src="/obox.svg?v=4" width="36" height="36" alt="">obox.dev</a>
-    <a class="source" title="View Open Box on GitHub" href="https://github.com/nathanchengx/obox"><img src="/github.svg" alt="" width="18" height="18">Free and open source<svg aria-hidden="true"><use href="#up-right"/></svg></a>
+  <header class="landing" id="top">
+    <div class="topbar">
+      <a class="brand" href="/" aria-label="obox.dev home"><img src="/obox.svg?v=4" width="36" height="36" alt="">obox.dev</a>
+      <a class="source" title="View Open Box on GitHub" href="https://github.com/nathanchengx/obox"><img src="/github.svg" alt="" width="18" height="18">Free and open source<svg aria-hidden="true"><use href="#up-right"/></svg></a>
+    </div>
+
+    <div class="hero">
+      <div class="intro">
+        <h1>Your Mac,<br>in your browser<span>.</span></h1>
+        <p>Send tasks to Codex or Claude&nbsp;Code. Control your Mac from any device on the same network.</p>
+        <div class="actions">
+          <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.5/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+          <a class="tour" href="https://github.com/nathanchengx/obox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
+        </div>
+      </div>
+      <img class="art" src="/devices.svg?v=5" width="640" height="540" fetchpriority="high" alt="A phone connected to a Mac mini over Wi-Fi, showing the Mac desktop and a chat with Codex.">
+    </div>
+
+    <div class="compat">
+      <span>macOS 14+ <span aria-hidden="true">·</span> Apple silicon &amp; Intel</span>
+      <nav aria-label="Project">
+        <a href="https://github.com/nathanchengx/obox/releases/tag/v0.1.5">v0.1.5 preview</a>
+        <a href="https://github.com/nathanchengx/obox#readme">Guide <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+      </nav>
+    </div>
   </header>
 
   <main>
-    <div class="intro">
-      <h1>Your Mac,<br>in your browser<span>.</span></h1>
-      <p>Send tasks to Codex or Claude&nbsp;Code. Control your Mac from any device on the same network.</p>
-      <div class="actions">
-        <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.5/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
-        <a class="tour" href="https://github.com/nathanchengx/obox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
+    <section class="chapter" id="demo" aria-labelledby="demo-title">
+      <div class="lead">
+        <h2 id="demo-title">See Open Box in action.</h2>
+        <p>Ask Codex to plan a day in Kyoto. Then ask for a later start and watch the itinerary update on the Mac.</p>
       </div>
-    </div>
-    <img class="art" src="/devices.svg?v=5" width="640" height="540" fetchpriority="high" alt="A phone connected to a Mac mini over Wi-Fi, showing the Mac desktop and a chat with Codex.">
+      <div class="cinema">
+        <video id="walkthrough" controls playsinline muted preload="none" poster="/media/kyoto.webp" src="/media/kyoto.mp4" width="1600" height="900" aria-label="Plan a day in Kyoto" aria-describedby="demo-text"></video>
+        <button class="watch" hidden aria-label="Watch the 22-second Kyoto demo"><svg aria-hidden="true"><use href="#play"/></svg>Watch demo <span>0:22</span></button>
+      </div>
+      <div class="credits">
+        <p>Demos recorded in Open Box with a simulated Mac and sample replies.</p>
+        <details>
+          <summary>Video description</summary>
+          <p id="demo-text">In a paired browser, someone asks Codex to plan a day in Kyoto and open a PDF. The Mac shows a morning at Fushimi Inari, lunch at Nishiki Market and sunset by the Kamo River. “Can we start an hour later?” moves the first stop from 8 to 9 AM. They expand the desktop to read the new plan.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="chapter" aria-labelledby="connect-title">
+      <h2 id="connect-title">From your phone to your Mac.</h2>
+      <div class="steps">
+        <article class="step">
+          <div class="step-head">
+            <h3>Pair your browser</h3>
+            <button class="switch" hidden aria-label="Play pairing demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
+          </div>
+          <p>Click <strong>Start sharing</strong> and allow Screen Recording. On the same trusted network, open the Mac’s address, <a class="verify" href="https://github.com/nathanchengx/obox/blob/main/docs/guide.md#pair-safely">check the certificate</a> and enter the six-digit code.</p>
+          <video controls src="/media/pair.mp4" poster="/media/pair.webp" muted loop playsinline preload="none" width="1200" height="600" aria-label="Entering the six digits from Open Box Driver and selecting Connect" data-demo="pairing"></video>
+        </article>
+        <article class="step">
+          <div class="step-head">
+            <h3>Take control</h3>
+            <button class="switch" hidden aria-label="Play desktop demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
+          </div>
+          <p>In Settings on the Mac, turn on <strong>Allow control</strong> and grant Accessibility. Close the Driver window, then select <strong>Take control</strong> in your browser.</p>
+          <video controls src="/media/control.mp4" poster="/media/control.webp" muted loop playsinline preload="none" width="1200" height="600" aria-label="Taking control, typing Kyoto into Spotlight, opening the PDF and releasing control on a simulated Mac" data-demo="desktop"></video>
+        </article>
+      </div>
+    </section>
+
+    <section class="chapter" aria-labelledby="ideas-title">
+      <h2 id="ideas-title">What would you ask?</h2>
+      <div class="examples">
+        <div class="choices" role="group" aria-label="Example tasks" hidden>
+          <button aria-pressed="true" aria-controls="trip">Travel</button>
+          <button aria-pressed="false" aria-controls="files">Files</button>
+          <button aria-pressed="false" aria-controls="dinner">Dinner</button>
+        </div>
+        <div class="example" id="trip">
+          <div class="ask">
+            <h3>Pack for a weekend</h3>
+            <p>Make a carry-on checklist for two rainy days in Kyoto. Include a long walk and a visit to a temple.</p>
+          </div>
+          <div class="sample travel" role="img" aria-label="Example packing list for Kyoto with a compact umbrella, walking shoes and spare socks">
+            <div class="checklist paper" aria-hidden="true">
+              <div class="scenery"></div>
+              <b>Kyoto weekend</b>
+              <span>Compact umbrella</span>
+              <span>Walking shoes</span>
+              <span>Spare socks</span>
+            </div>
+          </div>
+        </div>
+        <div class="example" id="files">
+          <div class="ask">
+            <h3>Sort your screenshots</h3>
+            <p>Group my desktop screenshots by month. Show me the folders you’d create before moving anything.</p>
+          </div>
+          <div class="sample files" role="img" aria-label="Example proposed folders for March, April and May with 12, 28 and 16 screenshots">
+            <div aria-hidden="true"><i></i>March<span>12 items</span></div>
+            <div aria-hidden="true"><i></i>April<span>28 items</span></div>
+            <div aria-hidden="true"><i></i>May<span>16 items</span></div>
+          </div>
+        </div>
+        <div class="example" id="dinner">
+          <div class="ask">
+            <h3>Split the bill</h3>
+            <p>Three of us shared dinner. Food was $84, drinks were $18 and we left a $12 tip. Make a receipt that shows what each of us owes.</p>
+          </div>
+          <div class="sample dinner" role="img" aria-label="Example dinner receipt totaling 114 dollars, or 38 dollars each">
+            <div class="receipt paper" aria-hidden="true">
+              <b>Dinner for three</b>
+              <span>Food <span>$84</span></span>
+              <span>Drinks <span>$18</span></span>
+              <span>Tip <span>$12</span></span>
+              <span>Total <span>$114</span></span>
+              <strong>Each <span>$38</span></strong>
+            </div>
+          </div>
+        </div>
+        <button class="copy" hidden><svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy prompt</span></button>
+      </div>
+    </section>
+
+    <section class="chapter answers" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Before you start.</h2>
+      <div>
+        <details>
+          <summary>What do I install?</summary>
+          <p>Install Open Box Driver on the Mac you want to use. For AI tasks, install <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and sign in there. Codex is selected by default. Your phone or other computer only needs a browser.</p>
+        </details>
+        <details>
+          <summary>Do I need another subscription?</summary>
+          <p>Open Box is free and <a href="https://github.com/nathanchengx/obox">open source</a>. Codex and Claude Code use the account on your Mac. Your provider’s limits and charges apply. You can also use <a href="https://github.com/nathanchengx/obox/blob/main/docs/guide.md#choose-a-mode">Codex with Ollama</a> for local AI, or choose Desktop only to skip AI entirely.</p>
+        </details>
+        <details>
+          <summary>Can I connect away from home?</summary>
+          <p>Both devices need to be on the same trusted local network and subnet. Keep your Mac awake and unlocked. Open Box connects directly to it, without a cloud relay. Avoid public Wi-Fi and keep the sharing port off the internet.</p>
+        </details>
+        <details>
+          <summary>What can the browser and AI see?</summary>
+          <p>Screen Recording is required to pair. One paired browser can see your main display. Agents run as your Mac user and may access your files. Hosted AI providers may receive prompts, file contents and screenshots.</p>
+          <p>To let the browser and agents click and type through Open Box, turn on <strong>Settings → Allow control</strong> and grant Accessibility on your Mac.</p>
+        </details>
+        <details>
+          <summary>How do I stop sharing?</summary>
+          <p>Open the Driver window on your Mac to pause the screen view. Choose <strong>Stop sharing</strong> to disconnect the browser and stop the active task. Closing the browser tab alone leaves the task running.</p>
+        </details>
+      </div>
+    </section>
   </main>
 
-  <footer>
-    <span>macOS 14+ <span aria-hidden="true">·</span> Apple silicon &amp; Intel</span>
-    <nav aria-label="Project">
-      <a href="https://github.com/nathanchengx/obox/releases/tag/v0.1.5">v0.1.5 preview</a>
-      <a href="https://github.com/nathanchengx/obox#readme">Guide <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+  <footer class="finish">
+    <img src="/obox.svg?v=4" alt="" width="68" height="68">
+    <h2>Get Open Box.</h2>
+    <div class="actions">
+      <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.5/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+      <a class="tour" href="https://github.com/nathanchengx/obox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
+    </div>
+    <nav aria-label="More links">
+      <a href="https://github.com/nathanchengx/obox">GitHub <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+      <a href="https://github.com/nathanchengx/obox/blob/main/docs/guide.md">Guide <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+      <a href="#top">Back to top</a>
     </nav>
   </footer>
 
@@ -64,7 +206,7 @@
         <figcaption>
           <h3>Pair a browser</h3>
           <p>Drag Open Box Driver into Applications and open it. Check the network, click <strong>Start sharing</strong> and allow <strong>Screen Recording</strong>.</p>
-          <p>On the same trusted network, open the address and enter the six digits, or scan the QR code.</p>
+          <p>On the same trusted network, open the HTTPS address. Verify the certificate first, then enter the six digits or scan the QR code.</p>
           <details id="certificate">
             <summary>Check the certificate before pairing</summary>
             <p>Compare the browser certificate’s SHA-256 fingerprint with <strong>Check certificate</strong> on the Mac. Continue only if they match.</p>
