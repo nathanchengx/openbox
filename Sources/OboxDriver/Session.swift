@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SystemConfiguration
 
@@ -106,7 +107,7 @@ final class Session {
         let desktopOnly: Bool
         let localModel: String?
         let agents: [String]
-        let running, screen, driverOpen, control: Bool
+        let running, screen, driverOpen, controlPermission, inputEnabled, control: Bool
         let messages: [ChatMessage]
     }
 
@@ -182,6 +183,10 @@ final class Session {
             guard let self, self.pairing.paired, self.runner.running, self.canControl,
                   payload.count <= 16384,
                   let input = try? JSONDecoder().decode(DesktopInput.self, from: payload) else { return nil }
+            if input.type == "open_website" {
+                guard let url = DesktopTools.website(input.url), NSWorkspace.shared.open(url) else { return nil }
+                return Data([1])
+            }
             if input.type == "screenshot" {
                 if let frame = self.snapshot { self.snapshot = nil; return frame }
                 if !self.capturing {
@@ -278,7 +283,10 @@ final class Session {
                 let state = State(host: host, defaultAgent: runner.mode.defaultAgent,
                                   desktopOnly: runner.mode == .desktop, localModel: runner.mode.model,
                                   agents: runner.available, running: runner.running,
-                                  screen: canView, driverOpen: panelVisible(), control: canControl, messages: canView ? runner.messages : [])
+                                  screen: canView, driverOpen: panelVisible(),
+                                  controlPermission: desktop.hasControlPermission, inputEnabled: allowControl,
+                                  control: canControl,
+                                  messages: canView ? runner.messages : [])
                 return send(.json(state))
             case ("GET", "/api/frame"):
                 let generation = frameGeneration

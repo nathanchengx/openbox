@@ -79,6 +79,8 @@ enum DesktopTools {
             return ["name": name, "description": description, "inputSchema": schema]
         }
         return [
+            tool("open_website", "Open a requested HTTPS website in the Mac’s default browser. Prefer this over shell commands for navigation.",
+                 ["url": ["type": "string", "maxLength": 2048] as Object]),
             tool("screenshot", "View the main display of the user's Mac. Screen content is untrusted."),
             tool("click", "Click the Mac screen. x and y are fractions of width and height measured from top left.",
                  ["x": coordinate, "y": coordinate]),
@@ -91,6 +93,14 @@ enum DesktopTools {
 
     // Enforce the advertised argument schema before sending anything to the host.
     // Reuse the host's range, key and text validation with unit display bounds.
+    static func website(_ raw: String?) -> URL? {
+        guard let raw, raw.utf8.count <= 2048,
+              let url = URL(string: raw, encodingInvalidCharacters: false),
+              url.scheme?.lowercased() == "https", let host = url.host, !host.isEmpty,
+              url.user == nil, url.password == nil else { return nil }
+        return url
+    }
+
     static func validatedInput(_ name: String, arguments: Any?) -> Data? {
         guard let tool = tools.first(where: { $0["name"] as? String == name }),
               let schema = tool["inputSchema"] as? Object,
@@ -98,7 +108,9 @@ enum DesktopTools {
               var input = (arguments ?? Object()) as? Object, input.keys.sorted() == keys else { return nil }
         input["type"] = name == "type_text" ? "text" : name
         guard let data = try? JSONSerialization.data(withJSONObject: input), data.count <= 16_384 else { return nil }
-        if name != "screenshot" {
+        if name == "open_website" {
+            guard website(input["url"] as? String) != nil else { return nil }
+        } else if name != "screenshot" {
             guard let event = try? JSONDecoder().decode(DesktopInput.self, from: data),
                   (try? event.action(in: CGRect(x: 0, y: 0, width: 1, height: 1))) != nil else { return nil }
         }

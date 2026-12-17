@@ -276,6 +276,24 @@ async function action(name, data = {}) {
   return done;
 }
 
+// Never parse agent output as HTML. Show the destination of each external link.
+function appendReply(content, text) {
+  let offset = 0;
+  for (const match of text.matchAll(/\[([^\]\n]{1,200})\]\((https:\/\/[^\s()]{1,2048})\)/gi)) {
+    let url;
+    try { url = new URL(match[2]); } catch { continue; }
+    if (url.protocol !== 'https:' || url.username || url.password) continue;
+    const link = document.createElement('a');
+    link.href = url.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = match[1] + ' (' + url.host + ')';
+    content.append(text.slice(offset, match.index), link);
+    offset = match.index + match[0].length;
+  }
+  content.append(text.slice(offset));
+}
+
 function renderConversation() {
   const agent = $('agent');
   const model = state.localModel || '';
@@ -319,7 +337,8 @@ function renderConversation() {
     }
     // Keep even HTML-like replies and bidirectional text isolated from the sender label.
     const content = document.createElement('bdi');
-    content.textContent = message.text;
+    if (message.role === 'assistant') appendReply(content, message.text);
+    else content.textContent = message.text;
     item.append(content);
     return item;
   });
@@ -347,9 +366,10 @@ function updateActions() {
   $('clear-chat').disabled = blocked || state.running;
   $('take-control').hidden = !state.control || !state.screen;
   $('take-control').disabled = blocked || frame.hidden;
-  $('control-note').textContent = state.driverOpen
-    ? 'View only while Driver settings are open.'
-    : 'To click and type, allow Mouse and keyboard in Open Box Driver on your Mac.';
+  let hint = 'On your Mac, select Allow next to Mouse and keyboard in Open Box Driver.';
+  if (state.controlPermission) hint = 'macOS access granted. Select Allow next to Mouse and keyboard in Open Box Driver.';
+  if (state.driverOpen && state.controlPermission && state.inputEnabled) hint = 'View only while Driver settings are open.';
+  $('control-note').textContent = hint;
   $('control-note').hidden = !state.screen || state.control;
   cursorButton.hidden = !state.screen || offline || frame.hidden;
   $('expand-view').hidden = !state.screen && !$('workspace').classList.contains('expanded');

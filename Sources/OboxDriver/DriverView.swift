@@ -54,7 +54,7 @@ struct DriverView: View {
                 Text("Allow Screen Recording for Open Box Driver in System Settings. Reopen the app if macOS asks.")
                     .font(.callout)
             } else if driver.needsControlPermission {
-                Text("Grant Accessibility to Open Box Driver, then click Allow next to Mouse and keyboard again.")
+                Text("Allow Open Box Driver in System Settings within two minutes. Mouse and keyboard will turn on automatically.")
                     .font(.callout)
             } else if let agent = driver.mode.defaultAgent, !driver.agents.contains(agent) {
                 if agent == "codex" {
@@ -70,7 +70,7 @@ struct DriverView: View {
             Text(trust).font(.callout).foregroundStyle(.secondary)
             actions
         }
-        .padding(20).frame(width: 386)
+        .padding(20).frame(width: 420)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -89,7 +89,7 @@ struct DriverView: View {
         let available = !driver.choices.isEmpty
         let detail = localOnly ? (available ? "This Mac only" : "No private network") : driver.address.ip
         let action: String? = localOnly ? (available && !driver.sharing ? "Allow" : nil) : "Turn off"
-        return permission("Local network", detail: detail, status: localOnly ? "Off" : "On", action: action) {
+        return permission("Local network", detail: detail, allowed: !localOnly, action: action) {
             if !localOnly {
                 driver.turnOffLocalNetwork()
             } else if let choice = driver.singlePrivateNetwork {
@@ -136,7 +136,7 @@ struct DriverView: View {
         }
     }
 
-    private func permission(_ title: String, detail: String, status: String,
+    private func permission(_ title: String, detail: String, allowed: Bool,
                             action: String?, perform: @escaping () -> Void) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
@@ -144,7 +144,14 @@ struct DriverView: View {
                 Text(detail).font(.callout).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
-            Text(status).font(.callout).foregroundStyle(.secondary)
+            if allowed {
+                Text("Allowed")
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10).frame(height: 26)
+                    .background(Color(red: 0.08, green: 0.46, blue: 0.25), in: Capsule())
+                    .fixedSize()
+            }
             if let action {
                 Button(action, action: perform)
                     .buttonStyle(PermissionButtonStyle())
@@ -155,21 +162,18 @@ struct DriverView: View {
     }
 
     private var computerUse: some View {
-        permission("Mouse and keyboard", detail: "Accessibility · Computer use",
-                   status: driver.control ? "On" : "Off", action: driver.control ? "Turn off" : "Allow") {
-            if driver.needsControlPermission {
-                driver.showControlSettings()
-            } else {
-                driver.setControl(!driver.control)
-            }
+        let waiting = driver.needsControlPermission
+        return permission("Mouse and keyboard", detail: waiting ? "Waiting for Accessibility" : "Accessibility",
+                          allowed: driver.control, action: waiting ? "Cancel" : (driver.control ? "Turn off" : "Allow")) {
+            driver.setControl(!waiting && !driver.control)
+            if driver.needsControlPermission { driver.showControlSettings() }
         }
     }
 
     private var screenSharing: some View {
-        let state = driver.sharing ? (driver.paired ? "Sharing" : "Waiting to pair")
-                                   : (driver.screenAllowed ? "Ready" : "Off")
-        return permission("Screen sharing", detail: "Screen Recording · Required",
-                          status: state, action: driver.screenAllowed ? nil : "Allow") {
+        let detail = driver.sharing ? (driver.paired ? "Sharing" : "Waiting to pair") : "Screen Recording"
+        return permission("Screen sharing", detail: detail,
+                          allowed: driver.screenAllowed, action: driver.screenAllowed ? nil : "Allow") {
             if driver.needsScreenPermission {
                 driver.showScreenSettings()
             } else {

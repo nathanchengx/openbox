@@ -11,6 +11,7 @@ struct DesktopInput: Codable {
     var text: String?
     var key: String?
     var dy: Double?
+    var url: String?
 
     enum Action: Equatable {
         case click(CGPoint, right: Bool, count: Int)

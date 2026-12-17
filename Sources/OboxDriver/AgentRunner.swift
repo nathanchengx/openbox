@@ -220,7 +220,7 @@ final class AgentRunner {
             var env: [String: String] = [:]
             for name in desktop.environment.keys { env[name] = "${\(name)}" }
             let config: [String: Any] = ["command": desktop.command, "args": desktop.arguments, "env": env]
-            let tools = ["screenshot", "click", "type_text", "key", "scroll"].map { "mcp__obox__\($0)" }
+            let tools = ["open_website", "screenshot", "click", "type_text", "key", "scroll"].map { "mcp__obox__\($0)" }
             args += ["--mcp-config", try json(["mcpServers": ["obox": config]]),
                      "--allowedTools", tools.joined(separator: ",")]
         }

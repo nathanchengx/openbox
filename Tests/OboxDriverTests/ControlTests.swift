@@ -86,7 +86,7 @@ final class ControlTests: XCTestCase {
         XCTAssertFalse(driver.control)
     }
 
-    func testAccessibilityDenialAndRevocationRequireFreshOptIn() {
+    func testPendingAllowCompletesButRevocationRequiresFreshOptIn() {
         let desktop = FakeDesktop()
         desktop.hasControlPermission = false
         let driver = Driver(desktop: desktop)
@@ -98,8 +98,7 @@ final class ControlTests: XCTestCase {
         desktop.hasControlPermission = true
         driver.refreshPermissions()
         XCTAssertFalse(driver.needsControlPermission)
-        XCTAssertFalse(driver.control)
-        driver.setControl(true)
+        XCTAssertTrue(driver.control)
         desktop.locked = true
         driver.refreshPermissions()
         XCTAssertTrue(driver.control)
@@ -111,6 +110,21 @@ final class ControlTests: XCTestCase {
         XCTAssertFalse(driver.control)
         XCTAssertEqual(desktop.controlRequests, 1)
         XCTAssertEqual(desktop.viewRequests, 0)
+    }
+
+    func testCancelledStoppedOrExpiredRequestCannotEnableControl() {
+        for action in ["cancel", "stop", "expire"] {
+            let desktop = FakeDesktop()
+            desktop.hasControlPermission = false
+            let driver = Driver(desktop: desktop)
+            driver.setControl(true)
+            if action == "cancel" { driver.setControl(false) }
+            if action == "stop" { driver.stop() }
+            desktop.hasControlPermission = true
+            driver.refreshPermissions(now: Date().addingTimeInterval(action == "expire" ? 121 : 0))
+            XCTAssertFalse(driver.control, action)
+            XCTAssertFalse(driver.needsControlPermission, action)
+        }
     }
 
     func testLostScreenPermissionCancelsSharingAndControl() {

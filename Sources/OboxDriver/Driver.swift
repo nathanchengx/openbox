@@ -27,6 +27,7 @@ final class Driver: ObservableObject {
     @Published private(set) var needsScreenPermission = false
     @Published private(set) var needsControlPermission = false
     @Published private(set) var control = false
+    private var controlDeadline: Date?
     @Published var sharing = false
     @Published var starting = false
     @Published var error: String?
@@ -184,19 +185,22 @@ final class Driver: ObservableObject {
             guard !starting, !sharing || requireScreenPermission() else { return }
             if !desktop.hasControlPermission { desktop.requestControl() }
             guard desktop.hasControlPermission else {
+                // Only a recent local Allow click can complete asynchronously.
+                controlDeadline = Date().addingTimeInterval(120)
                 needsControlPermission = true
                 return
             }
         } else {
             active?.detachTools()
         }
+        controlDeadline = nil
         needsControlPermission = false
         control = enabled
         active?.allowControl = enabled
     }
 
     // A lock or loss of Screen Recording ends the whole session.
-    func refreshPermissions() {
+    func refreshPermissions(now: Date = Date()) {
         let allowed = desktop.hasScreenPermission
         if (sharing || starting) && (!allowed || !desktop.canView) {
             stop()
@@ -206,9 +210,12 @@ final class Driver: ObservableObject {
         if needsScreenPermission && allowed { needsScreenPermission = false }
         if control && !desktop.hasControlPermission {
             setControl(false)
-            needsControlPermission = true
-        } else if needsControlPermission && desktop.hasControlPermission {
-            needsControlPermission = false
+        } else if let deadline = controlDeadline {
+            if now >= deadline {
+                setControl(false)
+            } else if !starting && desktop.hasControlPermission {
+                setControl(true)
+            }
         }
     }
 
@@ -303,6 +310,7 @@ final class Driver: ObservableObject {
         sharing = false
         starting = false
         control = false
+        controlDeadline = nil
         needsControlPermission = false
         paired = false
         running = false
@@ -319,6 +327,7 @@ final class Driver: ObservableObject {
             pending = pairing.pending
             if let pending, !pending.approved, !panelVisible() { showRequest() }
         }
+        if paired && !pairing.paired { setControl(false) }
         if paired != pairing.paired {
             paired = pairing.paired
             if paired { hidePanel() }

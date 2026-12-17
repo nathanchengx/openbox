@@ -44,7 +44,7 @@ Chat works without **Mouse and keyboard**. Enable it before sending a request th
 
 Keep the Mac awake and unlocked with an active display. The Driver window hides after pairing. Reopening it keeps the desktop and chat live. The Driver itself stays out of the video, and remote mouse and keyboard input is disabled while its settings are visible. Use **Stop sharing** to disconnect.
 
-**Mouse and keyboard** starts off. Click **Allow** in the Driver and grant Accessibility. If the row still says **Off**, click **Allow** again. Hide Driver settings to enable remote input. New agent tasks can now request screenshots and interact with the entire desktop through Open Box’s MCP tools.
+**Mouse and keyboard** starts off. Click **Allow** in the Driver and grant Accessibility. Grant access within two minutes to finish automatically. A green **Allowed** badge confirms the setting. After cancellation or timeout, click **Allow** to try again. Hide Driver settings to enable remote input. New agent tasks can now open HTTPS websites in the default browser, request screenshots and interact with the entire desktop through Open Box’s MCP tools.
 
 Use the cursor icon next to **Expand desktop** to toggle **Show cursor and clicks**. The orange pointer follows the Mac’s main display. Rings mark clicks made through Open Box. Actions that don’t use the mouse, such as file edits, produce no rings. The browser remembers your display preference.
 

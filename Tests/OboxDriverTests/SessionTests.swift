@@ -223,6 +223,8 @@ final class SessionTests: XCTestCase {
         func checkAccess(_ expected: Bool) throws {
             let status = try state(token)
             XCTAssertEqual(status["screen"] as? Bool, true)
+            XCTAssertEqual(status["controlPermission"] as? Bool, true)
+            XCTAssertEqual(status["inputEnabled"] as? Bool, true)
             XCTAssertEqual(status["control"] as? Bool, expected)
         }
         try checkAccess(false)

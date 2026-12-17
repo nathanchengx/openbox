@@ -145,6 +145,10 @@ final class AgentRunnerTests: XCTestCase {
 
     func testDesktopSchemaMatchesAcceptedInputs() {
         let input = DesktopTools.validatedInput
+        XCTAssertNotNil(input("open_website", ["url": "https://www.instagram.com/"]))
+        for bad in ["file:///tmp/test", "javascript:alert(1)", "https://", "https://user@host.com", "http://example.org"] {
+            XCTAssertNil(input("open_website", ["url": bad]))
+        }
         XCTAssertNotNil(input("screenshot", nil))
         XCTAssertNotNil(input("click", ["x": 0.1, "y": 1.0]))
         XCTAssertNotNil(input("type_text", ["text": "hello"]))
