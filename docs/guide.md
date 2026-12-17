@@ -84,7 +84,7 @@ When reporting a problem, omit pairing codes, approval digits, cookies, private 
 
 ## Build and test
 
-Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.10.zip), unzip it and double-click **Build Open Box.command** to compile and launch the app. Or run the following in Terminal.
+Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.11.zip), unzip it and double-click **Build Open Box.command** to compile and launch the app. Or run the following in Terminal.
 
 ```sh
 git clone https://github.com/nathanchengx/openbox.git

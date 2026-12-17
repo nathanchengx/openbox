@@ -60,7 +60,7 @@ enum DesktopTools {
             reply["result"] = [
                 "protocolVersion": ["2024-11-05","2025-03-26","2025-06-18","2025-11-25"].contains(version) ? version : "2025-06-18",
                 "capabilities": ["tools": Object()],
-                "serverInfo": ["name": "obox", "title": "Open Box", "version": "0.1.10"]
+                "serverInfo": ["name": "obox", "title": "Open Box", "version": "0.1.11"]
             ] as Object
         case "ping": reply["result"] = Object()
         case "tools/list": reply["result"] = ["tools": tools]

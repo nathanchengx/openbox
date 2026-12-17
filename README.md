@@ -4,7 +4,7 @@
 
 Tell your Mac what to do. Chat with Codex or Claude Code from any browser on the same trusted private network. Your agent works on your Mac and replies in chat. You only install Open Box on the Mac.
 
-[**Download Open Box for Mac**](https://github.com/nathanchengx/openbox/releases/download/v0.1.10/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/openbox/releases/download/v0.1.10/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.10.zip) · [Website](https://obox.dev)
+[**Download Open Box for Mac**](https://github.com/nathanchengx/openbox/releases/download/v0.1.11/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/openbox/releases/download/v0.1.11/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.11.zip) · [Website](https://obox.dev)
 
 macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
@@ -16,7 +16,7 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 2. Open Box detects standalone and bundled copies of Codex and Claude Code. Sign in to your chosen CLI on this Mac. If needed, install [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview).
 3. Choose an **Agent**. Codex is the default. You can also choose Claude Code, a [local Ollama model or Desktop only](docs/guide.md#choose-a-mode).
 4. Click **Allow** next to **Screen sharing** and grant macOS Screen Recording access. Reopen the app if prompted.
-5. To let your agent click and type in Mac apps, allow **Mouse and keyboard** and grant Accessibility. Chat works with this off.
+5. To let your agent click and type in Mac apps, allow **Mouse and keyboard** and grant Accessibility. If the row still says **Off**, click **Allow** again in the Driver. Hide the Driver window to enable input. Chat works with this off.
 6. To pair a phone or laptop, click **Allow** next to **Local network**. Choose a trusted address if prompted. Leave it off for **This Mac only** (`https://localhost:9437` on the Mac, no QR code).
 7. Click **Start sharing** to get a pairing code. macOS may ask for Local Network access so Bonjour can advertise `obox.local` on your chosen network.
 
