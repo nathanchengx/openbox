@@ -4,7 +4,7 @@
 
 Run Codex or Claude Code on your Mac. Send tasks from a phone or laptop on the same trusted private network. You only install Open Box on the Mac.
 
-[**Download Open Box for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.9/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.9/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.9.zip) · [Website](https://obox.dev)
+[**Download Open Box for Mac**](https://github.com/nathanchengx/openbox/releases/download/v0.1.9/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/openbox/releases/download/v0.1.9/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.9.zip) · [Website](https://obox.dev)
 
 macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
