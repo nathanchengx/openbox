@@ -32,7 +32,7 @@ final class IdentityTests: XCTestCase {
         let selected = LocalAddress(ip: "192.168.1.24", mask: 0xffffff00, interfaceName: "en0")
         let lan = try NetworkIdentity.load(directory: folder, address: selected)
         XCTAssertNotEqual(local.fingerprint, lan.fingerprint)
-        let lanSAN = Data([0x30, 6, 0x87, 4, 192, 168, 1, 24])
+        let lanSAN = Data([0x30, 18, 0x87, 4, 192, 168, 1, 24, 0x82, 10]) + Data("obox.local".utf8)
         XCTAssertNotNil(try Data(contentsOf: cert).range(of: lanSAN))
         XCTAssertEqual(try fm.contentsOfDirectory(atPath: folder.path).sorted(), ["host.der", "host.key", "names"])
 

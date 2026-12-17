@@ -19,6 +19,8 @@ struct LocalAddress: Equatable {
 
     static let loopback = LocalAddress(ip: "127.0.0.1", mask: 0xff000000)
 
+    var browserName: String { self == .loopback ? "localhost" : LocalAlias.hostname }
+
     private static func number(_ ip: String) -> UInt32 {
         inet_addr(ip).bigEndian
     }
@@ -87,7 +89,7 @@ struct NetworkIdentity {
         lock.lock()
         defer { lock.unlock() }
         let files = try PrivateDirectory(directory)
-        let san = "IP:" + address.ip + (address == .loopback ? ",DNS:localhost" : "")
+        let san = "IP:\(address.ip),DNS:\(address.browserName)"
         let names = Data(san.utf8)
         let scope = try files.read("names")
         let cert = try files.read("host.der", maxAge: 360 * 86400)
@@ -96,7 +98,7 @@ struct NetworkIdentity {
             return try make(certData: cert, keyData: key)
         }
 
-        // Only the selected address is exposed. Replace the previous pair instead
+        // Cover just the selected IP and the fixed browser name. Replace the previous pair instead
         // of keeping a history of the Mac's addresses or accumulating keys.
         let fm = FileManager.default
         let tmp = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)

@@ -109,6 +109,7 @@ final class Session {
     let runner: AgentRunner
     let desktop: DesktopService
     private(set) var pairing = Pairing()
+    private(set) var browserHost: String?
     var panelVisible: () -> Bool = { false }
     var allowControl = false
     var onChange: () -> Void = {}
@@ -149,6 +150,7 @@ final class Session {
     func revoke() {
         allowControl = false
         pairing = Pairing()
+        browserHost = nil
         pauseDesktop()
         detachTools()
         runner.clear()
@@ -210,6 +212,9 @@ final class Session {
         let isPairing = req.method == "POST" && req.path == "/api/pair"
         let isApproval = req.method == "POST" && req.path == "/api/approval"
         let denied = Response.error(401, "Pair this browser on the Mac.")
+        // Keep approval and the session on the same validated HTTPS origin.
+        let authority = req.headers["host"]?.lowercased() ?? ""
+        if let browserHost, browserHost != authority { return send(denied) }
         if !isPairing && !isApproval {
             guard pairing.authenticate(req.token, peer: req.peer) else {
                 if pairing.expired { revoke() }
@@ -232,6 +237,7 @@ final class Session {
                 if pairing.expired { revoke() }
                 return send(.error(403, "Check the code or start sharing again on the Mac."))
             }
+            browserHost = authority
             onChange()
             return send(.json(["approval": pending.digits, "request": pending.request], status: 202))
         }

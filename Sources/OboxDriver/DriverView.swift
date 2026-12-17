@@ -241,10 +241,10 @@ struct DriverView: View {
                     .font(.caption).foregroundStyle(.secondary)
             } else if let code = driver.code {
                 HStack(spacing: 14) {
-                    if !localOnly, let image = qr(driver.url) {
+                    if !localOnly, let image = qr(driver.numericURL) {
                         Image(nsImage: image).interpolation(.none).resizable().frame(width: 108, height: 108)
                             .padding(8).background(.white, in: RoundedRectangle(cornerRadius: 10))
-                            .accessibilityLabel("QR code for the Driver address")
+                            .accessibilityLabel("QR code for the direct IP address")
                     }
                     VStack(alignment: .leading, spacing: 5) {
                         Text(localOnly ? "Open the address below. Check the certificate, then enter this code." : "Scan to open. Check the certificate, then enter this code.")
@@ -267,6 +267,11 @@ struct DriverView: View {
                     copied = true
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
                 }.controlSize(.small).help("Copy address")
+            }
+            .onChange(of: driver.url) { _, _ in copied = false }
+            if !localOnly, driver.url != driver.numericURL, driver.code != nil {
+                Text("Or use \(driver.numericURL)").font(.caption).foregroundStyle(.secondary)
+                    .textSelection(.enabled)
             }
             Button { certificate.toggle() } label: {
                 Label("Check certificate", systemImage: "lock.shield")

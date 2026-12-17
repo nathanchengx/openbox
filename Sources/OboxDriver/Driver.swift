@@ -18,8 +18,8 @@ final class Driver: ObservableObject {
     var hidePanel: () -> Void = {}
     var panelVisible: () -> Bool = { false }
 
-    // Incoming HTTPS does not require a macOS Local Network prompt. Only
-    // an explicit Allow action can change the bind address from loopback.
+    // The listener stays on loopback until the user selects a network.
+    // Bonjour may prompt for Local Network access after Start sharing.
     @Published private(set) var address: LocalAddress = .loopback
     @Published private(set) var choices: [LocalAddress]
     let workspace = Driver.base.appendingPathComponent("Workspace", isDirectory: true)
@@ -75,7 +75,13 @@ final class Driver: ObservableObject {
         }
     }
     @Published var login = SMAppService.mainApp.status == .enabled
-    var url: String { "https://\(address.ip):\(Self.port)" }
+    @Published private(set) var shortNameAvailable = false
+    private var browserAddress: BrowserAddress {
+        BrowserAddress(address: address, port: Self.port, aliasActive: shortNameAvailable)
+    }
+    // After pairing, show the exact address that owns this browser’s cookie.
+    var url: String { "https://" + (active?.browserHost ?? browserAddress.preferred) }
+    var numericURL: String { "https://" + browserAddress.numeric }
 
     init(desktop: DesktopService = Desktop(), networkAddresses: @escaping () -> [LocalAddress] = LocalAddress.available) {
         self.desktop = desktop
@@ -246,6 +252,15 @@ final class Driver: ObservableObject {
             self.sharing = true
             self.updateIcon(true)
             self.invite()
+            self.server?.advertise { [weak self] endpoint in
+                guard let self, self.sharing else { return }
+                if !endpoint.aliasActive, self.active?.browserHost == endpoint.named {
+                    self.stop()
+                    self.error = "The local name is no longer available. Start sharing again and scan the QR code."
+                    return
+                }
+                self.shortNameAvailable = endpoint.aliasActive
+            }
         }, failure: { [weak self] reason in
             self?.stop()
             self?.error = "Couldn’t share this Mac. \(reason)"
@@ -278,6 +293,7 @@ final class Driver: ObservableObject {
         startup = UUID()
         server?.stop()
         server = nil
+        shortNameAvailable = false
         active?.onChange = {}
         active?.revoke()
         active = nil

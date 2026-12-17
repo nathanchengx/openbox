@@ -42,7 +42,7 @@
         <h1>Your Mac,<br>in your browser<span>.</span></h1>
         <p>Send tasks to Codex or Claude&nbsp;Code. Control your Mac from any device on the same network.</p>
         <div class="actions">
-          <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.8/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+          <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.9/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
           <a class="tour" href="https://github.com/nathanchengx/obox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
       </div>
@@ -52,7 +52,7 @@
     <div class="compat">
       <span>macOS 14+ <span aria-hidden="true">·</span> Apple silicon &amp; Intel</span>
       <nav aria-label="Project">
-        <a href="https://github.com/nathanchengx/obox/releases/tag/v0.1.8">v0.1.8 preview</a>
+        <a href="https://github.com/nathanchengx/obox/releases/tag/v0.1.9">v0.1.9 preview</a>
         <a href="https://github.com/nathanchengx/obox#readme">Guide <svg aria-hidden="true"><use href="#up-right"/></svg></a>
       </nav>
     </div>
@@ -85,7 +85,7 @@
             <h3>Pair your browser</h3>
             <button class="switch" hidden aria-label="Play pairing demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
           </div>
-          <p>Grant Screen Recording, allow <strong>Local network</strong> and click <strong>Start sharing</strong>. On the same private network, scan the QR code, <a class="verify" href="https://github.com/nathanchengx/obox/blob/main/docs/guide.md#pair-safely">verify the certificate’s SHA-256 fingerprint</a> and enter the six digits. If the four digits match, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
+          <p>Grant Screen Recording, allow <strong>Local network</strong> and click <strong>Start sharing</strong>. On the same private network, scan the QR code or open the address shown in the Driver. <a class="verify" href="https://github.com/nathanchengx/obox/blob/main/docs/guide.md#pair-safely">Verify the certificate’s SHA-256 fingerprint</a> before entering the six digits. If the four digits match, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
           <video controls src="/media/pair.mp4" poster="/media/pair.webp" muted loop playsinline preload="none" width="1200" height="600" aria-label="Entering the six digits from Open Box Driver and selecting Connect" data-demo="pairing"></video>
         </article>
         <article class="step">
@@ -166,7 +166,8 @@
         </details>
         <details>
           <summary>Can I connect away from home?</summary>
-          <p>Use the same trusted private network and subnet on both devices. Open Box connects directly to your awake, unlocked Mac. Avoid public Wi-Fi and never forward the port to the internet. In the Driver, allow <strong>Local network</strong> and choose a trusted address if prompted. With it off, only this Mac can connect and no QR code appears.</p>
+          <p>Use the same trusted private network and subnet on both devices. Open Box connects directly to your awake, unlocked Mac. Avoid public Wi-Fi and never forward the port to the internet. Allow <strong>Local network</strong> in the Driver and choose a trusted address if prompted. With it off, use <code>https://localhost:9437</code> on the Mac itself.</p>
+          <p>After you start sharing, use <code>https://obox.local:9437</code> only if the Driver displays it. Bonjour advertises the name on your chosen network. macOS may ask for Local Network access. If the name is taken or won’t open, use the numeric address shown in the Driver or scan the QR code.</p>
         </details>
         <details>
           <summary>What can the browser and AI see?</summary>
@@ -186,7 +187,7 @@
     <img src="/obox.svg?v=4" alt="" width="68" height="68">
     <h2>Get Open Box.</h2>
     <div class="actions">
-      <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.8/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+      <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.9/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
       <a class="tour" href="https://github.com/nathanchengx/obox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
     </div>
     <nav aria-label="More links">
@@ -207,7 +208,7 @@
         <figcaption>
           <h3>Pair a browser</h3>
           <p>Drag Open Box Driver into Applications. Open it and choose an <strong>Agent</strong>. Grant Screen Recording for <strong>Screen sharing</strong>. Allow <strong>Local network</strong> for another device, then click <strong>Start sharing</strong>.</p>
-          <p>On your private network, open the HTTPS address or scan the QR code. It contains only the address. Verify the certificate, then enter the six digits. If the next four digits match on both devices, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
+          <p>Use <strong>Copy</strong> for the displayed address or scan the QR code. It contains only the numeric HTTPS address. Verify the certificate, then enter the six digits. If the next four digits match on both devices, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
           <details id="certificate">
             <summary>Check the certificate before pairing</summary>
             <p>Before accepting a warning or entering the code, compare the certificate’s SHA-256 fingerprint in your browser with <strong>Check certificate</strong> on the Mac. Stop if you can’t verify a match. The six-digit code expires after five minutes or five failed attempts. If you cancel or deny a request, get a new code.</p>

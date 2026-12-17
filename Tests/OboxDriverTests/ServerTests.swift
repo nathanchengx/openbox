@@ -22,11 +22,15 @@ final class ServerTests: XCTestCase {
             DispatchQueue.global().async {
                 defer { finished.fulfill() }
                 do {
-                    for (resource, marker) in [("/", "Pair your browser"), ("/app.js", "api/"), ("/app.css", ".pairing"), ("/api/state", "Pair this browser")] {
+                    for (name, resource, marker) in [
+                        ("localhost", "/", "Pair your browser"), ("127.0.0.1", "/", "Pair your browser"),
+                        ("localhost", "/app.js", "api/"), ("localhost", "/app.css", ".pairing"),
+                        ("localhost", "/api/state", "Pair this browser")
+                    ] {
                         let request = Process()
                         request.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
-                        request.arguments = ["-q", "--noproxy", "*", "--cacert", pem.path, "-H", "X-Obox: 1", "--max-time", "5", "--silent", "--show-error",
-                                             "https://127.0.0.1:\(port)" + resource]
+                        request.arguments = ["-q", "--noproxy", "*", "--ipv4", "--cacert", pem.path, "-H", "X-Obox: 1", "--max-time", "5", "--silent", "--show-error",
+                                             "https://\(name):\(port)" + resource]
                         let pipe = Pipe()
                         request.standardOutput = pipe
                         try request.run()

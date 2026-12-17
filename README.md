@@ -4,7 +4,7 @@
 
 Run Codex or Claude Code on your Mac. Send tasks from a phone or laptop on the same trusted private network. You only install Open Box on the Mac.
 
-[**Download Open Box for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.8/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.8/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.8.zip) · [Website](https://obox.dev)
+[**Download Open Box for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.9/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.9/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.9.zip) · [Website](https://obox.dev)
 
 macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
@@ -17,12 +17,12 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 3. Choose an **Agent**. Codex is the default. You can also choose Claude Code, a [local Ollama model or Desktop only](docs/guide.md#choose-a-mode).
 4. Click **Allow** next to **Screen sharing** and grant macOS Screen Recording access. Reopen the app if prompted.
 5. For optional control, allow **Mouse and keyboard** and grant Accessibility.
-6. To pair a phone or laptop, click **Allow** next to **Local network**. Choose a trusted address if prompted. Leave it off for **This Mac only** (no QR code).
-7. Click **Start sharing** to get a pairing code.
+6. To pair a phone or laptop, click **Allow** next to **Local network**. Choose a trusted address if prompted. Leave it off for **This Mac only** (`https://localhost:9437` on the Mac, no QR code).
+7. Click **Start sharing** to get a pairing code. macOS may ask for Local Network access so Bonjour can advertise `obox.local` on your chosen network.
 
 ## In your browser
 
-1. Open the HTTPS address in Open Box Driver or scan its QR code. The QR code contains only the address.
+1. Scan the QR code or use **Copy** to paste the Driver’s address into your browser. Open `https://obox.local:9437` only if the Driver shows it. If it won’t open, use the numeric address shown on the Mac. The QR code contains only that numeric address.
 2. Compare the certificate’s SHA-256 fingerprint in your browser with **Check certificate** on the Mac. If you can’t verify a match, stop.
 3. Enter the six-digit code from the Mac and select **Connect**. If the four digits shown in the browser match those in the Driver, click **Approve** on the Mac within 60 seconds.
 

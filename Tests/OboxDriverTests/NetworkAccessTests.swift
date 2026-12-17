@@ -5,6 +5,46 @@ final class NetworkAccessTests: XCTestCase {
     private let home = LocalAddress(ip: "192.168.1.10", mask: 0xffffff00)
     private let shared = LocalAddress(ip: "100.72.1.42", mask: 0xffffffc0)
 
+    func testShortNameRequiresSuccessfulRegistrationAndExactOrigin() {
+        var endpoint = BrowserAddress(address: home, port: 9437)
+        let numeric = "192.168.1.10:9437"
+        let short = "obox.local:9437"
+        func allowed(_ host: String, origin: String) -> Bool {
+            Request(method: "POST", path: "/api/pair",
+                    headers: ["host": host, "origin": origin, "content-type": "application/json", "x-obox": "1"],
+                    body: Data()).isAllowed(hosts: endpoint.hosts)
+        }
+        XCTAssertEqual(endpoint.preferred, numeric)
+        XCTAssertFalse(allowed(short, origin: "https://" + short))
+        endpoint.aliasActive = true
+        XCTAssertEqual(endpoint.preferred, short)
+        XCTAssertTrue(allowed(short, origin: "https://" + short))
+        XCTAssertTrue(allowed(numeric, origin: "https://" + numeric))
+        XCTAssertFalse(allowed(short, origin: "https://" + numeric))
+        XCTAssertFalse(allowed(short, origin: "http://" + short))
+        XCTAssertFalse(allowed("obox.local.example:9437", origin: "https://obox.local.example:9437"))
+        XCTAssertFalse(allowed("obox.local:9443", origin: "https://obox.local:9443"))
+        XCTAssertFalse(allowed("localhost:9437", origin: "https://localhost:9437"))
+        endpoint.aliasActive = false
+        XCTAssertEqual(endpoint.hosts, [numeric])
+        XCTAssertFalse(allowed(short, origin: "https://" + short))
+        endpoint = BrowserAddress(address: .loopback, port: 9437)
+        XCTAssertEqual(endpoint.hosts, ["127.0.0.1:9437", "localhost:9437"])
+        XCTAssertEqual(endpoint.preferred, "localhost:9437")
+    }
+
+    @MainActor
+    func testAliasNeverRegistersOnLoopbackOrAnUnspecifiedOrMissingInterface() {
+        let alias = LocalAlias()
+        let missing = LocalAddress(ip: home.ip, mask: home.mask, interfaceName: "en-missing-test")
+        for address in [LocalAddress.loopback, home, missing] {
+            var responses: [Bool] = []
+            alias.start(address: address) { responses.append($0) }
+            XCTAssertEqual(responses, [false])
+            alias.stop()
+        }
+    }
+
     func testRequiresLocalChoiceEvenForOnePrivateAddress() {
         let desktop = FakeDesktop()
         desktop.hasScreenPermission = false
@@ -23,7 +63,8 @@ final class NetworkAccessTests: XCTestCase {
         XCTAssertEqual(desktop.controlRequests, 0)
         driver.turnOffLocalNetwork()
         XCTAssertEqual(driver.address, .loopback)
-        XCTAssertEqual(driver.url, "https://127.0.0.1:9437")
+        XCTAssertEqual(driver.url, "https://localhost:9437")
+        XCTAssertEqual(driver.numericURL, "https://127.0.0.1:9437")
         driver.refreshNetwork()
         XCTAssertEqual(driver.address, .loopback)
     }

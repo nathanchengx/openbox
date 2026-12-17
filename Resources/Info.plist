@@ -8,15 +8,15 @@
   <key>CFBundleIconFile</key><string>Obox.icns</string>
   <key>CFBundleIdentifier</key><string>dev.obox.driver</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1.8</string>
-  <key>CFBundleVersion</key><string>10</string>
+  <key>CFBundleShortVersionString</key><string>0.1.9</string>
+  <key>CFBundleVersion</key><string>11</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
   <key>NSAppTransportSecurity</key><dict>
     <key>NSAllowsLocalNetworking</key><true/>
   </dict>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSLocalNetworkUsageDescription</key><string>Connect a paired browser directly to Open Box Driver over your local network.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Make this Mac available at obox.local while you share on your network.</string>
   <key>NSScreenCaptureUsageDescription</key><string>Show the main display to your paired browser and, when you allow mouse and keyboard access, your agent.</string>
   <key>NSHumanReadableCopyright</key><string>MIT licensed. © 2026 nathanchengx and Open Box contributors.</string>
 </dict>

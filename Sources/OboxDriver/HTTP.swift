@@ -93,13 +93,27 @@ struct Response {
     }
 }
 
+/// Always accept the numeric host. Only allow the LAN name after Bonjour
+/// has successfully claimed it on the interface the user chose.
+struct BrowserAddress: Equatable {
+    let address: LocalAddress
+    let port: UInt16
+    var aliasActive = false
+
+    var numeric: String { "\(address.ip):\(port)" }
+    var named: String { "\(address.browserName):\(port)" }
+    var preferred: String { address == .loopback || aliasActive ? named : numeric }
+    var hosts: Set<String> { [numeric, preferred] }
+}
+
 final class LocalServer {
     typealias Handler = (Request, @escaping (Response) -> Void) -> Void
     private let listener: NWListener
     private let address: LocalAddress
     private let handler: Handler
     private var active = [ObjectIdentifier: NWConnection]()
-    private let allowedHosts: Set<String>
+    private let alias = LocalAlias()
+    private(set) var browserAddress: BrowserAddress
     private var closed = false
 
     init(address: LocalAddress, port: UInt16, identity: NetworkIdentity, handler: @escaping Handler) throws {
@@ -114,9 +128,16 @@ final class LocalServer {
         let params = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
         params.requiredLocalEndpoint = .hostPort(host: .init(address.ip), port: endpointPort)
         listener = try NWListener(using: params)
-        var hosts = ["\(address.ip):\(port)"]
-        if address == .loopback { hosts.append("localhost:\(port)") }
-        allowedHosts = Set(hosts)
+        browserAddress = BrowserAddress(address: address, port: port)
+    }
+
+    func advertise(_ changed: @escaping (BrowserAddress) -> Void) {
+        guard !closed, address != .loopback else { return }
+        alias.start(address: address) { [weak self] available in
+            guard let self, !self.closed, self.browserAddress.aliasActive != available else { return }
+            self.browserAddress.aliasActive = available
+            changed(self.browserAddress)
+        }
     }
 
     func start(ready: @escaping () -> Void, failure: @escaping (String) -> Void) {
@@ -164,7 +185,7 @@ final class LocalServer {
                     if finished { conn.cancel() } else { self.receive(conn, buffer, peer: peer) }
                     return
                 }
-                guard request.isAllowed(hosts: self.allowedHosts) else { return send(.error(403, "Invalid origin.")) }
+                guard request.isAllowed(hosts: self.browserAddress.hosts) else { return send(.error(403, "Invalid origin.")) }
                 if self.address.interfaceName != nil, !LocalAddress.available().contains(self.address) {
                     return send(.error(403, "Network changed."))
                 }
@@ -176,6 +197,7 @@ final class LocalServer {
 
     func stop() {
         closed = true
+        alias.stop()
         listener.cancel()
         for connection in active.values { connection.cancel() }
         active.removeAll()

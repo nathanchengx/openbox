@@ -114,6 +114,32 @@ final class SessionTests: XCTestCase {
         XCTAssertFalse(lease.authenticate(token, peer: peer, now: Date().addingTimeInterval(8 * 3600)))
     }
 
+    func testApprovalAndSessionStayOnTheOriginalHost() throws {
+        let named = "obox.local:9437"
+        let direct = "192.168.0.10:9437"
+        func issue(_ path: String, _ name: String, body: [String: String]? = nil, cookie: String = "") throws -> Response {
+            let req = Request(method: body == nil ? "GET" : "POST", path: "/api/" + path,
+                              headers: ["host": name, "cookie": "__Host-obox=" + cookie],
+                              body: try JSONEncoder().encode(body))
+            var response: Response?
+            host.handle(req) { response = $0 }
+            return try XCTUnwrap(response)
+        }
+        host.invite()
+        let start = try issue("pair", named, body: ["code": XCTUnwrap(host.pairing.code)])
+        let pending = try JSONDecoder().decode([String: String].self, from: start.data)
+        let poll = ["request": try XCTUnwrap(pending["request"])]
+        host.approve(try XCTUnwrap(host.pairing.pending?.id))
+        XCTAssertEqual(try issue("approval", direct, body: poll).status, 401)
+        let token = try XCTUnwrap(issue("approval", named, body: poll).cookie)
+        XCTAssertEqual(try issue("state", direct, cookie: token).status, 401)
+        XCTAssertEqual(try issue("state", named, cookie: token).status, 200)
+        XCTAssertEqual(try issue("logout", named, body: [:], cookie: token).status, 200)
+        XCTAssertNil(host.browserHost)
+        host.invite()
+        XCTAssertEqual(try issue("pair", direct, body: ["code": XCTUnwrap(host.pairing.code)]).status, 202)
+    }
+
     func testCancelAndLockInvalidatePendingApproval() throws {
         let secret = try requestApproval()
         let id = try XCTUnwrap(host.pairing.pending?.id)
