@@ -41,7 +41,7 @@ struct DriverView: View {
                 if !driver.sharing {
                     network
                     Divider()
-                    folder
+                    agentChooser
                     Divider()
                 }
                 DisclosureGroup(isExpanded: $settings) {
@@ -50,8 +50,8 @@ struct DriverView: View {
                     HStack {
                         Text("Settings")
                         Spacer()
-                        if !settings {
-                            Text(summary).lineLimit(1).foregroundStyle(.secondary)
+                        if !settings && driver.sharing {
+                            Text(driver.control ? "Control on" : "View only").foregroundStyle(.secondary)
                         }
                     }
                     .contentShape(Rectangle())
@@ -61,11 +61,17 @@ struct DriverView: View {
             .padding(14)
             .background(.background, in: RoundedRectangle(cornerRadius: 12))
 
-            if driver.mode == .installed && driver.agents.isEmpty {
-                Text("For chat, install [Codex](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview) and sign in on this Mac.")
-                    .font(.callout)
-            } else if driver.mode.model != nil && !driver.agents.contains("codex") {
-                Text("Install [Codex](https://developers.openai.com/codex/cli/) on this Mac to use Ollama.").font(.callout)
+            if driver.needsScreenPermission {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Screen Recording is required. Allow Open Box Driver in System Settings, then reopen it and try again.")
+                    Button("Open System Settings", action: driver.showScreenSettings).buttonStyle(.link)
+                }.font(.callout)
+            } else if let agent = driver.mode.defaultAgent, !driver.agents.contains(agent) {
+                if agent == "codex" {
+                    Text("For chat, install [Codex](https://developers.openai.com/codex/cli/) and sign in on this Mac, or choose another agent.").font(.callout)
+                } else {
+                    Text("For chat, install [Claude Code](https://code.claude.com/docs/en/overview) and sign in on this Mac, or choose another agent.").font(.callout)
+                }
             }
 
             if let error = driver.error {
@@ -76,7 +82,6 @@ struct DriverView: View {
         }
         .padding(20).frame(width: 386)
         .fixedSize(horizontal: false, vertical: true)
-        .onAppear { if driver.mode == .desktop { settings = true } }
     }
 
     private var introduction: String {
@@ -106,64 +111,39 @@ struct DriverView: View {
         }
     }
 
-    private var folder: some View {
+    private var agentChooser: some View {
         HStack {
-            Label("Folder", systemImage: "folder")
+            Label("Default agent", systemImage: "terminal")
             Spacer()
-            Button(action: driver.chooseFolder) {
-                HStack(spacing: 5) {
-                    Text(driver.workspace.lastPathComponent).lineLimit(1).truncationMode(.middle)
-                    if !locked { Image(systemName: "chevron.right").font(.caption) }
-                }
+            Menu {
+                Button("Codex") { driver.mode = .codex }
+                Button("Claude Code") { driver.mode = .claude }
+                Button("Codex + local Ollama model…", action: driver.findModels)
+                    .disabled(!driver.agents.contains("codex"))
+                Divider()
+                Button("Desktop only") { driver.mode = .desktop }
+            } label: {
+                Text(driver.checkingModels ? "Checking…" : driver.modeLabel)
             }
-            .buttonStyle(.plain).foregroundStyle(.secondary)
-            .disabled(locked).help(driver.workspace.path)
+            .fixedSize().disabled(locked || driver.checkingModels)
+            .popover(isPresented: $driver.pickingModel) { modelPicker }
         }
-    }
-
-    private var summary: String {
-        if driver.control { return "Screen & control on" }
-        if driver.screen { return "Screen on" }
-        if driver.mode == .installed && driver.agents.isEmpty { return "Set up agents" }
-        return driver.modeLabel
     }
 
     private var options: some View {
         VStack(alignment: .leading, spacing: 10) {
             Divider()
-            if driver.sharing { folder }
-            HStack {
-                Label("Agents", systemImage: "terminal")
-                Spacer()
-                Menu {
-                    Button("Installed agents") { driver.mode = .installed }
-                    Button("Codex + local Ollama model…", action: driver.findModels)
-                        .disabled(!driver.agents.contains("codex"))
-                    Button("Desktop only") { driver.mode = .desktop }
-                } label: {
-                    Text(driver.checkingModels ? "Checking…" : driver.modeLabel)
-                }
-                .fixedSize().disabled(locked || driver.checkingModels)
-                .popover(isPresented: $driver.pickingModel) { modelPicker }
-            }
-            if let model = driver.mode.model {
-                Text(model).lineLimit(1).font(.callout).foregroundStyle(.secondary)
-            } else if driver.mode == .installed && !driver.agents.isEmpty {
-                Text("To use your subscription, sign in to [Codex](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview) in Terminal on this Mac.")
-                    .font(.callout).foregroundStyle(.secondary)
-            } else if driver.mode == .desktop && !driver.screen {
-                Text("Turn on Share screen to use Desktop only.").font(.callout).foregroundStyle(.secondary)
-            }
-            Divider()
-            Toggle(isOn: Binding(get: { driver.screen }, set: { driver.setAccess(screen: $0, control: false) })) {
-                HStack { Label("Share screen", systemImage: "display"); Spacer() }
-            }
-            if driver.screen {
-                Toggle(isOn: Binding(get: { driver.control }, set: { driver.setAccess(screen: true, control: $0) })) {
+            if driver.sharing {
+                Toggle(isOn: Binding(get: { driver.control }, set: driver.setControl)) {
                     HStack { Label("Allow control", systemImage: "cursorarrow"); Spacer() }
                 }
+                Divider()
+            } else if let model = driver.mode.model {
+                Text(model).lineLimit(1).font(.callout).foregroundStyle(.secondary)
+            } else if driver.mode != .desktop {
+                Text("Sign in to [Codex](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview) in Terminal on this Mac to use your subscription.")
+                    .font(.callout).foregroundStyle(.secondary)
             }
-            Divider()
             HStack {
                 Toggle("Open at login", isOn: Binding(get: { driver.login }, set: driver.setLogin))
                     .toggleStyle(.checkbox)
@@ -197,35 +177,28 @@ struct DriverView: View {
         if driver.control {
             return "Pair only a trusted browser. It and your agents can control this Mac. Agents may send screenshots to their provider."
         }
-        return "Pair only a trusted browser. Agents run as you and may access files outside this folder."
+        return "Your paired browser will see this Mac’s screen. Agents run as you and can access your files."
     }
 
     private var actions: some View {
         HStack {
             if driver.running { Button("Stop task", action: driver.stopTask) }
             Button {
-                if driver.sharing {
-                    driver.stop()
-                    settings = driver.mode == .desktop
-                } else {
-                    settings = false
-                    driver.start()
-                }
+                settings = false
+                if driver.sharing { driver.stop() } else { driver.start() }
             } label: {
                 Text(driver.starting ? "Starting…" : driver.sharing ? "Stop sharing" : "Start sharing")
                     .font(.body.bold()).frame(maxWidth: .infinity).padding(.vertical, 5)
             }
             .buttonStyle(.borderedProminent).tint(driver.sharing ? .red : orange)
-            .disabled(driver.starting || driver.checkingModels || (!driver.sharing && driver.mode == .desktop && !driver.screen))
+            .disabled(driver.starting || driver.checkingModels)
         }.controlSize(.large)
     }
 
     private var pairing: some View {
         VStack(alignment: .leading, spacing: 12) {
             if driver.paired {
-                if driver.screen {
-                    Button("Hide this window to resume screen sharing", action: driver.hidePanel).buttonStyle(.link)
-                }
+                Button("Hide this window to resume screen sharing", action: driver.hidePanel).buttonStyle(.link)
             } else if let code = driver.code {
                 HStack(spacing: 14) {
                     if !localOnly, let image = qr("\(driver.url)/#\(code)") {

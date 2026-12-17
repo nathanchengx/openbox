@@ -4,19 +4,22 @@
 
 ## Choose a mode
 
-Before sharing, open **Settings → Agents** in Open Box Driver on the Mac. Only the Mac can change this setting.
+In Open Box Driver, check **Network** and **Default agent** before sharing. Choose **This Mac only** to try it in a browser on the same Mac.
 
-| Mode | Setup on the Mac |
+| Default agent | Setup on the Mac |
 | --- | --- |
-| Installed agents (default) | Install [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview). Open Terminal, run `codex` or `claude` and sign in with your subscription account. If both are installed, choose one in the browser. |
-| Codex + local Ollama model | Install [Codex CLI](https://github.com/openai/codex) and start [Ollama](https://github.com/ollama/ollama). Choose a downloaded model that supports tools. No hosted AI plan is required. |
-| Desktop only | Turn on **Share screen** to start. This mode hides chat and disables agent launches. |
+| Codex (preselected) | Install [Codex CLI](https://developers.openai.com/codex/cli/), run `codex` in Terminal and sign in with your subscription account. |
+| Claude Code | Install [Claude Code](https://code.claude.com/docs/en/overview), run `claude` in Terminal and sign in with your subscription account. |
+| Codex + Ollama | Install [Codex CLI](https://github.com/openai/codex) and start [Ollama](https://github.com/ollama/ollama). Choose a downloaded model that supports tools. No hosted AI plan is required. |
+| Desktop only | No agent needed. This mode hides chat and disables agent launches. |
 
-Open Box detects installed commands. Check your login and plan in the agent itself. The agent handles authentication and transcripts on the Mac. Your provider’s usage limits and charges apply.
+If both Codex and Claude Code are installed, you can switch between them in the browser when using either as the default. The Mac handles sign-in. Your provider’s usage limits and charges apply.
 
 For local inference, Open Box lists models from Ollama on port 11434 and starts Codex with `--oss --local-provider ollama --model <name>`. Tool and screenshot support depends on the model. If you stop Ollama or remove the model, the task can fail. Open Box never switches to a paid agent automatically. Tools may still access the internet.
 
 ## Pair safely
+
+Click **Start sharing** on the Mac and grant **Screen Recording**. The Driver needs this permission before it can share or issue a pairing code. If macOS asks you to reopen the app, click **Start sharing** again after reopening it.
 
 - Use a trusted private network. Both devices need the same local IPv4 subnet. Avoid public Wi-Fi and never forward port 9437 to the internet.
 - Open the HTTPS address shown in the driver. **Copy** copies just the address. **This Mac only** shows a local address and code without a QR code.
@@ -24,19 +27,19 @@ For local inference, Open Box lists models from Ollama on port 11434 and starts 
 - Enter the six digits, or scan the QR code on a verified connection. Keep both private. Each code pairs one browser, expires after five minutes and allows five attempts.
 - A session lasts up to 12 hours. If you lose the device, click **Stop sharing** on the Mac.
 
-The selected folder is where the agent starts. Agents can access other files as your macOS user. Consider a dedicated Mac or standard user account with a test folder. The browser connects directly to your Mac without an Open Box relay. Your AI provider may receive task text, file contents and screenshots.
+Open Box creates `~/Library/Application Support/Obox/Workspace` automatically. Agents start there and may access other files as your macOS user. Consider a dedicated Mac or standard user account. The browser connects directly to your Mac without an Open Box relay. Your AI provider may receive task text, file contents and screenshots.
 
 ## Use the desktop
 
-1. Leave the Mac awake and unlocked with an active display. Click Box Buddy in the menu bar, open **Settings** and turn on **Share screen**. Allow Screen Recording if prompted. macOS may ask you to reopen the app.
-2. For mouse and keyboard access, turn on **Allow control** and grant Accessibility. New agent tasks can then request screenshots and interact with the entire desktop through Open Box’s MCP tools.
-3. Hide the driver window to resume screen sharing. In the browser, select **Take control**. Stop any active task first. Click, double-click, scroll or type. On a touchscreen, long-press for a right-click and swipe to scroll. Choose **Release control** when you finish.
+1. Keep the Mac awake and unlocked with an active display. The paired browser sees the main screen. Opening the Driver window pauses the view. Close it to resume.
+2. For optional mouse and keyboard access, click Box Buddy in the menu bar while sharing. Turn on **Settings → Allow control** and grant Accessibility. New agent tasks can then request screenshots and interact with the entire desktop through Open Box’s MCP tools.
+3. Close the Driver window. In the browser, select **Take control**. Stop any active task first. Click, double-click, scroll or type. On a touchscreen, long-press for a right-click and swipe to scroll. Choose **Release control** when you finish.
 
 Open Box sends compressed snapshots of the main display a few times per second. It has no audio, video stream or virtual display.
 
 ## End a session
 
-**Disconnect** revokes the browser session, clears its chat and stops the current task. **Stop sharing** on the Mac also closes the network listener. The screen and control switches reset when the session ends. **Settings → Open at login** starts the app with sharing off.
+**Disconnect** revokes the browser session, clears its chat and stops the current task. **Stop sharing** on the Mac also closes the network listener. Control turns off when the session ends. **Settings → Open at login** starts the app with sharing off.
 
 Closing a tab leaves the task running. Reopen the address in the same browser to resume while the session cookie is valid. Open Box supports one browser and one active task at a time. Replies appear when the task finishes. Tasks time out after 30 minutes. Commands that require interactive approval may be denied.
 
@@ -50,15 +53,16 @@ Open Box keeps the latest 40 messages in memory and resumes a separate conversat
 | Browser cannot reach the Mac | Check the current address and subnet. Guest Wi-Fi often blocks connections between devices. Check Local Network access and the macOS firewall for Open Box Driver. |
 | Code expired or cookie lost | Choose **Get a new pairing code**. If the Mac still says **Connected**, stop sharing and start again. |
 | No agent or no reply | Run the command in Terminal on the Mac and verify sign-in. Open Box checks common Homebrew, npm and user bin directories plus its launch PATH. Finder may have a different PATH from Terminal. |
-| Blank desktop | Unlock the Mac, check Screen Recording in System Settings and hide the driver window. Check for an active display. |
-| Agent cannot click or type | Check both access switches and Accessibility. Hide the driver window before starting a new task. macOS or the agent may block some actions. |
+| No pairing code | Grant Screen Recording to Open Box Driver in System Settings → Privacy & Security. Reopen the app if prompted and click **Start sharing** again. |
+| Blank desktop | Unlock the Mac, check for an active display and close the Driver window. |
+| Agent cannot click or type | Check **Settings → Allow control** and Accessibility. Close the Driver window before starting a new task. macOS or the agent may block some actions. |
 | Sharing fails to start | Check that port 9437 is free. After changing networks, stop sharing and start again. |
 
 When reporting a problem, omit pairing codes, cookies, private keys, screenshots of personal content, prompts and credentials.
 
 ## Build and test
 
-Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.4.zip), unzip it and double-click **Build Open Box.command** to compile and launch the app. Or run the following in Terminal.
+Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.5.zip), unzip it and double-click **Build Open Box.command** to compile and launch the app. Or run the following in Terminal.
 
 ```sh
 git clone https://github.com/nathanchengx/obox.git
@@ -74,9 +78,9 @@ For a universal image with a compatible Xcode toolchain, run `OBOX_UNIVERSAL=1 .
 
 ### Test with two devices
 
-1. Choose a disposable folder and keep screen sharing off. Verify the certificate and pair a phone. Confirm a second browser cannot reuse the code.
-2. Ask an agent to list the folder. Refresh the tab, check the conversation, stop a task and switch providers if both are installed.
-3. Open a blank document on the Mac. Enable screen and control permissions, hide the driver, take control, type sample text and release control.
+1. Show only test content on the Mac. Start sharing with control off. Verify the certificate and pair a phone. Confirm a second browser cannot reuse the code.
+2. Ask the default agent to draft a short itinerary. Refresh the tab, check the conversation, stop a task and switch providers if both are installed.
+3. Open a blank document on the Mac. Enable control, close the Driver window, take control, type sample text and release control.
 4. With only test content visible, ask the agent to inspect the screen and type into the document. This may send the display to the provider and consume plan usage.
 5. Reopen the driver and confirm frames pause. Stop sharing, confirm access ends, then restart and verify the old session cookie fails.
 
@@ -85,7 +89,7 @@ For a universal image with a compatible Xcode toolchain, run `OBOX_UNIVERSAL=1 .
 Under [Sources/OboxDriver](../Sources/OboxDriver) you’ll find the following components.
 
 - `Driver.swift` and `DriverView.swift` manage the menu bar app and sharing controls.
-- `NetworkIdentity.swift` generates a per-Mac TLS identity with the system OpenSSL command. Keep `~/Library/Application Support/Obox/Identity` private. The default workspace is its sibling `Workspace`.
+- `NetworkIdentity.swift` generates a per-Mac TLS identity with the system OpenSSL command. Keep `~/Library/Application Support/Obox/Identity` private.
 - `HTTP.swift` handles a bounded subset of HTTP/1.1 over TLS. `Session.swift` serves the bundled browser UI in `Web/`, checks pairing and handles authenticated requests. There is no file server or generic command endpoint.
 - `AgentRunner.swift` sends one task at a time to an installed command over standard input and reads the final reply from structured output.
 - `Desktop.swift` uses ScreenCaptureKit and macOS input events. `DesktopTools.swift` exposes five tools to the agent over standard input and output. A per-task local message port forwards requests to the app with the macOS permissions.

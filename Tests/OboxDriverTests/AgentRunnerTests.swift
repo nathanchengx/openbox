@@ -136,6 +136,40 @@ final class AgentRunnerTests: XCTestCase {
         XCTAssertEqual(runner.messages.last?.role, "error")
         XCTAssertFalse(runner.messages.last?.text.contains("private log") ?? true)
     }
+
+    func testDefaultAgentForBrowserAndTasks() throws {
+        XCTAssertEqual(runner.mode, .codex)
+        XCTAssertNil(AgentMode.desktop.defaultAgent)
+        XCTAssertEqual(AgentMode.ollama("local").defaultAgent, "codex")
+        try install("codex", #"echo '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}'"#)
+        try install("claude", #"echo '{"type":"result","is_error":false,"result":"ok"}'"#)
+        for (mode, agent) in [(AgentMode.codex, "codex"), (.claude, "claude")] {
+            runner = AgentRunner(workspace: folder, searchPaths: [folder.path], mode: mode)
+            let session = Session(runner: runner, desktop: FakeDesktop())
+            session.invite()
+            let code = try XCTUnwrap(session.pairing.code)
+            let pair = Request(method: "POST", path: "/api/pair", headers: [:],
+                               body: try JSONEncoder().encode(["code": code]))
+            var cookie: String?
+            session.handle(pair) { cookie = $0.cookie }
+            let headers = ["cookie": "__Host-obox=" + (try XCTUnwrap(cookie))]
+            let state = Request(method: "GET", path: "/api/state", headers: headers, body: Data())
+            var response: Response?
+            session.handle(state) { response = $0 }
+            let data = try XCTUnwrap(response).data
+            let info = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            XCTAssertEqual(info["defaultAgent"] as? String, agent)
+            XCTAssertEqual(info["agents"] as? [String], ["codex", "claude"])
+            XCTAssertNil(info["workspace"])
+            let task = Request(method: "POST", path: "/api/chat", headers: headers,
+                               body: try JSONEncoder().encode(["text": "hello"]))
+            session.handle(task) { XCTAssertEqual($0.status, 200) }
+            waitForTask()
+            XCTAssertEqual(runner.messages.last?.agent, agent)
+            XCTAssertEqual(runner.messages.last?.text, "ok")
+        }
+    }
+
     func testOnlyHostCanChooseAgentMode() throws {
         try install("codex", """
         printf '%s' '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}'

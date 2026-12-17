@@ -9,19 +9,18 @@ final class Driver: ObservableObject {
     static let port: UInt16 = 9437
     private var server: LocalServer?
     private var active: Session?
-    private let desktop = Desktop()
+    private let desktop: DesktopService
     private var timer: Timer?
     private var startup = UUID()
-    private var previouslyPaired = false
     var updateIcon: (Bool) -> Void = { _ in }
     var hidePanel: () -> Void = {}
     var panelVisible: () -> Bool = { false }
 
     @Published var address: LocalAddress
     @Published var choices: [LocalAddress]
-    @Published var workspace: URL
-    @Published var screen = false
-    @Published var control = false
+    let workspace = Driver.base.appendingPathComponent("Workspace", isDirectory: true)
+    @Published private(set) var needsScreenPermission = false
+    @Published private(set) var control = false
     @Published var sharing = false
     @Published var starting = false
     @Published var error: String?
@@ -33,7 +32,7 @@ final class Driver: ObservableObject {
     @Published var agents: [String] = []
     @Published var mode: AgentMode = {
         let saved = UserDefaults.standard.data(forKey: "agentMode") ?? Data()
-        return (try? JSONDecoder().decode(AgentMode.self, from: saved)) ?? .installed
+        return (try? JSONDecoder().decode(AgentMode.self, from: saved)) ?? .codex
     }() {
         didSet {
             UserDefaults.standard.set(try? JSONEncoder().encode(mode), forKey: "agentMode")
@@ -48,9 +47,8 @@ final class Driver: ObservableObject {
         switch mode {
         case .desktop: return "Desktop only"
         case .ollama: return "Codex + Ollama"
-        case .installed:
-            return agents.isEmpty ? "None detected" :
-                agents.map { $0 == "codex" ? "Codex" : "Claude Code" }.joined(separator: " · ")
+        case .codex: return "Codex"
+        case .claude: return "Claude Code"
         }
     }
 
@@ -72,29 +70,16 @@ final class Driver: ObservableObject {
     @Published var login = SMAppService.mainApp.status == .enabled
     var url: String { "https://\(address.ip):\(Self.port)" }
 
-    init() {
+    init(desktop: DesktopService = Desktop()) {
+        self.desktop = desktop
         let list = LocalAddress.available() + [.loopback]
         choices = list
         address = list.first { !$0.usesSharedRange } ?? .loopback
-        let path = UserDefaults.standard.url(forKey: "workspace") ?? Self.base.appendingPathComponent("Workspace")
-        workspace = path
-        agents = AgentRunner(workspace: path).available
+        agents = AgentRunner(workspace: workspace).available
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
     }
 
-    func chooseFolder() {
-        guard !sharing && !starting else { return }
-        let chooser = NSOpenPanel()
-        chooser.canChooseDirectories = true
-        chooser.canChooseFiles = false
-        chooser.canCreateDirectories = true
-        chooser.allowsMultipleSelection = false
-        chooser.prompt = "Choose workspace"
-        if chooser.runModal() == .OK, let folder = chooser.url {
-            workspace = folder
-            UserDefaults.standard.set(folder, forKey: "workspace")
-        }
-    }
+    deinit { timer?.invalidate() }
 
     func setLogin(_ enabled: Bool) {
         do {
@@ -105,15 +90,27 @@ final class Driver: ObservableObject {
         } catch { self.error = "Move Open Box Driver to Applications and check Login Items in System Settings." }
     }
 
-    func setAccess(screen: Bool, control: Bool) {
-        error = nil
-        if screen && !self.screen && !desktop.canView {
-            desktop.requestView()
-            if !desktop.canView {
-                error = "Allow Screen Recording for Open Box Driver in Privacy & Security, then reopen the app."
-                return
-            }
+    // Only a local Start action may ask macOS for access. A locked display
+    // or an open Driver window pauses frames without revoking consent.
+    private func requireScreenPermission() -> Bool {
+        guard desktop.hasScreenPermission else {
+            stop()
+            needsScreenPermission = true
+            return false
         }
+        if needsScreenPermission { needsScreenPermission = false }
+        return true
+    }
+
+    func showScreenSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    func setControl(_ control: Bool) {
+        guard sharing, requireScreenPermission() else { return }
+        error = nil
         if control && !desktop.canControl {
             desktop.requestControl()
             if !desktop.canControl {
@@ -121,28 +118,23 @@ final class Driver: ObservableObject {
                 return
             }
         }
-        if !screen || !control { active?.detachTools() }
-        self.screen = screen
-        self.control = screen && control
-        active?.shareScreen = screen
-        active?.allowControl = self.control
+        if !control { active?.detachTools() }
+        self.control = control
+        active?.allowControl = control
     }
 
     func start() {
         guard server == nil && !starting else { return }
         starting = true
         error = nil
+        if !desktop.hasScreenPermission { desktop.requestView() }
+        guard requireScreenPermission() else { return }
         let id = UUID()
         startup = id
         let target = workspace
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let result = Result<NetworkIdentity, Error> {
-                if target == Driver.base.appendingPathComponent("Workspace") {
-                    try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
-                }
-                guard (try? target.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else {
-                    throw DriverError("Select a workspace folder on this Mac.")
-                }
+                try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
                 return try NetworkIdentity.load(directory: Driver.base.appendingPathComponent("Identity"))
             }
             DispatchQueue.main.async { [weak self] in
@@ -154,17 +146,17 @@ final class Driver: ObservableObject {
     }
 
     private func listen(_ identity: NetworkIdentity) throws {
+        guard requireScreenPermission() else { return }
         fingerprint = identity.fingerprint
         let session = Session(runner: AgentRunner(workspace: workspace, mode: mode), desktop: desktop)
         session.panelVisible = panelVisible
-        session.shareScreen = screen
         session.allowControl = control
         session.onChange = { [weak self] in self?.sync() }
         let listener = try LocalServer(address: address, port: Self.port, identity: identity, handler: session.handle)
         server = listener
         active = session
         listener.start(ready: { [weak self] in
-            guard let self else { return }
+            guard let self, self.requireScreenPermission() else { return }
             self.starting = false
             self.sharing = true
             self.updateIcon(true)
@@ -175,7 +167,10 @@ final class Driver: ObservableObject {
         })
     }
 
-    func invite() { active?.invite() }
+    func invite() {
+        guard sharing, requireScreenPermission() else { return }
+        active?.invite()
+    }
 
     func stopTask() {
         active?.detachTools()
@@ -192,9 +187,7 @@ final class Driver: ObservableObject {
         code = nil
         sharing = false
         starting = false
-        screen = false
         control = false
-        previouslyPaired = false
         paired = false
         running = false
         updateIcon(false)
@@ -202,26 +195,23 @@ final class Driver: ObservableObject {
 
     private func sync() {
         guard let session = active else { return }
+        if session.pairing.expired { session.revoke() }
+        if control != session.allowControl { control = session.allowControl }
         let pairing = session.pairing
-        if previouslyPaired && !pairing.paired {
-            previouslyPaired = false
-            setAccess(screen: false, control: false)
-            session.revoke()
-            return
-        }
         let newCode = pairing.expires > Date() ? pairing.code : nil
         if code != newCode { code = newCode }
         if paired != pairing.paired {
             paired = pairing.paired
             if paired { hidePanel() }
         }
-        previouslyPaired = paired
         if expiry != pairing.expires { expiry = pairing.expires }
         if running != session.runner.running { running = session.runner.running }
         if !running { session.detachTools() }
     }
 
     private func refresh() {
+        if sharing && !requireScreenPermission() { return }
+        if needsScreenPermission && desktop.hasScreenPermission { needsScreenPermission = false }
         let available = LocalAddress.available() + [.loopback]
         if choices != available { choices = available }
         if !choices.contains(address) {

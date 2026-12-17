@@ -8,6 +8,7 @@ struct Pairing {
     private var session: String?
     private var validUntil = Date.distantPast
     var paired: Bool { session != nil && validUntil > Date() }
+    var expired: Bool { session != nil && !paired }
 
     mutating func invite(now: Date = Date()) {
         guard !paired else { return }
@@ -32,6 +33,9 @@ struct Pairing {
 }
 
 protocol DesktopService: AnyObject {
+    var hasScreenPermission: Bool { get }
+    func requestView()
+    func requestControl()
     var canView: Bool { get }
     var canControl: Bool { get }
     func frame(_ completion: @escaping (Data?) -> Void)
@@ -42,9 +46,10 @@ extension Desktop: DesktopService {}
 
 final class Session {
     private struct Pair: Decodable { let code: String }
-    private struct Prompt: Decodable { let agent: String; let text: String }
+    private struct Prompt: Decodable { let agent: String?; let text: String }
     private struct State: Encodable {
-        let host, workspace: String
+        let host: String
+        let defaultAgent: String?
         let desktopOnly: Bool
         let localModel: String?
         let agents: [String]
@@ -56,7 +61,6 @@ final class Session {
     let desktop: DesktopService
     private(set) var pairing = Pairing()
     var panelVisible: () -> Bool = { false }
-    var shareScreen = false
     var allowControl = false
     var onChange: () -> Void = {}
     private var port: DesktopPort?
@@ -70,15 +74,17 @@ final class Session {
         runner.desktopServer = { [weak self] in self?.makeDesktopTools() }
     }
 
-    var canView: Bool { shareScreen && !panelVisible() && desktop.canView }
+    var canView: Bool { !panelVisible() && desktop.canView }
     var canControl: Bool { allowControl && canView && desktop.canControl }
 
     func invite() {
+        guard desktop.hasScreenPermission else { revoke(); return }
         pairing.invite()
         onChange()
     }
 
     func revoke() {
+        allowControl = false
         pairing = Pairing()
         detachTools()
         runner.clear()
@@ -104,7 +110,9 @@ final class Session {
                     self.desktop.frame { [weak self, weak port = self.port] frame in
                         guard let self, let port, port === self.port else { return }
                         self.capturing = false
-                        self.snapshot = frame
+                        if self.pairing.paired && self.runner.running && self.canControl {
+                            self.snapshot = frame
+                        }
                     }
                 }
                 return Data([0])
@@ -134,7 +142,22 @@ final class Session {
         if req.path == "/favicon.ico" { return send(Response(status: 204, type: "image/x-icon", data: Data())) }
         var ok = Response.json([String: String]())
         let decoder = JSONDecoder()
-        if req.method == "POST", req.path == "/api/pair" {
+        let isPairing = req.method == "POST" && req.path == "/api/pair"
+        // Recheck consent here too, so requests arriving before the driver's
+        // next permission poll cannot pair, launch tasks or retrieve frames.
+        guard isPairing || pairing.accepts(req.token) else { return send(.error(401, "Pair this browser on the Mac.")) }
+        if req.method == "POST", req.path == "/api/logout" {
+            revoke()
+            ok.cookie = ""
+            onChange()
+            return send(ok)
+        }
+        guard desktop.hasScreenPermission else {
+            revoke()
+            onChange()
+            return send(.error(isPairing ? 403 : 401, "Screen Recording permission is required on the Mac."))
+        }
+        if isPairing {
             guard let body = try? decoder.decode(Pair.self, from: req.body),
                   let token = pairing.redeem(body.code) else {
                 onChange()
@@ -144,17 +167,16 @@ final class Session {
             onChange()
             return send(ok)
         }
-        guard pairing.accepts(req.token) else { return send(.error(401, "Pair this browser on the Mac.")) }
         do {
             switch (req.method, req.path) {
             case ("GET", "/api/state"):
-                let state = State(host: host, workspace: runner.workspace.lastPathComponent,
+                let state = State(host: host, defaultAgent: runner.mode.defaultAgent,
                                   desktopOnly: runner.mode == .desktop, localModel: runner.mode.model,
                                   agents: runner.available, running: runner.running,
                                   screen: canView, control: canControl, messages: runner.messages)
                 return send(.json(state))
             case ("GET", "/api/frame"):
-                guard canView else { return send(.error(403, "Enable screen sharing on the Mac.")) }
+                guard canView else { return send(.error(403, "Unlock the Mac and close the Driver window to resume sharing.")) }
                 return desktop.frame { [weak self] frame in
                     guard let self, self.pairing.accepts(req.token), self.canView, let frame else {
                         return send(.error(503, "Screen unavailable."))
@@ -169,16 +191,16 @@ final class Session {
                 guard !runner.running else { return send(.error(409, "An agent is already working.")) }
                 let prompt = try decoder.decode(Prompt.self, from: req.body)
                 detachTools()
-                try runner.start(agent: prompt.agent, text: prompt.text)
+                guard let agent = prompt.agent ?? runner.mode.defaultAgent else {
+                    return send(.error(403, "Chat is off in Desktop only mode."))
+                }
+                try runner.start(agent: agent, text: prompt.text)
             case ("POST", "/api/stop"):
                 detachTools()
                 runner.stop()
             case ("POST", "/api/clear"):
                 detachTools()
                 runner.clear()
-            case ("POST", "/api/logout"):
-                revoke()
-                ok.cookie = ""
             default:
                 return send(.error(404, "Unknown route."))
             }

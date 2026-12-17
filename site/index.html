@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="obox.dev — Your Mac, in your browser">
   <meta property="og:description" content="Send tasks to Codex or Claude Code and control your Mac from a phone or laptop on the same network. Free and open source.">
-  <meta property="og:image" content="https://obox.dev/preview.png?v=4">
+  <meta property="og:image" content="https://obox.dev/preview.png?v=5">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -38,17 +38,17 @@
       <h1>Your Mac,<br>in your browser<span>.</span></h1>
       <p>Send tasks to Codex or Claude&nbsp;Code. Control your Mac from any device on the same network.</p>
       <div class="actions">
-        <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.4/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+        <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.5/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
         <a class="tour" href="https://github.com/nathanchengx/obox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
       </div>
     </div>
-    <img class="art" src="/devices.svg?v=3" width="640" height="540" fetchpriority="high" alt="A phone connected to a Mac mini over Wi-Fi, showing the Mac desktop and a chat with Codex.">
+    <img class="art" src="/devices.svg?v=5" width="640" height="540" fetchpriority="high" alt="A phone connected to a Mac mini over Wi-Fi, showing the Mac desktop and a chat with Codex.">
   </main>
 
   <footer>
     <span>macOS 14+ <span aria-hidden="true">·</span> Apple silicon &amp; Intel</span>
     <nav aria-label="Project">
-      <a href="https://github.com/nathanchengx/obox/releases/tag/v0.1.4">v0.1.4 preview</a>
+      <a href="https://github.com/nathanchengx/obox/releases/tag/v0.1.5">v0.1.5 preview</a>
       <a href="https://github.com/nathanchengx/obox#readme">Guide <svg aria-hidden="true"><use href="#up-right"/></svg></a>
     </nav>
   </footer>
@@ -63,28 +63,28 @@
         <div class="preview"><img loading="lazy" src="/pair.png?v=4" alt="Open Box pairing screen in a phone browser"></div>
         <figcaption>
           <h3>Pair a browser</h3>
-          <p>On your Mac, drag Open Box Driver into Applications. Open it, choose a trusted network and click <strong>Start sharing</strong>.</p>
-          <p>On the same network, scan the QR code or open the address and enter the six digits.</p>
+          <p>Drag Open Box Driver into Applications and open it. Check the network, click <strong>Start sharing</strong> and allow <strong>Screen Recording</strong>.</p>
+          <p>On the same trusted network, open the address and enter the six digits, or scan the QR code.</p>
           <details id="certificate">
-            <summary>Seeing a certificate warning?</summary>
-            <p>Before pairing, compare the browser’s SHA-256 fingerprint with <strong>Check certificate</strong> on the Mac. Continue only if they match.</p>
+            <summary>Check the certificate before pairing</summary>
+            <p>Compare the browser certificate’s SHA-256 fingerprint with <strong>Check certificate</strong> on the Mac. Continue only if they match.</p>
           </details>
         </figcaption>
       </figure>
       <figure hidden>
-        <div class="preview"><img loading="lazy" src="/phone.png" alt="A request for a Kyoto itinerary and a simulated Codex reply"></div>
+        <div class="preview"><img loading="lazy" src="/phone.png?v=5" alt="A request for a Kyoto itinerary and a simulated Codex reply"></div>
         <figcaption>
           <h3>Send a task</h3>
-          <p>Install <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and sign in with your subscription on the Mac. Your plan’s limits and any usage charges apply.</p>
-          <p>Type a task in the browser. Your Mac runs it and sends the result back.</p>
+          <p>Sign in to <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> on the Mac. Your plan’s limits and usage charges apply.</p>
+          <p>Type a task in the browser. Codex is selected by default. If both agents are installed, you can switch here.</p>
         </figcaption>
       </figure>
       <figure hidden>
-        <div class="preview"><img loading="lazy" src="/desktop.png?v=4" alt="A simulated Mac desktop with the completed itinerary next to the chat"></div>
+        <div class="preview"><img loading="lazy" src="/desktop.png?v=5" alt="A simulated Mac desktop with the completed itinerary next to the chat"></div>
         <figcaption>
           <h3>See your Mac’s screen</h3>
-          <p>In Open Box Driver, open <strong>Settings</strong> and turn on <strong>Share screen</strong>. Close the Driver window to see your desktop in the browser.</p>
-          <p>To click and type, enable <strong>Allow control</strong> on the Mac, then select <strong>Take control</strong> in the browser.</p>
+          <p>The paired browser sees your Mac’s screen. Opening the Driver window pauses the view. Close it to resume.</p>
+          <p>To click and type, turn on <strong>Settings → Allow control</strong> while sharing. Grant Accessibility, close the Driver window and select <strong>Take control</strong> in the browser.</p>
         </figcaption>
       </figure>
     </div>

@@ -2,9 +2,18 @@ import Darwin
 import Foundation
 
 enum AgentMode: Equatable, Codable {
-    case installed
+    case codex
+    case claude
     case desktop
     case ollama(String)
+
+    var defaultAgent: String? {
+        switch self {
+        case .codex, .ollama: return "codex"
+        case .claude: return "claude"
+        case .desktop: return nil
+        }
+    }
 
     var model: String? {
         if case .ollama(let name) = self { return name }
@@ -47,14 +56,14 @@ final class AgentRunner {
     var available: [String] {
         let names: [String]
         switch mode {
-        case .installed: names = ["codex", "claude"]
+        case .codex, .claude: names = ["codex", "claude"]
         case .desktop: names = []
         case .ollama: names = ["codex"]
         }
         return names.filter { executable(for: $0) != nil }
     }
 
-    init(workspace: URL, searchPaths: [String]? = nil, mode: AgentMode = .installed) {
+    init(workspace: URL, searchPaths: [String]? = nil, mode: AgentMode = .codex) {
         self.mode = mode
         self.workspace = workspace
         let home = FileManager.default.homeDirectoryForCurrentUser.path
@@ -63,7 +72,7 @@ final class AgentRunner {
             "/usr/bin", "/bin", "/usr/sbin", "/sbin"
         ]
         let inherited = ProcessInfo.processInfo.environment["PATH"]?.split(separator: ":").map(String.init) ?? []
-        // Never look for tools relative to the project chosen by the user.
+        // Never look for tools relative to the working directory.
         paths = (searchPaths ?? (defaults + inherited)).filter { $0.hasPrefix("/") }
     }
 
@@ -86,7 +95,7 @@ final class AgentRunner {
         }
         var isDirectory: ObjCBool = false
         guard workspace.isFileURL, FileManager.default.fileExists(atPath: workspace.path, isDirectory: &isDirectory),
-              isDirectory.boolValue else { throw RunnerError("Choose an existing workspace folder on the Mac.") }
+              isDirectory.boolValue else { throw RunnerError("Restart sharing on the Mac to restore the working directory.") }
 
         let task = Process()
         let desktop = desktopServer?()

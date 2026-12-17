@@ -4,7 +4,7 @@
 
 Run Codex or Claude Code on your Mac. Send tasks from any phone or laptop on the same network. You only install Open Box on the Mac.
 
-[**Download Open Box for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.4/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.4/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.4.zip) · [Website](https://obox.dev)
+[**Download Open Box for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.5/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.5/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.5.zip) · [Website](https://obox.dev)
 
 macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
@@ -12,17 +12,18 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
 **Upgrading?** Quit Obox Driver and replace it with Open Box Driver in Applications. Run only one copy at a time.
 
-1. Drag **Open Box Driver** into Applications and open it. Click Box Buddy in the menu bar to reopen the window.
-2. Install [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview). In Terminal, run `codex` or `claude` and sign in with the account that has your subscription. Already signed in on this Mac? Skip this step.
-3. Check **Network** and **Folder**, then click **Start sharing**. Choose a private network you trust. **This Mac only** lets you try Open Box in a browser on the same Mac.
+1. Drag **Open Box Driver** into Applications and open it.
+2. Install [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview) on this Mac. In Terminal, run `codex` or `claude` and sign in with your subscription account. Already signed in? Skip this step.
+3. Check **Network** and **Default agent**. Codex is preselected. You can also choose Claude Code, a [local Ollama model or Desktop only](docs/guide.md#choose-a-mode).
+4. Click **Start sharing** and grant **Screen Recording**. Sharing and pairing require this permission. If macOS asks you to reopen the app, do so and click **Start sharing** again.
 
 ## In your browser
 
-Open the HTTPS address shown on the Mac. Before pairing, compare the browser certificate’s SHA-256 fingerprint with **Check certificate** in Open Box Driver. If you can’t verify a match, stop.
+On the same trusted network, open the HTTPS address shown on the Mac. Compare the browser certificate’s SHA-256 fingerprint with **Check certificate** in Open Box Driver. If you can’t verify a match, stop.
 
-Enter the six digits. On a verified connection, you can also scan the QR code to pair automatically. The browser opens in chat. Try “What’s in this folder?”
+Enter the six digits or scan the QR code on a verified connection. The paired browser can see your Mac’s screen. Opening the Driver window pauses the view. Close it to resume.
 
-Open Box uses the agent signed in on the Mac. Your plan’s limits and any usage charges still apply. You don’t need an Open Box account or an API key in the browser.
+Try “Plan a day in Kyoto.” If you have both agents installed, you can switch between them in chat. Open Box uses the agent’s login on the Mac. Your plan’s limits and any usage charges apply.
 
 <p align="center">
   <img src="docs/pair.png" width="250" alt="Pair your browser with a six-digit code">
@@ -30,9 +31,9 @@ Open Box uses the agent signed in on the Mac. Your plan’s limits and any usage
   <img src="docs/phone.png" width="250" alt="Example chat on a phone">
 </p>
 
-## Optional desktop access
+## Optional control
 
-Open **Settings** on the Mac and turn on **Share screen**. Grant Screen Recording if prompted, then hide the driver window. **Desktop** appears in the browser. **Allow control** also gives the browser and agents mouse and keyboard access across the Mac.
+While sharing, click Box Buddy in the Mac menu bar. Turn on **Settings → Allow control** and grant Accessibility. This lets the browser and agents click and type anywhere on the Mac. Close the Driver window, then choose **Take control** in the browser.
 
 ![Example Open Box session in a browser with the Mac desktop enabled](docs/desktop.png)
 
@@ -40,7 +41,7 @@ Open **Settings** on the Mac and turn on **Share screen**. Grant Screen Recordin
 
 ## What you’re sharing
 
-- Pair only a browser you trust. Agents run as you and may access files outside the chosen folder.
+- Pair only a browser you trust. Agents run as you and may access files outside their workspace.
 - The browser connects directly to the Mac. Your AI provider may still receive prompts, files and screenshots.
 - **Stop sharing** on the Mac ends access and stops the current task. Closing the browser tab leaves the task running.
 

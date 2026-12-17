@@ -3,6 +3,32 @@ import XCTest
 @testable import OboxDriver
 
 final class SessionTests: XCTestCase {
+    private let desktop = FakeDesktop()
+    private lazy var host = Session(runner: AgentRunner(workspace: FileManager.default.temporaryDirectory,
+                                                       searchPaths: []), desktop: desktop)
+
+    private func fetch(_ path: String, _ token: String? = nil, _ body: String? = nil) throws -> Response {
+        var result: Response?
+        let req = Request(method: body == nil ? "GET" : "POST", path: path,
+                          headers: ["cookie": "__Host-obox=" + (token ?? "")], body: Data((body ?? "").utf8))
+        host.handle(req) { result = $0 }
+        return try XCTUnwrap(result)
+    }
+
+    private func pair() throws -> String {
+        host.invite()
+        let code = try XCTUnwrap(host.pairing.code)
+        let response = try fetch("/api/pair", nil, #"{"code":"\#(code)"}"#)
+        XCTAssertEqual(response.status, 200)
+        return try XCTUnwrap(response.cookie)
+    }
+
+    private func state(_ token: String) throws -> [String: Any] {
+        let response = try fetch("/api/state", token)
+        XCTAssertEqual(response.status, 200)
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: response.data) as? [String: Any])
+    }
+
     func testOnlyCurrentInvitationCanPair() throws {
         var pairing = Pairing()
         XCTAssertFalse(pairing.accepts(nil))
@@ -48,27 +74,85 @@ final class SessionTests: XCTestCase {
     }
 
     func testControllerServesIconBeforePairing() throws {
-        let runner = AgentRunner(workspace: FileManager.default.temporaryDirectory, searchPaths: [])
-        let host = Session(runner: runner, desktop: Desktop())
-        var response: Response?
-        host.handle(Request(method: "GET", path: "/obox.png", headers: [:], body: Data())) { response = $0 }
-        let icon = try XCTUnwrap(response)
+        desktop.hasScreenPermission = false
+        let icon = try fetch("/obox.png")
         XCTAssertEqual(icon.status, 200)
         XCTAssertEqual(icon.type, "image/png")
         XCTAssertTrue(icon.data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]))
     }
 
-    func testAuthAndRevocation() throws {
-        let runner = AgentRunner(workspace: FileManager.default.temporaryDirectory, searchPaths: [])
-        let host = Session(runner: runner, desktop: Desktop())
+    func testInvitationAndRedemptionRequireScreenPermission() throws {
+        desktop.hasScreenPermission = false
         host.invite()
-        func fetch(_ path: String, _ token: String? = nil, _ body: String? = nil) throws -> Response {
-            var result: Response?
-            let req = Request(method: body == nil ? "GET" : "POST", path: path,
-                              headers: ["cookie": "__Host-obox=" + (token ?? "")], body: Data((body ?? "").utf8))
-            host.handle(req) { result = $0 }
-            return try XCTUnwrap(result)
+        XCTAssertNil(host.pairing.code)
+        desktop.hasScreenPermission = true
+        host.invite()
+        let code = try XCTUnwrap(host.pairing.code)
+        let body = #"{"code":"\#(code)"}"#
+        desktop.hasScreenPermission = false
+        let denied = try fetch("/api/pair", nil, body)
+        XCTAssertEqual(denied.status, 403)
+        XCTAssertNil(denied.cookie)
+        XCTAssertFalse(host.pairing.paired)
+        XCTAssertNil(host.pairing.code)
+        desktop.hasScreenPermission = true
+        XCTAssertEqual(try fetch("/api/pair", nil, body).status, 403)
+        XCTAssertEqual(desktop.viewRequests, 0)
+    }
+
+    func testPanelAndLockPauseViewingWithoutRequiringAnotherCode() throws {
+        host.panelVisible = { true }
+        let token = try pair()
+        host.allowControl = true
+        func checkAccess(_ expected: Bool) throws {
+            let status = try state(token)
+            XCTAssertEqual(status["screen"] as? Bool, expected)
+            XCTAssertEqual(status["control"] as? Bool, expected)
         }
+        try checkAccess(false)
+        host.panelVisible = { false }
+        try checkAccess(true)
+        desktop.locked = true
+        try checkAccess(false)
+        desktop.locked = false
+        try checkAccess(true)
+        XCTAssertEqual(desktop.viewRequests, 0)
+    }
+
+    func testRevokedPermissionInvalidatesExistingBrowserImmediately() throws {
+        for (path, body) in [("state", nil), ("frame", nil), ("chat", #"{"text":"Hello"}"#), ("input", "{}")] {
+            desktop.hasScreenPermission = true
+            let token = try pair()
+            host.allowControl = true
+            desktop.hasScreenPermission = false
+            XCTAssertEqual(try fetch("/api/" + path, token, body).status, 401, path)
+            XCTAssertFalse(host.pairing.paired)
+            XCTAssertFalse(host.allowControl)
+            desktop.hasScreenPermission = true
+            XCTAssertEqual(try fetch("/api/state", token).status, 401)
+        }
+        XCTAssertNil(desktop.delayed)
+        XCTAssertTrue(desktop.sent.isEmpty)
+        XCTAssertEqual(desktop.viewRequests, 0)
+    }
+
+    func testLogoutAfterPermissionLossStillExpiresCookie() throws {
+        let token = try pair()
+        host.allowControl = true
+        desktop.hasScreenPermission = false
+        XCTAssertEqual(try fetch("/api/logout", "invalid", "{}").status, 401)
+        let logout = try fetch("/api/logout", token, "{}")
+        XCTAssertEqual(logout.status, 200)
+        XCTAssertEqual(logout.cookie, "")
+        XCTAssertFalse(host.pairing.paired)
+        XCTAssertFalse(host.allowControl)
+        host.invite()
+        XCTAssertNil(host.pairing.code)
+        XCTAssertEqual(desktop.viewRequests, 0)
+    }
+
+    func testAuthAndRevocation() throws {
+        host.invite()
         for path in ["state", "frame", "input", "chat", "stop", "logout", "clear"] {
             XCTAssertEqual(try fetch("/api/" + path).status, 401)
         }
@@ -76,13 +160,23 @@ final class SessionTests: XCTestCase {
         let res = try fetch("/api/pair", nil, "{\"code\":\"\(invite)\"}")
         let token = try XCTUnwrap(res.cookie)
         XCTAssertTrue(String(decoding: res.bytes, as: UTF8.self).contains("Secure; HttpOnly; SameSite=Strict"))
-        XCTAssertEqual(try fetch("/api/state", token).status, 200)
-        XCTAssertEqual(try fetch("/api/frame", token).status, 403)
+        let status = try state(token)
+        XCTAssertNil(status["workspace"])
+        XCTAssertEqual(status["screen"] as? Bool, true)
+        XCTAssertEqual(status["control"] as? Bool, false)
         XCTAssertEqual(try fetch("/api/input", token, "{}").status, 403)
         XCTAssertEqual(try fetch("/api/chat", token, "{}").status, 400)
         XCTAssertEqual(try fetch("/other", token).status, 404)
+        host.allowControl = true
         XCTAssertEqual(try fetch("/api/logout", token, "{}").status, 200)
+        XCTAssertFalse(host.allowControl)
+        let next = try pair()
+        XCTAssertNotEqual(next, token)
         XCTAssertEqual(try fetch("/api/state", token).status, 401)
+        let reconnected = try state(next)
+        XCTAssertEqual(reconnected["screen"] as? Bool, true)
+        XCTAssertEqual(reconnected["control"] as? Bool, false)
+        XCTAssertEqual(try fetch("/api/input", next, "{}").status, 403)
     }
 
     func testLocalMessagePort() throws {

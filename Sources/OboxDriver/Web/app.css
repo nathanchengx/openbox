@@ -94,8 +94,6 @@ p { color: var(--muted); }
 .topbar { gap: 4px; flex: none; height: 76px; }
 .host { margin: 0 auto 0 18px; gap: 8px; font-size: .95rem; min-width: 0; }
 #host { font-weight: 550; }
-#folder { color: var(--muted); }
-#folder::before { content: '/'; color: #b6b6b2; margin-right: 8px; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: #369760; flex: none; }
 .offline .dot { background: var(--red); }
 #disconnect { color: var(--muted); }
@@ -131,7 +129,6 @@ p { color: var(--muted); }
 .manual .stage::after { position: absolute; content: ""; inset: 0; pointer-events: none; border: 2px solid var(--orange); }
 
 /* Conversation */
-.chat-only .conversation { width: min(100%, 720px); margin-inline: auto; font-size: 1.08rem; }
 #messages { flex: 1; min-height: 0; padding: 0 4px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 #empty { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 #empty img { margin-bottom: 16px; }
@@ -191,7 +188,6 @@ dialog p { font-size: .95rem; margin: 6px 0 22px; }
   .topbar { height: 62px; gap: 0; }
   .topbar .brand { font-size: 1.27rem; }
   .host { margin-left: 14px; gap: 6px; font-size: .89rem; }
-  #folder::before { margin-right: 6px; }
   #disconnect span { display: none; }
   .panes { grid-template: min(43dvh, calc(58vw + 54px)) minmax(0,1fr) / minmax(0,1fr); }
   .bar { height: 48px; padding: 0 6px 0 14px; gap: 4px; }
@@ -215,7 +211,6 @@ dialog p { font-size: .95rem; margin: 6px 0 22px; }
   .topbar .brand { font-size: 0; }
   .topbar .brand img { width: 29px; height: 29px; }
   .host { margin-left: 10px; }
-  .chat-only .conversation { font-size: 1rem; }
   .panes:has(.hint:not([hidden])) { grid-template-rows: min(46dvh, calc(58vw + 84px)) minmax(0,1fr); }
 }
 @media (max-height: 560px) {
@@ -234,7 +229,7 @@ dialog p { font-size: .95rem; margin: 6px 0 22px; }
   .panes:has(.manual), .panes:has(.hint:not([hidden])) { grid-template-rows: auto minmax(0,1fr); }
   #empty { min-height: 0; }
 }
-#workspace:is(.expanded,.chat-only,.desktop-only) .panes { grid-template: minmax(0,1fr) / minmax(0,1fr); }
+#workspace:is(.expanded,.desktop-only) .panes { grid-template: minmax(0,1fr) / minmax(0,1fr); }
 #workspace.expanded .desktop { border-radius: 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

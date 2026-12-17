@@ -45,9 +45,8 @@ function ask(title, text, action, onConfirm) {
   const dialog = $('confirm');
   $('confirm-title').textContent = title;
   $('confirm-text').textContent = text;
-  $('cancel').hidden = !onConfirm;
   $('proceed').textContent = action;
-  $('proceed').onclick = () => { dialog.close(); onConfirm?.(); };
+  $('proceed').onclick = () => { dialog.close(); onConfirm(); };
   $('cancel').onclick = () => dialog.close();
   dialog.showModal();
 }
@@ -91,7 +90,9 @@ function reset(reason) {
   $('confirm').close();
   $('transcript').replaceChildren();
   $('prompt').value = code.value = '';
-  $('host').textContent = $('folder').textContent = '';
+  $('host').textContent = '';
+  $('agent').replaceChildren();
+  delete $('agent').dataset.options;
   drawCode();
   notify('');
   pairError(reason);
@@ -139,19 +140,15 @@ async function refresh() {
     $('pairing').hidden = true;
     $('workspace').hidden = false;
     $('host').textContent = $('host').title = state.host;
-    $('folder').textContent = $('folder').title = state.workspace;
     $('workspace').classList.toggle('desktop-only', !!state.desktopOnly);
-    $('conversation').hidden = $('folder').hidden = !!state.desktopOnly;
-    $('desktop').hidden = !state.screen && !state.desktopOnly;
-    $('screen-info').hidden = !$('desktop').hidden;
-    $('workspace').classList.toggle('chat-only', $('desktop').hidden);
+    $('conversation').hidden = !!state.desktopOnly;
     if (!state.desktopOnly) renderConversation();
     updateActions();
     if (state.screen && !frameTimer && !document.hidden) nextFrame();
     if (!state.screen) {
       expand(false);
       stopFrames();
-      showScreenNote('Screen paused', 'Unlock the Mac, turn on Share screen in Open Box Driver settings and close the Driver window.');
+      showScreenNote('Screen paused', 'Unlock the Mac and close the Open Box Driver window to resume.');
     }
     if (entered && !state.desktopOnly && !matchMedia('(pointer: coarse)').matches) $('prompt').focus();
   } catch (error) {
@@ -210,13 +207,22 @@ function renderConversation() {
     agent.title = model;
     const old = agent.value;
     agent.replaceChildren(...available.map(id => new Option(names[id], id)));
+    const preferred = state.defaultAgent || 'codex';
     if (available.includes(old)) agent.value = old;
+    else if (available.includes(preferred)) agent.value = preferred;
+    else if (available.length) {
+      // Never switch providers without an explicit choice.
+      const choose = new Option('Choose agent', '', false, true);
+      choose.disabled = true;
+      agent.prepend(choose);
+      agent.value = '';
+    }
     agent.dataset.options = available.join();
   }
   $('empty-title').textContent = available.length ? 'What should your Mac do?' : 'Set up chat on your Mac';
   $('empty-caption').hidden = !!available.length;
   $('example').hidden = !available.length;
-  $('model').hidden = available.length < 2;
+  $('model').hidden = agent.options.length < 2;
   $('composer').hidden = !available.length && !state.running;
   $('working').hidden = !state.running;
   $('empty').hidden = state.messages.length > 0 || state.running;
@@ -250,7 +256,7 @@ function updateActions() {
   $('prompt').disabled = state.desktopOnly || offline || manual || !$('agent').value;
   $('example').disabled = $('prompt').disabled || !!$('prompt').value;
   const agent = names[$('agent').value];
-  const placeholder = agent && $('model').hidden ? 'Ask ' + agent + '…' : 'Send a task…';
+  const placeholder = !agent ? 'Choose an agent below' : $('model').hidden ? 'Ask ' + agent + '…' : 'Send a task…';
   $('prompt').placeholder = offline ? 'Reconnecting…' : manual ? 'Release control to chat' : placeholder;
   $('submit').disabled = blocked || $('prompt').disabled || !$('prompt').value.trim();
   $('submit').hidden = state.running;
@@ -269,7 +275,6 @@ $('example').onclick = () => {
   $('prompt').focus();
   updateActions();
 };
-$('screen-info').onclick = () => ask('Share your Mac’s screen', 'Open Settings in Open Box Driver on your Mac. Turn on Share screen, then close the Driver window to see the desktop here.', 'Done');
 $('agent').onchange = $('prompt').oninput = updateActions;
 $('prompt').onkeydown = event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !matchMedia('(pointer: coarse)').matches) {
