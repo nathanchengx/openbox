@@ -14,6 +14,7 @@ final class Driver: ObservableObject {
     private var timer: Timer?
     private var startup = UUID()
     var updateIcon: (Bool) -> Void = { _ in }
+    var showRequest: () -> Void = {}
     var hidePanel: () -> Void = {}
     var panelVisible: () -> Bool = { false }
 
@@ -31,6 +32,7 @@ final class Driver: ObservableObject {
     @Published var error: String?
     @Published var fingerprint = ""
     @Published var code: String?
+    @Published var pending: Pairing.Pending?
     @Published var paired = false
     @Published var running = false
     @Published var expiry = Date.distantPast
@@ -81,7 +83,9 @@ final class Driver: ObservableObject {
         screenAllowed = desktop.hasScreenPermission
         choices = networkAddresses()
         agents = AgentRunner(workspace: workspace).available
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
+        let refreshTimer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
+        RunLoop.main.add(refreshTimer, forMode: .common)
+        timer = refreshTimer
     }
 
     deinit { timer?.invalidate() }
@@ -139,12 +143,16 @@ final class Driver: ObservableObject {
         needsScreenPermission = !screenAllowed
     }
 
-    // A locked display or an open Driver window only pauses frames.
     private func requireScreenPermission() -> Bool {
         guard desktop.hasScreenPermission else {
             stop()
             screenAllowed = false
             needsScreenPermission = true
+            return false
+        }
+        guard desktop.canView else {
+            stop()
+            error = "Unlock this Mac before sharing."
             return false
         }
         if !screenAllowed { screenAllowed = true }
@@ -181,12 +189,12 @@ final class Driver: ObservableObject {
         active?.allowControl = enabled
     }
 
-    // Losing Accessibility cancels the opt-in. Locking the display only pauses it.
+    // A lock or loss of Screen Recording ends the whole session.
     func refreshPermissions() {
         let allowed = desktop.hasScreenPermission
-        if (sharing || starting) && !allowed {
+        if (sharing || starting) && (!allowed || !desktop.canView) {
             stop()
-            needsScreenPermission = true
+            needsScreenPermission = !allowed
         }
         if screenAllowed != allowed { screenAllowed = allowed }
         if needsScreenPermission && allowed { needsScreenPermission = false }
@@ -208,10 +216,11 @@ final class Driver: ObservableObject {
         let id = UUID()
         startup = id
         let target = workspace
+        let selected = address
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let result = Result<NetworkIdentity, Error> {
-                try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
-                return try NetworkIdentity.load(directory: Driver.base.appendingPathComponent("Identity"))
+                _ = try PrivateDirectory(target)
+                return try NetworkIdentity.load(directory: Driver.base.appendingPathComponent("Identity"), address: selected)
             }
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.startup == id else { return }
@@ -243,10 +252,22 @@ final class Driver: ObservableObject {
         })
     }
 
-    func invite() {
+    private func invite() {
         guard sharing, refreshNetwork(), requireScreenPermission() else { return }
         active?.invite()
     }
+
+    func approve(_ id: UUID) {
+        guard sharing, panelVisible(), pending?.id == id, refreshNetwork(), requireScreenPermission() else { return }
+        active?.approve(id)
+    }
+
+    func deny(_ id: UUID) {
+        guard pending?.id == id else { return }
+        stop()
+    }
+
+    func pauseDesktop() { active?.pauseDesktop() }
 
     func stopTask() {
         active?.detachTools()
@@ -262,6 +283,9 @@ final class Driver: ObservableObject {
         active = nil
         address = .loopback
         code = nil
+        pending = nil
+        fingerprint = ""
+        expiry = .distantPast
         sharing = false
         starting = false
         control = false
@@ -273,23 +297,27 @@ final class Driver: ObservableObject {
 
     private func sync() {
         guard let session = active else { return }
-        if session.pairing.expired { session.revoke() }
         if control != session.allowControl { control = session.allowControl }
         let pairing = session.pairing
         let newCode = pairing.expires > Date() ? pairing.code : nil
         if code != newCode { code = newCode }
+        if pending != pairing.pending {
+            pending = pairing.pending
+            if let pending, !pending.approved, !panelVisible() { showRequest() }
+        }
         if paired != pairing.paired {
             paired = pairing.paired
             if paired { hidePanel() }
         }
-        if expiry != pairing.expires { expiry = pairing.expires }
+        if !paired, expiry != pairing.expires { expiry = pairing.expires }
         if running != session.runner.running { running = session.runner.running }
-        if !running { session.detachTools() }
     }
 
     private func refresh() {
         refreshPermissions()
         refreshNetwork()
+        // Let the network handler finish sending a final response after revocation.
+        if sharing, active?.pairing.expired == true { stop() }
         let found = AgentRunner(workspace: workspace).available
         if agents != found { agents = found }
         sync()

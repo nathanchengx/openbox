@@ -4,28 +4,34 @@ import XCTest
 
 /// These CLI doubles never connect to an AI provider or invoke a real agent.
 final class AgentRunnerTests: XCTestCase {
+    private var root: URL!
+    private var bin: URL!
     private var folder: URL!
     private var runner: AgentRunner!
     private let codexID = "0199a213-81c0-7800-8aa1-bbab2a035a53"
     private let claudeID = "2199a213-81c0-7800-8aa1-bbab2a035a55"
 
     override func setUpWithError() throws {
-        folder = FileManager.default.temporaryDirectory.appendingPathComponent("Open Box test \(UUID())")
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("Open Box test \(UUID())")
+        folder = root.appendingPathComponent("work")
+        bin = root.appendingPathComponent("bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        runner = AgentRunner(workspace: folder, searchPaths: [folder.path])
+        runner = AgentRunner(workspace: folder, searchPaths: [bin.path])
     }
 
     override func tearDownWithError() throws {
         runner.stop()
         runner = nil
-        try FileManager.default.removeItem(at: folder)
+        try FileManager.default.removeItem(at: root)
     }
 
     private func install(_ name: String, _ body: String) throws {
-        let url = folder.appendingPathComponent(name)
+        let url = bin.appendingPathComponent(name)
         let script = """
         #!/bin/sh
         printf '%s\\n' "$@" > flags
+        printf '%s' "$PATH" > path
         /bin/cat > prompt
         \(body)
         """
@@ -43,6 +49,116 @@ final class AgentRunnerTests: XCTestCase {
             RunLoop.current.run(until: Date().addingTimeInterval(0.01))
         }
         XCTAssertFalse(runner.running)
+    }
+
+    func testSearchAllowsSafeLinksAndSkipsWorkspaceAndWritableLocations() throws {
+        let fm = FileManager.default
+        let alias = bin.appendingPathComponent("codex")
+        let installed = root.appendingPathComponent("package")
+        let inWorkspace = folder.appendingPathComponent("codex")
+        try install("codex", "exit 0")
+        try fm.moveItem(at: alias, to: installed)
+        try fm.createSymbolicLink(at: alias, withDestinationURL: installed)
+        XCTAssertEqual(runner.available, ["codex"])
+        try fm.setAttributes([.posixPermissions: 0o777], ofItemAtPath: installed.path)
+        XCTAssertEqual(runner.available, [])
+        try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: installed.path)
+        try fm.setAttributes([.posixPermissions: 0o777], ofItemAtPath: bin.path)
+        XCTAssertEqual(runner.available, [])
+        try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: bin.path)
+        XCTAssertEqual(runner.available, ["codex"])
+        try fm.removeItem(at: alias)
+        try fm.moveItem(at: installed, to: inWorkspace)
+        try fm.createSymbolicLink(at: alias, withDestinationURL: inWorkspace)
+        XCTAssertEqual(runner.available, [])
+        XCTAssertThrowsError(try runner.start(agent: "codex", text: "ignored"))
+        let link = root.appendingPathComponent("linked-workspace")
+        try fm.createSymbolicLink(at: link, withDestinationURL: folder)
+        runner = AgentRunner(workspace: folder, searchPaths: [folder.path, link.path, ".", "bin"])
+        XCTAssertEqual(runner.available, [])
+        try install("claude", "exit 0")
+        runner = AgentRunner(workspace: folder, searchPaths: [folder.path, link.path, bin.path])
+        try runner.start(agent: "claude", text: "check")
+        waitForTask()
+        XCTAssertEqual(URL(fileURLWithPath: try file("path")).resolvingSymlinksInPath().path, bin.resolvingSymlinksInPath().path)
+    }
+
+    func testDesktopCleanupOnFailureStopAndCompletion() throws {
+        var revoked = 0
+        runner.desktopServer = {
+            DesktopServer(command: "/test", arguments: [], environment: ["OBOX_PORT": "fake"])
+        }
+        runner.onDesktopEnd = { revoked += 1 }
+        try install("codex", "exit 1")
+        let broken = bin.appendingPathComponent("codex")
+        try "#!/nonexistent-open-box-interpreter\n".write(to: broken, atomically: false, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: broken.path)
+        XCTAssertThrowsError(try runner.start(agent: "codex", text: "do not start"))
+        XCTAssertEqual(revoked, 1)
+        try install("codex", "exec /bin/sleep 60")
+        try runner.start(agent: "codex", text: "stop")
+        XCTAssertThrowsError(try runner.start(agent: "codex", text: "busy"))
+        XCTAssertEqual(revoked, 1)
+        runner.stop()
+        XCTAssertEqual(revoked, 2)
+        waitForTask()
+        XCTAssertEqual(revoked, 2)
+        try install("codex", #"echo '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}'"#)
+        try runner.start(agent: "codex", text: "finish")
+        waitForTask()
+        XCTAssertEqual(revoked, 3)
+        runner.desktopServer = nil
+        try runner.start(agent: "codex", text: "no desktop")
+        waitForTask()
+        XCTAssertEqual(revoked, 3)
+    }
+
+    func testBoundedRecordsRecoverAfterLongAndPartialInput() {
+        var lines = BoundedLines(limit: 5)
+        var result = [String]()
+        func collect(_ line: Data) { result.append(String(decoding: line, as: UTF8.self)) }
+        for part in ["yo\n123", "45\n123456", "78\nnext\nend"] {
+            lines.read(Data(part.utf8), consume: collect)
+        }
+        lines.finish(collect)
+        XCTAssertEqual(result, ["yo", "12345", "next", "end"])
+        lines.read(Data(repeating: 65, count: 8192), consume: collect)
+        lines.finish(collect)
+        XCTAssertEqual(result.count, 4)
+    }
+
+    func testShortDesktopRequestsDoNotRequireClosingThePipe() throws {
+        let pipe = Pipe()
+        let prompt = expectation(description: "Read a complete request before EOF")
+        let reader = pipe.fileHandleForReading
+        try pipe.fileHandleForWriting.write(contentsOf: Data("ping\n".utf8))
+        DispatchQueue.global().async {
+            var lines = BoundedLines(limit: 65_536)
+            _ = lines.readFrom(reader.fileDescriptor) { line in
+                XCTAssertEqual(line, Data("ping".utf8))
+                prompt.fulfill()
+            }
+        }
+        wait(for: [prompt], timeout: 1)
+        try pipe.fileHandleForWriting.close()
+    }
+
+    func testDesktopSchemaMatchesAcceptedInputs() {
+        let input = DesktopTools.validatedInput
+        XCTAssertNotNil(input("screenshot", nil))
+        XCTAssertNotNil(input("click", ["x": 0.1, "y": 1.0]))
+        XCTAssertNotNil(input("type_text", ["text": "hello"]))
+        XCTAssertNotNil(input("key", ["key": "return"]))
+        XCTAssertNotNil(input("scroll", ["dy": -45]))
+        XCTAssertNil(input("screenshot", ["unexpected": "value"]))
+        XCTAssertNil(input("screenshot", "wrong type"))
+        XCTAssertNil(input("scroll", ["dy": 50, "x": 0, "y": 0]))
+        XCTAssertNil(input("key", ["key": "unsupported"]))
+        XCTAssertNil(input("click", ["x": 2, "y": 0]))
+        XCTAssertNil(input("click", ["x": true, "y": false]))
+        XCTAssertNil(input("click", ["x": 0]))
+        XCTAssertNil(input("type_text", ["text": String(repeating: "x", count: 1025)]))
+        XCTAssertNil(input("unknown", nil))
     }
 
     func testInputIsNeverInterpretedAsCommandOrOption() throws {
@@ -137,6 +253,36 @@ final class AgentRunnerTests: XCTestCase {
         XCTAssertFalse(runner.messages.last?.text.contains("private log") ?? true)
     }
 
+    func testPanelHidesHistoryAndLockStopsAnActiveTask() throws {
+        try install("codex", "exec /bin/sleep 60")
+        let desktop = FakeDesktop()
+        let session = Session(runner: runner, desktop: desktop)
+        let headers = ["cookie": "__Host-obox=" + (try pairBrowser(session))]
+        let state = Request(method: "GET", path: "/api/state", headers: headers, body: Data())
+        let chat = Request(method: "POST", path: "/api/chat", headers: headers,
+                           body: try JSONEncoder().encode(["text": "private prompt"]))
+        func fetch(_ request: Request) throws -> Response {
+            var reply: Response?
+            session.handle(request) { reply = $0 }
+            return try XCTUnwrap(reply)
+        }
+        XCTAssertEqual(try fetch(chat).status, 200)
+        XCTAssertTrue(runner.running)
+        XCTAssertTrue(try String(decoding: fetch(state).data, as: UTF8.self).contains("private prompt"))
+        session.panelVisible = { true }
+        let paused = try fetch(state)
+        XCTAssertEqual(paused.status, 200)
+        XCTAssertFalse(String(decoding: paused.data, as: UTF8.self).contains("private prompt"))
+        XCTAssertEqual(try fetch(chat).status, 403)
+        desktop.locked = true
+        XCTAssertEqual(try fetch(state).status, 401)
+        waitForTask()
+        XCTAssertTrue(runner.messages.isEmpty)
+        desktop.locked = false
+        session.panelVisible = { false }
+        XCTAssertEqual(try fetch(state).status, 401)
+    }
+
     func testDefaultAgentForBrowserAndTasks() throws {
         XCTAssertEqual(runner.mode, .codex)
         XCTAssertNil(AgentMode.desktop.defaultAgent)
@@ -144,15 +290,9 @@ final class AgentRunnerTests: XCTestCase {
         try install("codex", #"echo '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}'"#)
         try install("claude", #"echo '{"type":"result","is_error":false,"result":"ok"}'"#)
         for (mode, agent) in [(AgentMode.codex, "codex"), (.claude, "claude")] {
-            runner = AgentRunner(workspace: folder, searchPaths: [folder.path], mode: mode)
+            runner = AgentRunner(workspace: folder, searchPaths: [bin.path], mode: mode)
             let session = Session(runner: runner, desktop: FakeDesktop())
-            session.invite()
-            let code = try XCTUnwrap(session.pairing.code)
-            let pair = Request(method: "POST", path: "/api/pair", headers: [:],
-                               body: try JSONEncoder().encode(["code": code]))
-            var cookie: String?
-            session.handle(pair) { cookie = $0.cookie }
-            let headers = ["cookie": "__Host-obox=" + (try XCTUnwrap(cookie))]
+            let headers = ["cookie": "__Host-obox=" + (try pairBrowser(session))]
             let state = Request(method: "GET", path: "/api/state", headers: headers, body: Data())
             var response: Response?
             session.handle(state) { response = $0 }
@@ -175,12 +315,12 @@ final class AgentRunnerTests: XCTestCase {
         printf '%s' '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}'
         """)
         try install("claude", "exit 1")
-        runner = AgentRunner(workspace: folder, searchPaths: [folder.path], mode: .desktop)
+        runner = AgentRunner(workspace: folder, searchPaths: [bin.path], mode: .desktop)
         XCTAssertEqual(runner.available, [])
         XCTAssertThrowsError(try runner.start(agent: "codex", text: "no"))
         XCTAssertThrowsError(try runner.start(agent: "claude", text: "no"))
         let model = "local:4b"
-        runner = AgentRunner(workspace: folder, searchPaths: [folder.path], mode: .ollama(model))
+        runner = AgentRunner(workspace: folder, searchPaths: [bin.path], mode: .ollama(model))
         XCTAssertEqual(runner.available, ["codex"])
         XCTAssertThrowsError(try runner.start(agent: "claude", text: "no"))
         try runner.start(agent: "codex", text: "hello")

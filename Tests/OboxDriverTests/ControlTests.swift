@@ -141,17 +141,33 @@ final class ControlTests: XCTestCase {
         XCTAssertTrue(driver.fingerprint.isEmpty)
     }
 
+    func testLockCancelsPendingStartupAndActiveSharing() {
+        for starting in [true, false] {
+            let desktop = FakeDesktop()
+            let network = LocalAddress(ip: "192.168.0.5", mask: 0xffffff00)
+            let driver = Driver(desktop: desktop, networkAddresses: { [network] })
+            driver.allowLocalNetwork(network)
+            driver.setControl(true)
+            driver.starting = starting
+            driver.sharing = !starting
+            driver.paired = !starting
+            driver.fingerprint = "example"
+            desktop.locked = true
+            driver.refreshPermissions()
+            desktop.locked = false
+            driver.refreshPermissions()
+            XCTAssertFalse(driver.sharing || driver.starting || driver.paired || driver.control)
+            XCTAssertEqual(driver.address, .loopback)
+            XCTAssertTrue(driver.fingerprint.isEmpty)
+            XCTAssertFalse(driver.needsScreenPermission)
+        }
+    }
+
     func testHostAccessAndLateFrames() throws {
         let desktop = FakeDesktop()
         let runner = AgentRunner(workspace: FileManager.default.temporaryDirectory, searchPaths: [])
         let session = Session(runner: runner, desktop: desktop)
-        session.invite()
-        let pin = try XCTUnwrap(session.pairing.code)
-        let pair = Request(method: "POST", path: "/api/pair", headers: [:],
-                           body: try JSONEncoder().encode(["code": pin]))
-        var cookie: String?
-        session.handle(pair) { cookie = $0.cookie }
-        let headers = ["cookie": "__Host-obox=" + (try XCTUnwrap(cookie))]
+        let headers = ["cookie": "__Host-obox=" + (try pairBrowser(session))]
         let click = Request(method: "POST", path: "/api/input", headers: headers,
                             body: Data(#"{"type":"click","x":0.1,"y":0.9}"#.utf8))
         let frame = Request(method: "GET", path: "/api/frame", headers: headers, body: Data())
@@ -183,15 +199,14 @@ final class ControlTests: XCTestCase {
         XCTAssertEqual(try status(frame), 403)
         XCTAssertEqual(try status(click), 403)
         session.panelVisible = { false }
-        XCTAssertEqual(try finishCapture { desktop.locked = true }.status, 503)
-        XCTAssertEqual(try status(frame), 403)
-        XCTAssertEqual(try status(click), 403)
-        desktop.locked = false
-        XCTAssertEqual(try status(click), 200)
-        XCTAssertEqual(desktop.sent.count, 2)
-
-        XCTAssertEqual(try finishCapture { session.revoke() }.status, 503)
+        XCTAssertEqual(try finishCapture { session.pauseDesktop() }.status, 503)
+        XCTAssertEqual(try finishCapture { desktop.locked = true }.status, 401)
+        XCTAssertFalse(session.pairing.paired)
+        XCTAssertEqual(try status(frame), 401)
         XCTAssertEqual(try status(click), 401)
+        desktop.locked = false
+        XCTAssertEqual(try status(click), 401)
+        XCTAssertEqual(desktop.sent.count, 1)
         XCTAssertFalse(session.allowControl)
         XCTAssertEqual(desktop.controlRequests, 0)
         XCTAssertEqual(desktop.viewRequests, 0)

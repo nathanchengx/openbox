@@ -2,39 +2,85 @@ import Foundation
 import SystemConfiguration
 
 struct Pairing {
+    struct Pending: Equatable {
+        let id = UUID()
+        let peer: String
+        let digits = String(format: "%04d", Int.random(in: 0...9999))
+        fileprivate let request = Pairing.secret()
+        fileprivate(set) var approved = false
+    }
+
     private(set) var code: String?
+    private(set) var pending: Pending?
     private(set) var expires = Date.distantPast
     private var attempts = 0
     private var session: String?
-    private var validUntil = Date.distantPast
-    var paired: Bool { session != nil && validUntil > Date() }
-    var expired: Bool { session != nil && !paired }
+    private var browser: String?
+    private var deadline = Date.distantPast
+    var paired: Bool { session != nil && expires > Date() }
+    var expired: Bool { Date() >= expires }
+
+    private static func secret() -> String {
+        (0..<32).map { _ in String(format: "%02x", UInt8.random(in: .min ... .max)) }.joined()
+    }
 
     mutating func invite(now: Date = Date()) {
-        guard !paired else { return }
+        guard session == nil, pending == nil else { return }
         code = String(format: "%06d", Int.random(in: 0...999999))
         attempts = 5
         expires = now.addingTimeInterval(300)
     }
 
-    mutating func redeem(_ value: String) -> String? {
-        guard !paired, let code, Date() < expires, attempts > 0 else { return nil }
+    // A correct PIN only allows a browser to request approval.
+    mutating func begin(_ value: String, peer: String, now: Date = Date()) -> Pending? {
+        guard let code, now < expires, attempts > 0 else { return nil }
         attempts -= 1
-        if attempts == 0 { self.code = nil }
-        guard code == value else { return nil }
+        guard code == value else {
+            if attempts == 0 { self = Pairing() }
+            return nil
+        }
         self.code = nil
-        let token = (0..<32).map { _ in String(format: "%02x", UInt8.random(in: .min ... .max)) }.joined()
-        session = token
-        validUntil = Date().addingTimeInterval(12 * 3600)
-        return token
+        pending = Pending(peer: peer)
+        expires = now.addingTimeInterval(60)
+        return pending
     }
 
-    func accepts(_ token: String?) -> Bool { paired && session == token }
+    mutating func approve(_ id: UUID, now: Date = Date()) -> Bool {
+        guard now < expires, pending?.id == id, pending?.approved == false else { return false }
+        pending?.approved = true
+        return true
+    }
+
+    func waiting(for request: String, peer: String, now: Date = Date()) -> Bool {
+        now < expires && pending?.peer == peer && pending?.request == request
+    }
+
+    mutating func finish(_ request: String, peer: String, now: Date = Date()) -> String? {
+        guard waiting(for: request, peer: peer, now: now), pending?.approved == true else { return nil }
+        pending = nil
+        session = Self.secret()
+        browser = peer
+        deadline = now.addingTimeInterval(8 * 3600)
+        expires = now.addingTimeInterval(900)
+        return session
+    }
+
+    func accepts(_ token: String?, peer: String, now: Date = Date()) -> Bool {
+        now < expires && browser == peer && session != nil && session == token
+    }
+
+    mutating func authenticate(_ token: String?, peer: String, now: Date = Date()) -> Bool {
+        guard accepts(token, peer: peer, now: now) else { return false }
+        // A connected browser polls for state, even while simply watching the screen.
+        expires = min(deadline, now.addingTimeInterval(900))
+        return true
+    }
 }
 
 protocol DesktopService: AnyObject {
     var hasScreenPermission: Bool { get }
     var hasControlPermission: Bool { get }
+    func invalidateFrames()
     func requestView()
     func requestControl()
     var canView: Bool { get }
@@ -43,10 +89,12 @@ protocol DesktopService: AnyObject {
     func send(_ input: DesktopInput) throws
 }
 
+extension DesktopService { func invalidateFrames() {} }
 extension Desktop: DesktopService {}
 
 final class Session {
     private struct Pair: Decodable { let code: String }
+    private struct Approval: Decodable { let request: String; let cancel: Bool? }
     private struct Prompt: Decodable { let agent: String?; let text: String }
     private struct State: Encodable {
         let host: String
@@ -67,11 +115,13 @@ final class Session {
     private var port: DesktopPort?
     private var snapshot: Data?
     private var capturing = false
+    private var frameGeneration = 0
     private let host = SCDynamicStoreCopyComputerName(nil, nil) as String? ?? "Mac"
 
     init(runner: AgentRunner, desktop: DesktopService) {
         self.runner = runner
         self.desktop = desktop
+        runner.onDesktopEnd = { [weak self] in self?.detachTools() }
         runner.desktopServer = { [weak self] in self?.makeDesktopTools() }
     }
 
@@ -79,14 +129,27 @@ final class Session {
     var canControl: Bool { allowControl && canView && desktop.canControl }
 
     func invite() {
-        guard desktop.hasScreenPermission else { revoke(); return }
+        guard desktop.canView else { revoke(); return }
         pairing.invite()
         onChange()
+    }
+
+    func approve(_ id: UUID) {
+        guard desktop.canView, !pairing.expired else { revoke(); return }
+        if pairing.approve(id) { onChange() }
+    }
+
+    func pauseDesktop() {
+        frameGeneration &+= 1
+        snapshot = nil
+        capturing = false
+        desktop.invalidateFrames()
     }
 
     func revoke() {
         allowControl = false
         pairing = Pairing()
+        pauseDesktop()
         detachTools()
         runner.clear()
         onChange()
@@ -108,8 +171,9 @@ final class Session {
                 if let frame = self.snapshot { self.snapshot = nil; return frame }
                 if !self.capturing {
                     self.capturing = true
+                    let generation = self.frameGeneration
                     self.desktop.frame { [weak self, weak port = self.port] frame in
-                        guard let self, let port, port === self.port else { return }
+                        guard let self, let port, port === self.port, self.frameGeneration == generation else { return }
                         self.capturing = false
                         if self.pairing.paired && self.runner.running && self.canControl {
                             self.snapshot = frame
@@ -144,28 +208,47 @@ final class Session {
         var ok = Response.json([String: String]())
         let decoder = JSONDecoder()
         let isPairing = req.method == "POST" && req.path == "/api/pair"
-        // Recheck consent here too, so requests arriving before the driver's
-        // next permission poll cannot pair, launch tasks or retrieve frames.
-        guard isPairing || pairing.accepts(req.token) else { return send(.error(401, "Pair this browser on the Mac.")) }
-        if req.method == "POST", req.path == "/api/logout" {
-            revoke()
-            ok.cookie = ""
-            onChange()
-            return send(ok)
+        let isApproval = req.method == "POST" && req.path == "/api/approval"
+        let denied = Response.error(401, "Pair this browser on the Mac.")
+        if !isPairing && !isApproval {
+            guard pairing.authenticate(req.token, peer: req.peer) else {
+                if pairing.expired { revoke() }
+                return send(denied)
+            }
+            if req.method == "POST", req.path == "/api/logout" {
+                revoke()
+                ok.cookie = ""
+                return send(ok)
+            }
         }
-        guard desktop.hasScreenPermission else {
+        // Never rely on the menu bar's periodic lock/permission checks alone.
+        guard desktop.canView else {
             revoke()
-            onChange()
-            return send(.error(isPairing ? 403 : 401, "Screen Recording permission is required on the Mac."))
+            return send(isPairing || isApproval ? .error(403, "Unlock the Mac and start sharing again.") : denied)
         }
         if isPairing {
             guard let body = try? decoder.decode(Pair.self, from: req.body),
-                  let token = pairing.redeem(body.code) else {
-                onChange()
-                return send(.error(403, "Check the code or request a new one on the Mac."))
+                  let pending = pairing.begin(body.code, peer: req.peer) else {
+                if pairing.expired { revoke() }
+                return send(.error(403, "Check the code or start sharing again on the Mac."))
             }
-            ok.cookie = token
             onChange()
+            return send(.json(["approval": pending.digits, "request": pending.request], status: 202))
+        }
+        if isApproval {
+            guard let body = try? decoder.decode(Approval.self, from: req.body),
+                  pairing.waiting(for: body.request, peer: req.peer), let pending = pairing.pending else {
+                if pairing.expired { revoke() }
+                return send(.error(403, "Start sharing again on the Mac."))
+            }
+            if body.cancel == true {
+                revoke()
+            } else if let token = pairing.finish(body.request, peer: req.peer) {
+                ok.cookie = token
+                onChange()
+            } else {
+                return send(.json(["approval": pending.digits], status: 202))
+            }
             return send(ok)
         }
         do {
@@ -174,14 +257,21 @@ final class Session {
                 let state = State(host: host, defaultAgent: runner.mode.defaultAgent,
                                   desktopOnly: runner.mode == .desktop, localModel: runner.mode.model,
                                   agents: runner.available, running: runner.running,
-                                  screen: canView, control: canControl, messages: runner.messages)
+                                  screen: canView, control: canControl, messages: canView ? runner.messages : [])
                 return send(.json(state))
             case ("GET", "/api/frame"):
-                guard canView else { return send(.error(403, "Unlock the Mac and close the Driver window to resume sharing.")) }
+                guard canView else { return send(.error(403, "Close the Driver window to resume sharing.")) }
+                let generation = frameGeneration
                 return desktop.frame { [weak self] frame in
-                    guard let self, self.pairing.accepts(req.token), self.canView, let frame else {
+                    guard let self, self.frameGeneration == generation,
+                          self.pairing.accepts(req.token, peer: req.peer) else {
                         return send(.error(503, "Screen unavailable."))
                     }
+                    guard self.desktop.canView else {
+                        self.revoke()
+                        return send(.error(401, "Pair this browser on the Mac."))
+                    }
+                    guard self.canView, let frame else { return send(.error(503, "Screen unavailable.")) }
                     send(Response(status: 200, type: "image/jpeg", data: frame))
                 }
             case ("POST", "/api/input"):
@@ -189,6 +279,7 @@ final class Session {
                 guard !runner.running else { return send(.error(409, "Stop the task before taking control.")) }
                 try desktop.send(decoder.decode(DesktopInput.self, from: req.body))
             case ("POST", "/api/chat"):
+                guard canView else { return send(.error(403, "Close the Driver window to start a task.")) }
                 guard !runner.running else { return send(.error(409, "An agent is already working.")) }
                 let prompt = try decoder.decode(Prompt.self, from: req.body)
                 detachTools()

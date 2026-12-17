@@ -42,7 +42,7 @@
         <h1>Your Mac,<br>in your browser<span>.</span></h1>
         <p>Send tasks to Codex or Claude&nbsp;Code. Control your Mac from any device on the same network.</p>
         <div class="actions">
-          <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.7/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+          <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.8/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
           <a class="tour" href="https://github.com/nathanchengx/obox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
       </div>
@@ -52,7 +52,7 @@
     <div class="compat">
       <span>macOS 14+ <span aria-hidden="true">·</span> Apple silicon &amp; Intel</span>
       <nav aria-label="Project">
-        <a href="https://github.com/nathanchengx/obox/releases/tag/v0.1.7">v0.1.7 preview</a>
+        <a href="https://github.com/nathanchengx/obox/releases/tag/v0.1.8">v0.1.8 preview</a>
         <a href="https://github.com/nathanchengx/obox#readme">Guide <svg aria-hidden="true"><use href="#up-right"/></svg></a>
       </nav>
     </div>
@@ -69,7 +69,7 @@
         <button class="watch" hidden aria-label="Watch the 22-second Kyoto demo"><svg aria-hidden="true"><use href="#play"/></svg>Watch demo <span>0:22</span></button>
       </div>
       <div class="credits">
-        <p>Demos recorded in Open Box with a simulated Mac and sample replies.</p>
+        <p>Demos use a simulated Mac and sample replies. Pairing now also requires approval on the Mac.</p>
         <details>
           <summary>Video description</summary>
           <p id="demo-text">In a paired browser, someone asks Codex to plan a day in Kyoto and open a PDF. The Mac shows a morning at Fushimi Inari, lunch at Nishiki Market and sunset by the Kamo River. “Can we start an hour later?” moves the first stop from 8 to 9 AM. They expand the desktop to read the new plan.</p>
@@ -85,7 +85,7 @@
             <h3>Pair your browser</h3>
             <button class="switch" hidden aria-label="Play pairing demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
           </div>
-          <p>Grant Screen Recording, allow <strong>Local network</strong> and click <strong>Start sharing</strong>. On the same trusted network, open the Mac’s address, <a class="verify" href="https://github.com/nathanchengx/obox/blob/main/docs/guide.md#pair-safely">check the certificate</a> and enter the six-digit code.</p>
+          <p>Grant Screen Recording, allow <strong>Local network</strong> and click <strong>Start sharing</strong>. On the same private network, scan the QR code, <a class="verify" href="https://github.com/nathanchengx/obox/blob/main/docs/guide.md#pair-safely">verify the certificate’s SHA-256 fingerprint</a> and enter the six digits. If the four digits match, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
           <video controls src="/media/pair.mp4" poster="/media/pair.webp" muted loop playsinline preload="none" width="1200" height="600" aria-label="Entering the six digits from Open Box Driver and selecting Connect" data-demo="pairing"></video>
         </article>
         <article class="step">
@@ -166,16 +166,17 @@
         </details>
         <details>
           <summary>Can I connect away from home?</summary>
-          <p>Both devices need the same trusted network and subnet. Open Box connects directly to your awake, unlocked Mac. Avoid public Wi-Fi and never expose the port to the internet. In the Driver, allow <strong>Local network</strong> and choose a trusted address if prompted. With it off, only this Mac can connect and no QR code appears.</p>
+          <p>Use the same trusted private network and subnet on both devices. Open Box connects directly to your awake, unlocked Mac. Avoid public Wi-Fi and never forward the port to the internet. In the Driver, allow <strong>Local network</strong> and choose a trusted address if prompted. With it off, only this Mac can connect and no QR code appears.</p>
         </details>
         <details>
           <summary>What can the browser and AI see?</summary>
-          <p>Screen Recording is required to pair. One paired browser can see your main display. Agents run as your Mac user and may access your files. Hosted AI providers may receive prompts, file contents and screenshots.</p>
+          <p>Screen Recording is required to pair. The paired browser can see your main display. Open Box doesn’t sandbox agents. They run as your Mac user and may access files even when desktop control is off. Hosted AI providers may receive prompts, file contents and screenshots.</p>
           <p>To let the browser and agents click and type anywhere on your Mac, allow <strong>Mouse and keyboard</strong> and grant Accessibility. This is optional. Turn it off to revoke control immediately.</p>
         </details>
         <details>
           <summary>How do I stop sharing?</summary>
-          <p><strong>Disconnect</strong> in the browser ends pairing, stops the task and turns off mouse and keyboard control. Closing the tab leaves the task running. To also close the listener and turn off <strong>Local network</strong>, click Box Buddy in the Mac menu bar and choose <strong>Stop sharing</strong>.</p>
+          <p>Select <strong>Disconnect</strong> in the browser or click Box Buddy on the Mac and choose <strong>Stop sharing</strong>. Either ends the session, stops the task and turns off computer control and network sharing. Closing a tab alone leaves the task running until the session ends.</p>
+          <p>One browser can connect at a time from its original IP address. Sessions end after eight hours or 15 minutes without authenticated requests. Polling for updates counts as activity. Pair again if the Mac locks, sleeps or loses its selected network address.</p>
         </details>
       </div>
     </section>
@@ -185,7 +186,7 @@
     <img src="/obox.svg?v=4" alt="" width="68" height="68">
     <h2>Get Open Box.</h2>
     <div class="actions">
-      <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.7/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+      <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.8/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
       <a class="tour" href="https://github.com/nathanchengx/obox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
     </div>
     <nav aria-label="More links">
@@ -206,10 +207,10 @@
         <figcaption>
           <h3>Pair a browser</h3>
           <p>Drag Open Box Driver into Applications. Open it and choose an <strong>Agent</strong>. Grant Screen Recording for <strong>Screen sharing</strong>. Allow <strong>Local network</strong> for another device, then click <strong>Start sharing</strong>.</p>
-          <p>On the same trusted network, open the HTTPS address. Verify the certificate first, then enter the six digits or scan the QR code.</p>
+          <p>On your private network, open the HTTPS address or scan the QR code. It contains only the address. Verify the certificate, then enter the six digits. If the next four digits match on both devices, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
           <details id="certificate">
             <summary>Check the certificate before pairing</summary>
-            <p>Compare the browser certificate’s SHA-256 fingerprint with <strong>Check certificate</strong> on the Mac. Continue only if they match.</p>
+            <p>Before accepting a warning or entering the code, compare the certificate’s SHA-256 fingerprint in your browser with <strong>Check certificate</strong> on the Mac. Stop if you can’t verify a match. The six-digit code expires after five minutes or five failed attempts. If you cancel or deny a request, get a new code.</p>
           </details>
         </figcaption>
       </figure>
@@ -225,7 +226,7 @@
         <div class="preview"><img loading="lazy" src="/desktop.png?v=5" alt="A simulated Mac desktop with the completed itinerary next to the chat"></div>
         <figcaption>
           <h3>See your Mac’s screen</h3>
-          <p>Your Mac’s screen appears after pairing. Open the Driver window to pause the view. Close it to resume.</p>
+          <p>Opening the Driver window hides the desktop and chat history from the browser and blocks new tasks. An active task may continue. Close the window to resume.</p>
           <p>For clicks and typing, click <strong>Allow</strong> next to <strong>Mouse and keyboard</strong> and grant Accessibility. Close the Driver window and select <strong>Take control</strong> in the browser.</p>
         </figcaption>
       </figure>

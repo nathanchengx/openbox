@@ -1,9 +1,16 @@
 'use strict';
 
+// Pairing codes belong in the form, never in a shared link.
+function cleanAddress() {
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname);
+}
+cleanAddress();
+window.addEventListener('hashchange', cleanAddress);
+
 const $ = id => document.getElementById(id);
 const names = { codex: 'Codex', claude: 'Claude Code' };
 let state, busy = false, offline = false, manual = false;
-let closedOffline = false;
+let closedOffline = false, pairing = false;
 let stateVersion = 0, frameVersion = 0, inputVersion = 0;
 let stateTimer, frameTimer, noticeTimer;
 let previousMessages = '';
@@ -17,20 +24,21 @@ function notify(text) {
 }
 $('dismiss').onclick = () => notify('');
 
-async function request(path, body) {
+async function request(path, body, timeout = 8000) {
   const options = {
     credentials: 'same-origin', mode: 'same-origin', redirect: 'error',
-    cache: 'no-store', signal: AbortSignal.timeout(8000)
+    cache: 'no-store', headers: { 'X-Obox': '1' }, signal: AbortSignal.timeout(timeout)
   };
   if (body) {
     options.method = 'POST';
-    options.headers = { 'Content-Type': 'application/json', 'X-Obox': '1' };
+    options.headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(body);
   }
   let res;
   try {
     res = await fetch('api/' + path, options);
   } catch {
+    if (path === 'approval') throw new Error('Pairing interrupted. Check the Mac and start sharing again.');
     throw new Error('Could not reach Open Box Driver. Check your network and try again.');
   }
   if (!res.ok) {
@@ -76,57 +84,130 @@ function pairError(text) {
   $('pair-error').hidden = !text;
 }
 
+// Restore the view only from a fresh, authenticated state response.
+function concealSession() {
+  stopFrames();
+  $('confirm').close();
+  $('conversation').hidden = true;
+  $('transcript').replaceChildren();
+  $('host').textContent = $('host').title = $('agent').title = '';
+  $('type-text').value = '';
+  previousMessages = '';
+  if (state) state.messages = [];
+  notify('');
+}
+
 function reset(reason) {
   stateVersion++;
   clearTimeout(stateTimer);
-  stopFrames();
+  concealSession();
   expand(false);
   state = null;
-  previousMessages = '';
   offline = false;
   $('workspace').classList.remove('offline');
   $('workspace').hidden = true;
   $('pairing').hidden = false;
-  $('confirm').close();
-  $('transcript').replaceChildren();
   $('prompt').value = code.value = '';
-  $('host').textContent = '';
   $('agent').replaceChildren();
   delete $('agent').dataset.options;
   drawCode();
-  notify('');
   pairError(reason);
 }
 
+function disconnectOffline() {
+  closedOffline = true;
+  reset('Connection lost. Stop sharing on the Mac to revoke browser access.');
+}
+
+// Keep the request token in this call only. Run one poll at a time so cancellation
+// can revoke a session even if the Mac approved it during the last request.
+async function awaitApproval({ approval, request: token }) {
+  if (typeof approval !== 'string' || !/^\d{4}$/.test(approval) || typeof token !== 'string' || !/^[a-f0-9]{64}$/i.test(token)) {
+    throw new Error('Invalid approval request. Get a new code on the Mac.');
+  }
+  const cancel = $('cancel-approval');
+  const expires = Date.now() + 60000;
+  let cancelled = false, wake, timer;
+  $('pair-form').hidden = true;
+  $('approval-code').textContent = approval;
+  $('approval-code').setAttribute('aria-label', approval.split('').join(' '));
+  $('approval').hidden = false;
+  $('approval-title').focus();
+  cancel.onclick = () => {
+    cancelled = cancel.disabled = true;
+    cancel.textContent = 'Cancelling…';
+    if (wake) wake();
+  };
+  try {
+    while (Date.now() < expires) {
+      await new Promise(resolve => {
+        wake = resolve;
+        timer = setTimeout(resolve, Math.min(1100, expires - Date.now()));
+      });
+      clearTimeout(timer);
+      wake = null;
+      if (cancelled) {
+        await request('approval', { request: token, cancel: true });
+        pairError('Cancelled. Start sharing again on the Mac to reconnect.');
+        return false;
+      }
+      const remaining = expires - Date.now();
+      if (remaining <= 0) break;
+      const result = await request('approval', { request: token }, Math.min(8000, remaining));
+      if (cancelled) {
+        if (result.approval) await request('approval', { request: token, cancel: true });
+        else await request('logout', {});
+        return false;
+      }
+      if (!result.approval) return true;
+      if (result.approval !== approval) throw new Error('The digits changed. Get a new code on the Mac.');
+    }
+    throw new Error('Approval timed out. Get a new code on the Mac.');
+  } finally {
+    clearTimeout(timer);
+    cancel.onclick = null;
+    cancel.disabled = false;
+    cancel.textContent = 'Cancel';
+    $('approval').hidden = true;
+    $('approval-code').textContent = '';
+    $('approval-code').removeAttribute('aria-label');
+    $('pair-form').hidden = false;
+  }
+}
+
 async function pair() {
-  if (busy) return;
+  if (busy || document.hidden) return;
   if (code.value.length !== 6) {
     pairError('Enter all six digits from Open Box Driver.');
     code.focus();
     return;
   }
   closedOffline = false;
+  clearTimeout(stateTimer);
   stateVersion++;
-  busy = code.disabled = $('pair-button').disabled = true;
+  pairing = busy = code.disabled = $('pair-button').disabled = true;
   $('pair-label').textContent = 'Connecting…';
   pairError('');
   try {
-    await request('pair', { code: code.value });
+    const result = await request('pair', { code: code.value });
     code.value = '';
     drawCode();
+    if (!(await awaitApproval(result))) return;
+    pairing = false;
     await refresh();
   } catch (error) {
     pairError(error.message);
   } finally {
-    busy = code.disabled = $('pair-button').disabled = false;
+    pairing = busy = code.disabled = $('pair-button').disabled = false;
     $('pair-label').textContent = 'Connect';
-    if (!state) code.select();
-    else updateActions();
+    if (state) updateActions();
+    else if (!document.hidden) code.select();
   }
 }
 $('pair-form').onsubmit = event => { event.preventDefault(); pair(); };
 
 async function refresh() {
+  if (document.hidden || closedOffline || pairing) return;
   clearTimeout(stateTimer);
   const version = ++stateVersion;
   try {
@@ -148,7 +229,7 @@ async function refresh() {
     if (!state.screen) {
       expand(false);
       stopFrames();
-      showScreenNote('Screen paused', 'Unlock the Mac and close the Open Box Driver window to resume.');
+      showScreenNote('Screen paused', 'Close the Driver window to resume. If the Mac locks, pair again after unlocking.');
     }
     if (entered && !state.desktopOnly && !matchMedia('(pointer: coarse)').matches) $('prompt').focus();
   } catch (error) {
@@ -160,15 +241,11 @@ async function refresh() {
     }
     if (!state) return pairError(error.message);
     offline = true;
+    concealSession();
     expand(false);
-    $('confirm').close();
-    $('transcript').replaceChildren();
-    $('empty').hidden = $('working').hidden = true;
-    previousMessages = '';
-    state.messages = [];
+    $('workspace').hidden = false;
     $('workspace').classList.add('offline');
     $('host').textContent = 'Reconnecting…';
-    stopFrames();
     showScreenNote('Connection lost', 'Trying to reconnect to the Mac…');
     updateActions();
   }
@@ -177,7 +254,7 @@ async function refresh() {
 
 // Reject stale reads and avoid replaying actions after a lost connection.
 async function action(name, data = {}) {
-  if (!state || busy) return false;
+  if (!state || busy || offline || document.hidden) return false;
   busy = true;
   stateVersion++;
   clearTimeout(stateTimer);
@@ -189,6 +266,7 @@ async function action(name, data = {}) {
     if (name === 'logout') reset('');
   } catch (error) {
     if (error.status === 401) reset('Session ended. Pair again to reconnect.');
+    else if (name === 'logout') disconnectOffline();
     else notify(error.message);
   } finally {
     if (state) await refresh();
@@ -209,7 +287,7 @@ function renderConversation() {
     agent.replaceChildren(...available.map(id => new Option(names[id], id)));
     const preferred = state.defaultAgent || 'codex';
     if (available.includes(old)) agent.value = old;
-    else if (available.includes(preferred)) agent.value = preferred;
+    else if (!old && available.includes(preferred)) agent.value = preferred;
     else if (available.length) {
       // Never switch providers without an explicit choice.
       const choose = new Option('Choose agent', '', false, true);
@@ -239,7 +317,10 @@ function renderConversation() {
       if (model && message.role === 'assistant') author.title = model;
       item.append(author);
     }
-    item.append(document.createTextNode(message.text));
+    // Keep even HTML-like replies and bidirectional text isolated from the sender label.
+    const content = document.createElement('bdi');
+    content.textContent = message.text;
+    item.append(content);
     return item;
   });
   $('transcript').replaceChildren(...items);
@@ -253,11 +334,11 @@ function updateActions() {
   const blocked = busy || offline;
   $('disconnect').disabled = busy;
   $('agent').disabled = blocked || state.running;
-  $('prompt').disabled = state.desktopOnly || offline || manual || !$('agent').value;
+  $('prompt').disabled = !state.screen || state.desktopOnly || offline || manual || !$('agent').value;
   $('example').disabled = $('prompt').disabled || !!$('prompt').value;
   const agent = names[$('agent').value];
   const placeholder = !agent ? 'Choose an agent below' : $('model').hidden ? 'Ask ' + agent + '…' : 'Send a task…';
-  $('prompt').placeholder = offline ? 'Reconnecting…' : manual ? 'Release control to chat' : placeholder;
+  $('prompt').placeholder = offline ? 'Reconnecting…' : !state.screen ? 'Close the Driver window to chat' : manual ? 'Release control to chat' : placeholder;
   $('submit').disabled = blocked || $('prompt').disabled || !$('prompt').value.trim();
   $('submit').hidden = state.running;
   $('stop').hidden = !state.running;
@@ -297,10 +378,7 @@ $('composer').onsubmit = async event => {
 $('stop').onclick = () => action('stop');
 $('clear-chat').onclick = () => ask('Clear conversation?', 'The messages in this session will be removed.', 'Clear', () => action('clear'));
 $('disconnect').onclick = () => {
-  if (offline) {
-    closedOffline = true;
-    return reset('Connection lost. Stop sharing on the Mac to revoke browser access.');
-  }
+  if (offline) return disconnectOffline();
   ask('Disconnect this browser?', state.desktopOnly ? 'You’ll need another code to reconnect.' : 'This ends your session and stops the current task. You’ll need another code to reconnect.', 'Disconnect', () => {
     setManual(false);
     action('logout');
@@ -486,20 +564,27 @@ frame.addEventListener('wheel', event => {
   }, 70);
 }, { passive: false });
 
+function pause() {
+  stateVersion++; // Ignore any poll that began before the page was hidden.
+  clearTimeout(stateTimer);
+  concealSession();
+  $('workspace').hidden = true;
+}
+
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    clearTimeout(stateTimer);
-    stopFrames();
-  } else if (!busy && !closedOffline) refresh();
+  document.body.classList.toggle('concealed', document.hidden);
+  if (document.hidden) pause();
+  else refresh();
+});
+window.addEventListener('pagehide', () => {
+  pause();
+  $('cancel-approval').onclick?.();
+  $('prompt').value = code.value = '';
+  drawCode();
+});
+window.addEventListener('pageshow', event => {
+  document.body.classList.toggle('concealed', document.hidden);
+  if (event.persisted) refresh();
 });
 
-let fragment = location.hash.slice(1);
-if (fragment) history.replaceState(null, '', location.pathname);
-if (/^\d{6}$/.test(fragment)) {
-  code.value = fragment;
-  fragment = '';
-  drawCode();
-  pair();
-} else {
-  refresh();
-}
+refresh();

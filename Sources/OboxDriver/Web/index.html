@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#fdfdfb">
-  <meta name="referrer" content="no-referrer">
+  <meta name="referrer" content="same-origin">
   <title>Open Box</title>
   <link rel="icon" type="image/png" href="obox.png">
   <link rel="apple-touch-icon" href="obox.png">
@@ -30,7 +30,7 @@
       <div class="brand"><img src="obox.png" alt="">Open Box</div>
       <form id="pair-form" class="pair-card">
         <h1>Pair your browser</h1>
-        <p id="pair-help">Enter the six-digit code from Open Box Driver on your Mac.</p>
+        <p id="pair-help">Use <strong>Check certificate</strong> in Open Box Driver to verify your browser’s SHA-256 fingerprint before entering the six-digit code.</p>
         <label id="digits" class="digits">
           <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
           <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
@@ -42,6 +42,12 @@
         </button>
         <p id="pair-error" class="error" role="alert" hidden></p>
       </form>
+      <section id="approval" class="pair-card" aria-labelledby="approval-title" hidden>
+        <h1 id="approval-title" tabindex="-1" aria-describedby="approval-code approval-help">Approve on your Mac</h1>
+        <p id="approval-code"></p>
+        <p id="approval-help">If these digits match Open Box Driver, click <strong>Approve</strong> on your Mac within 60 seconds.</p>
+        <button id="cancel-approval" class="secondary" type="button">Cancel</button>
+      </section>
       <noscript>Enable JavaScript to pair this browser.</noscript>
     </div>
   </main>
@@ -81,7 +87,7 @@
           <img id="frame" alt="Live view of the Mac desktop" draggable="false" hidden>
         </div>
         <form id="keys" hidden>
-          <input aria-label="Text to type on Mac" id="type-text" type="text" autocomplete="off" spellcheck="false"
+          <input aria-label="Text to type on Mac" id="type-text" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
             placeholder="Type on Mac" maxlength="1024" required>
           <button class="secondary" type="submit">Type</button>
           <button type="button" data-key="escape">Esc</button>
@@ -104,7 +110,7 @@
           <div id="working" role="status" hidden><span class="dot"></span>Working…</div>
         </div>
         <form id="composer">
-          <textarea id="prompt" rows="1" maxlength="16384" placeholder="Ask your agent…" aria-label="Message" required></textarea>
+          <textarea id="prompt" autocomplete="off" spellcheck="false" rows="1" maxlength="16384" placeholder="Ask your agent…" aria-label="Message" required></textarea>
           <div class="actions">
             <label id="model">
               <select id="agent" aria-label="Agent"></select>

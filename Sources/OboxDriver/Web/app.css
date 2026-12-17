@@ -61,7 +61,10 @@ p { color: var(--muted); }
 .welcome { width: min(100%, 330px); min-width: 0; }
 .welcome .brand { font-size: 1.84rem; margin-bottom: 40px; }
 .pair-card h1 { font-size: 1.87rem; letter-spacing: -.05em; line-height: 1.2; margin-bottom: 10px; }
-#pair-help { margin: auto; max-width: 29ch; }
+.concealed { visibility: hidden; }
+#pair-help, #approval-help { margin: auto; max-width: 34ch; }
+#approval-code { margin: 22px auto; color: var(--ink); font-size: 2.6rem; font-weight: 600; letter-spacing: .18em; text-indent: .18em; font-variant-numeric: tabular-nums; }
+#cancel-approval { margin-top: 22px; width: 100%; min-height: 46px; }
 .digits { position: relative; display: flex; align-items: center; gap: 2%; margin: 28px auto 20px; }
 .digits span {
   flex: 1;
@@ -229,7 +232,7 @@ dialog p { font-size: .95rem; margin: 6px 0 22px; }
   .panes:has(.manual), .panes:has(.hint:not([hidden])) { grid-template-rows: auto minmax(0,1fr); }
   #empty { min-height: 0; }
 }
-#workspace:is(.expanded,.desktop-only) .panes { grid-template: minmax(0,1fr) / minmax(0,1fr); }
+#workspace:is(.expanded,.desktop-only,.offline) .panes { grid-template: minmax(0,1fr) / minmax(0,1fr); }
 #workspace.expanded .desktop { border-radius: 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

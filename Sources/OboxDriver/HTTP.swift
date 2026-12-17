@@ -7,6 +7,8 @@ struct Request {
     let path: String
     let headers: [String: String]
     let body: Data
+    // Populated from NWConnection, never from a forwarded HTTP header.
+    var peer = "127.0.0.1"
 
     // One request per connection. No chunked bodies, proxy headers or pipelining.
     static func parse(_ data: Data) throws -> Request? {
@@ -19,17 +21,19 @@ struct Request {
         guard boundary.upperBound <= 8192,
               let header = String(data: data[..<boundary.lowerBound], encoding: .utf8) else { throw invalid }
         let lines = header.components(separatedBy: "\r\n")
-        let start = lines[0].split(separator: " ")
+        guard lines.allSatisfy({ $0.utf8.allSatisfy { (32...126).contains($0) } }) else { throw invalid }
+        let start = lines[0].split(separator: " ", omittingEmptySubsequences: false)
         guard start.count == 3, start[2] == "HTTP/1.1", ["GET", "POST"].contains(start[0]),
               start[1].first == "/" else { throw invalid }
         var headers = [String: String]()
         for line in lines.dropFirst() {
             guard let split = line.firstIndex(of: ":") else { throw invalid }
             let key = line[..<split].lowercased()
-            guard !key.isEmpty, !key.contains(where: { $0.isWhitespace }), headers[key] == nil else { throw invalid }
+            guard !key.isEmpty, key.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" }), headers[key] == nil else { throw invalid }
             headers[key] = line[line.index(after: split)...].trimmingCharacters(in: .whitespaces)
         }
-        guard headers["transfer-encoding"] == nil,
+        guard headers["transfer-encoding"] == nil, headers["expect"] == nil,
+              headers["content-length"]?.allSatisfy({ $0.isNumber }) != false,
               let count = Int(headers["content-length"] ?? "0"), (0...65536).contains(count),
               start[0] != "GET" || count == 0 else { throw invalid }
         let body = data[boundary.upperBound...]
@@ -42,8 +46,9 @@ struct Request {
         guard let host = headers["host"]?.lowercased(), hosts.contains(host) else { return false }
         if let site = headers["sec-fetch-site"], site != "none", site != "same-origin" { return false }
         if let origin = headers["origin"], origin.lowercased() != "https://" + host { return false }
+        if path.hasPrefix("/api/"), headers["x-obox"] != "1" { return false }
         if method == "POST" {
-            return headers["x-obox"] == "1" &&
+            return headers["origin"] != nil && headers["x-obox"] == "1" &&
                 headers["content-type"]?.lowercased().components(separatedBy: ";").first == "application/json"
         }
         return true
@@ -74,12 +79,14 @@ struct Response {
     }
 
     var bytes: Data {
-        let reason = [200:"OK", 204:"No Content", 400:"Bad Request", 401:"Unauthorized",
+        let reason = [200:"OK", 202:"Accepted", 204:"No Content", 400:"Bad Request", 401:"Unauthorized",
                       403:"Forbidden", 404:"Not Found", 409:"Conflict", 429:"Too Many Requests",
                       503:"Unavailable"][status] ?? "Error"
         var lines = ["HTTP/1.1 \(status) \(reason)", "Content-Type: \(type)", "Content-Length: \(data.count)",
-                     "Cache-Control: no-store", "Referrer-Policy: no-referrer", "X-Content-Type-Options: nosniff",
-                     "Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+                     "Cache-Control: no-store", "Referrer-Policy: same-origin", "X-Content-Type-Options: nosniff",
+                     "Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+                     "Cross-Origin-Opener-Policy: same-origin",
+                     "Permissions-Policy: camera=(), microphone=(), geolocation=(), display-capture=()",
                      "Cross-Origin-Resource-Policy: same-origin", "X-Frame-Options: DENY", "Connection: close"]
         if let cookie { lines.append("Set-Cookie: __Host-obox=\(cookie); Secure; HttpOnly; SameSite=Strict; Path=/" + (cookie.isEmpty ? "; Max-Age=0" : "")) }
         return Data((lines.joined(separator: "\r\n") + "\r\n\r\n").utf8) + data
@@ -106,10 +113,8 @@ final class LocalServer {
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
         let params = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
         params.requiredLocalEndpoint = .hostPort(host: .init(address.ip), port: endpointPort)
-        params.allowLocalEndpointReuse = true
         listener = try NWListener(using: params)
         var hosts = ["\(address.ip):\(port)"]
-        if let name = LocalAddress.hostname { hosts.append("\(name):\(port)") }
         if address == .loopback { hosts.append("localhost:\(port)") }
         allowedHosts = Set(hosts)
     }
@@ -139,12 +144,12 @@ final class LocalServer {
             }
             conn.start(queue: .main)
             DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak conn] in conn?.cancel() }
-            self.receive(conn, Data())
+            self.receive(conn, Data(), peer: "\(ip)")
         }
         listener.start(queue: .main)
     }
 
-    private func receive(_ conn: NWConnection, _ partial: Data) {
+    private func receive(_ conn: NWConnection, _ partial: Data, peer: String) {
         conn.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self, weak conn] data, _, finished, error in
             guard let self, !self.closed, let conn, let data, !data.isEmpty, error == nil else {
                 conn?.cancel()
@@ -155,11 +160,15 @@ final class LocalServer {
             }
             do {
                 let buffer = partial + data
-                guard let request = try Request.parse(buffer) else {
-                    if finished { conn.cancel() } else { self.receive(conn, buffer) }
+                guard var request = try Request.parse(buffer) else {
+                    if finished { conn.cancel() } else { self.receive(conn, buffer, peer: peer) }
                     return
                 }
                 guard request.isAllowed(hosts: self.allowedHosts) else { return send(.error(403, "Invalid origin.")) }
+                if self.address.interfaceName != nil, !LocalAddress.available().contains(self.address) {
+                    return send(.error(403, "Network changed."))
+                }
+                request.peer = peer
                 self.handler(request, send)
             } catch { send(.error(400, "Invalid request.")) }
         }

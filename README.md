@@ -2,9 +2,9 @@
 
 # Open Box
 
-Run Codex or Claude Code on your Mac. Send tasks from any phone or laptop on the same network. You only install Open Box on the Mac.
+Run Codex or Claude Code on your Mac. Send tasks from a phone or laptop on the same trusted private network. You only install Open Box on the Mac.
 
-[**Download Open Box for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.7/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.7/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.7.zip) · [Website](https://obox.dev)
+[**Download Open Box for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.8/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.8/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.8.zip) · [Website](https://obox.dev)
 
 macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
@@ -22,9 +22,11 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
 ## In your browser
 
-On the same trusted network, open the HTTPS address shown on the Mac. Compare the browser certificate’s SHA-256 fingerprint with **Check certificate** in Open Box Driver. If you can’t verify a match, stop.
+1. Open the HTTPS address in Open Box Driver or scan its QR code. The QR code contains only the address.
+2. Compare the certificate’s SHA-256 fingerprint in your browser with **Check certificate** on the Mac. If you can’t verify a match, stop.
+3. Enter the six-digit code from the Mac and select **Connect**. If the four digits shown in the browser match those in the Driver, click **Approve** on the Mac within 60 seconds.
 
-Enter the six digits or scan the QR code on a verified connection. The Driver window hides after pairing. Click Box Buddy in the menu bar to pause the view. Close the window to resume.
+The Driver window hides after pairing. Click Box Buddy in the menu bar to hide the desktop and chat history from the browser and block new tasks. An active task may continue. Close the window to resume.
 
 Try “Plan a day in Kyoto.” If you have both agents installed, you can switch between them in chat. Open Box uses the agent’s login on the Mac. Your plan’s limits and any usage charges apply.
 
@@ -40,14 +42,15 @@ Try “Plan a day in Kyoto.” If you have both agents installed, you can switch
 
 ![Example Open Box session in a browser with the Mac desktop enabled](docs/desktop.png)
 
-*Screenshots show a simulated session.*
+*Screenshots illustrate a simulated session and may omit the approval step.*
 
 ## What you’re sharing
 
-- Pair only a browser you trust. Agents run as you and may access files outside their workspace.
-- The browser connects directly to the Mac. Your AI provider may still receive prompts, files and screenshots.
-- **Disconnect** in the browser ends pairing, stops the task and turns off mouse and keyboard control. Closing the tab leaves the task running.
-- **Stop sharing** on the Mac also closes the listener and turns off **Local network**.
+- Pair only a browser you trust. It can see your main display and send tasks. Never forward the sharing port to the internet.
+- Agents run as your Mac user, even with **Mouse and keyboard** off. Open Box doesn’t sandbox them. They may access other files, and your AI provider may receive prompts, files and screenshots.
+- [Pairing](docs/guide.md#pair-safely) allows one browser at its original IP address. A session ends after eight hours or 15 minutes without authenticated requests. An open browser polling for updates counts as activity.
+- **Disconnect** in the browser or **Stop sharing** on the Mac ends the session, stops the task and turns off both network access and control. Closing a tab alone leaves the task running until the session ends.
+- If the Mac locks, sleeps or loses the selected network address, pair again.
 
 Right-click Box Buddy in the menu bar to choose **Open at Login** or quit the app.
 

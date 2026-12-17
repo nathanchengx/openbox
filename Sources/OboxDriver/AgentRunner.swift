@@ -45,6 +45,8 @@ final class AgentRunner {
     let workspace: URL
     let mode: AgentMode
     var desktopServer: (() -> DesktopServer?)?
+    var onDesktopEnd: (() -> Void)?
+    private var endCurrentDesktop: (() -> Void)?
     private(set) var messages: [ChatMessage] = []
     private let paths: [String]
     private var sessions: [String: String] = [:]
@@ -53,14 +55,17 @@ final class AgentRunner {
     private var discardResult = false
 
     var running: Bool { process != nil }
-    var available: [String] {
-        let names: [String]
+    private var allowedAgents: [String] {
         switch mode {
-        case .codex, .claude: names = ["codex", "claude"]
-        case .desktop: names = []
-        case .ollama: names = ["codex"]
+        case .codex, .claude: return ["codex", "claude"]
+        case .desktop: return []
+        case .ollama: return ["codex"]
         }
-        return names.filter { executable(for: $0) != nil }
+    }
+
+    var available: [String] {
+        let search = AgentSearch(paths: paths, workspace: workspace)
+        return allowedAgents.filter { search.executable(for: $0) != nil }
     }
 
     init(workspace: URL, searchPaths: [String]? = nil, mode: AgentMode = .codex) {
@@ -72,22 +77,14 @@ final class AgentRunner {
             "/usr/bin", "/bin", "/usr/sbin", "/sbin"
         ]
         let inherited = ProcessInfo.processInfo.environment["PATH"]?.split(separator: ":").map(String.init) ?? []
-        // Never look for tools relative to the working directory.
-        paths = (searchPaths ?? (defaults + inherited)).filter { $0.hasPrefix("/") }
-    }
-
-    private func executable(for agent: String) -> URL? {
-        guard agent == "codex" || agent == "claude" else { return nil }
-        for path in paths {
-            let url = URL(fileURLWithPath: path, isDirectory: true).appendingPathComponent(agent)
-            if FileManager.default.isExecutableFile(atPath: url.path) { return url }
-        }
-        return nil
+        paths = searchPaths ?? (defaults + inherited)
     }
 
     func start(agent: String, text: String) throws {
         guard !running else { throw RunnerError("An agent is already working.") }
-        guard available.contains(agent), let executable = executable(for: agent) else {
+        // Recheck at launch because the workspace or CLI installation may have changed.
+        let search = AgentSearch(paths: paths, workspace: workspace)
+        guard allowedAgents.contains(agent), let executable = search.executable(for: agent) else {
             throw RunnerError("Install Codex or Claude Code and sign in on the Mac first.")
         }
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, text.utf8.count <= 16_384 else {
@@ -99,13 +96,16 @@ final class AgentRunner {
 
         let task = Process()
         let desktop = desktopServer?()
+        if desktop != nil { endCurrentDesktop = onDesktopEnd }
+        // Revoke even if argument encoding or Process.run throws before a task exists.
+        defer { if process !== task { endDesktop() } }
         task.executableURL = executable
         task.currentDirectoryURL = workspace
         task.arguments = try arguments(for: agent, desktop: desktop)
         let allowed = ["HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TMPDIR", "SHELL", "CODEX_HOME",
                        "CLAUDE_CONFIG_DIR", "XDG_CONFIG_HOME"]
         var environment = ProcessInfo.processInfo.environment.filter { allowed.contains($0.key) }
-        environment["PATH"] = paths.joined(separator: ":")
+        environment["PATH"] = search.directories.joined(separator: ":")
         environment["ENABLE_CLAUDEAI_MCP_SERVERS"] = "false"
         environment.merge(desktop?.environment ?? [:]) { _, new in new }
         task.environment = environment
@@ -153,9 +153,16 @@ final class AgentRunner {
         sessions.removeAll()
     }
 
+    private func endDesktop() {
+        let end = endCurrentDesktop
+        endCurrentDesktop = nil
+        end?()
+    }
+
     private func cancel(_ message: String) {
         guard let task = process, cancellation == nil else { return }
         cancellation = message
+        endDesktop()
         Self.signal(task, SIGTERM)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak task] in
             if let task { Self.signal(task, SIGKILL) }
@@ -209,6 +216,7 @@ final class AgentRunner {
 
     private func finish(_ task: Process, result: AgentOutput, agent: String) {
         guard process === task else { return }
+        endDesktop()
         process = nil
         guard !discardResult else { return }
         if let cancellation {
@@ -232,7 +240,97 @@ final class AgentRunner {
     }
 
     deinit {
+        endDesktop()
         if let process { Self.signal(process, SIGKILL) }
+    }
+}
+
+/// Both the CLI and its child PATH must stay outside the agent workspace.
+/// Resolve package-manager symlinks, then check the target and its ancestors.
+private struct AgentSearch {
+    let directories: [String]
+    private let excluded: stat?
+
+    init(paths: [String], workspace: URL) {
+        var info = stat()
+        let root = stat(workspace.path, &info) == 0 ? info : nil
+        excluded = root
+        directories = paths.compactMap { Self.trusted($0, directory: true, excluding: root) }
+    }
+
+    func executable(for name: String) -> URL? {
+        for directory in directories {
+            let candidate = URL(fileURLWithPath: directory, isDirectory: true).appendingPathComponent(name)
+            guard FileManager.default.isExecutableFile(atPath: candidate.path),
+                  let resolved = Self.trusted(candidate.path, directory: false, excluding: excluded) else { continue }
+            return URL(fileURLWithPath: resolved)
+        }
+        return nil
+    }
+
+    private static func trusted(_ path: String, directory: Bool, excluding root: stat?) -> String? {
+        // Foundation may shorten /private/var to /var, which is itself a symlink.
+        guard path.hasPrefix("/"), !path.contains("\0"), let ptr = realpath(path, nil) else { return nil }
+        defer { free(ptr) }
+        guard let resolved = String(validatingUTF8: ptr), !resolved.contains(":") else { return nil }
+        var current = resolved
+        var expected = directory ? S_IFDIR : S_IFREG
+        while true {
+            var info = stat()
+            guard lstat(current, &info) == 0, info.st_mode & S_IFMT == expected,
+                  info.st_uid == 0 || info.st_uid == geteuid(),
+                  info.st_mode & 0o002 == 0 else { return nil }
+            // Homebrew commonly uses admin-writable directories on macOS.
+            if info.st_mode & 0o020 != 0 && info.st_gid != 0 && info.st_gid != 80 { return nil }
+            if let root, root.st_dev == info.st_dev && root.st_ino == info.st_ino { return nil }
+            if current == "/" { return resolved }
+            current = (current as NSString).deletingLastPathComponent
+            expected = S_IFDIR
+        }
+    }
+}
+
+/// Shared bounded framing for CLI output and MCP input. Ignore oversized records
+/// through their next newline without buffering the remainder.
+struct BoundedLines {
+    let limit: Int
+    private var line = Data()
+    private var oversized = false
+
+    init(limit: Int) { self.limit = limit }
+
+    // FileHandle.read(upToCount:) can wait for the whole buffer on a pipe.
+    // A single POSIX read returns immediately after a short MCP request arrives.
+    mutating func readFrom(_ fd: Int32, consume: (Data) -> Void) -> Bool {
+        var buffer = Data(count: 8192)
+        let count = buffer.withUnsafeMutableBytes { raw in
+            Darwin.read(fd, raw.baseAddress, raw.count)
+        }
+        if count < 0 && errno == EINTR { return true }
+        guard count > 0 else { return false }
+        read(buffer.prefix(count), consume: consume)
+        return true
+    }
+
+    mutating func read(_ chunk: Data, consume: (Data) -> Void) {
+        var start = chunk.startIndex
+        while start < chunk.endIndex {
+            let end = chunk[start...].firstIndex(of: 10) ?? chunk.endIndex
+            if line.count + end - start > limit { oversized = true }
+            if !oversized { line.append(chunk[start..<end]) }
+            if end != chunk.endIndex {
+                if !oversized { consume(line) }
+                line.removeAll(keepingCapacity: true)
+                oversized = false
+            }
+            start = end + 1
+        }
+    }
+
+    mutating func finish(_ consume: (Data) -> Void) {
+        if !oversized && !line.isEmpty { consume(line) }
+        line.removeAll()
+        oversized = false
     }
 }
 
@@ -245,8 +343,7 @@ private struct AgentOutput {
     static func read(_ handle: FileHandle, from task: Process, agent: String) -> AgentOutput {
         defer { try? handle.close() }
         var result = AgentOutput()
-        var line = Data()
-        var oversized = false
+        var lines = BoundedLines(limit: 1_048_576)
         var descriptor = pollfd(fd: handle.fileDescriptor, events: Int16(POLLIN), revents: 0)
         // A background tool can inherit stdout and keep the pipe open after the CLI
         // exits. Drain any remaining bytes without waiting indefinitely for EOF.
@@ -254,21 +351,9 @@ private struct AgentOutput {
             let ready = poll(&descriptor, 1, 250)
             if ready < 0 && errno == EINTR { continue }
             if ready == 0 && task.isRunning { continue }
-            guard ready > 0, let chunk = try? handle.read(upToCount: 32_768), !chunk.isEmpty else { break }
-            var start = chunk.startIndex
-            while start < chunk.endIndex {
-                let end = chunk[start...].firstIndex(of: 10) ?? chunk.endIndex
-                if line.count + end - start > 1_048_576 { oversized = true }
-                if !oversized { line.append(chunk[start..<end]) }
-                if end != chunk.endIndex {
-                    if !oversized { result.accept(line, agent: agent) }
-                    line.removeAll(keepingCapacity: true)
-                    oversized = false
-                }
-                start = end + 1
-            }
+            guard ready > 0, lines.readFrom(descriptor.fd, consume: { result.accept($0, agent: agent) }) else { break }
         }
-        if !oversized && !line.isEmpty { result.accept(line, agent: agent) }
+        lines.finish { result.accept($0, agent: agent) }
         return result
     }
 

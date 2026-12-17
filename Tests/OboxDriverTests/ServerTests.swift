@@ -8,7 +8,12 @@ final class ServerTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let cert = try NetworkIdentity.load(directory: directory)
         XCTAssertEqual(try NetworkIdentity.load(directory: directory).fingerprint, cert.fingerprint)
-        let session = Session(runner: AgentRunner(workspace: directory, searchPaths: []), desktop: Desktop())
+        let der = try Data(contentsOf: directory.appendingPathComponent("host.der"))
+        let pem = directory.appendingPathComponent("test.pem")
+        let trusted = "-----BEGIN CERTIFICATE-----\n" + der.base64EncodedString(options: .lineLength64Characters)
+            + "\n-----END CERTIFICATE-----\n"
+        try Data(trusted.utf8).write(to: pem)
+        let session = Session(runner: AgentRunner(workspace: directory, searchPaths: []), desktop: FakeDesktop())
         let port = UInt16.random(in: 20000...40000)
         let server = try LocalServer(address: .loopback, port: port, identity: cert, handler: session.handle)
         defer { server.stop() }
@@ -20,7 +25,7 @@ final class ServerTests: XCTestCase {
                     for (resource, marker) in [("/", "Pair your browser"), ("/app.js", "api/"), ("/app.css", ".pairing"), ("/api/state", "Pair this browser")] {
                         let request = Process()
                         request.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
-                        request.arguments = ["-q", "--noproxy", "*", "--insecure", "--max-time", "5", "--silent", "--show-error",
+                        request.arguments = ["-q", "--noproxy", "*", "--cacert", pem.path, "-H", "X-Obox: 1", "--max-time", "5", "--silent", "--show-error",
                                              "https://127.0.0.1:\(port)" + resource]
                         let pipe = Pipe()
                         request.standardOutput = pipe

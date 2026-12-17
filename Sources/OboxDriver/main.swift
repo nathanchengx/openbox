@@ -96,9 +96,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window = makeDriverWindow(driver)
         driver.hidePanel = { [weak self] in self?.window.orderOut(nil) }
         driver.panelVisible = { [weak self] in self?.window.isVisible == true }
+        driver.showRequest = { [weak self] in self?.window.orderFront(nil) }
+        let center = NSWorkspace.shared.notificationCenter
+        for event in [NSWorkspace.willSleepNotification, NSWorkspace.sessionDidResignActiveNotification] {
+            center.addObserver(self, selector: #selector(endSharing(_:)), name: event, object: nil)
+        }
+        // CGSession is also checked when handling requests and in the refresh timer.
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(endSharing(_:)),
+            name: Notification.Name("com.apple.screenIsLocked"), object: nil, suspensionBehavior: .deliverImmediately)
         window.center()
         show()
     }
+
+    @objc private func endSharing(_ notification: Notification) { driver.stop() }
 
     func applicationWillTerminate(_ notification: Notification) { driver.stop() }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -132,6 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func show() {
+        driver.pauseDesktop()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }

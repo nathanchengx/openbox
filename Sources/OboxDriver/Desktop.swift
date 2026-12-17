@@ -67,6 +67,8 @@ private enum DesktopError: LocalizedError {
 final class Desktop {
     private var waiting: [(Data?) -> Void] = []
     private var lastCapture: TimeInterval = 0
+    private var captureTask: Task<Void, Never>?
+    private var generation: UInt64 = 0
 
     private var unlocked: Bool {
         guard let session = CGSessionCopyCurrentDictionary() as? [String: Any],
@@ -94,25 +96,38 @@ final class Desktop {
         waiting.append(completion)
         guard waiting.count == 1 else { return }
         let delay = max(0, lastCapture + 0.25 - ProcessInfo.processInfo.systemUptime)
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+        let batch = generation
+        captureTask = Task { @MainActor in
+            if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
+            guard self.generation == batch else { return }
             guard self.canView else { return self.finish(nil) }
             self.lastCapture = ProcessInfo.processInfo.systemUptime
             let displayID = CGMainDisplayID()
-            Task { @MainActor in
-                let image = try? await Self.capture(displayID)
-                self.finish(self.canView && CGMainDisplayID() == displayID ? image : nil)
-            }
+            let image = try? await Self.capture(displayID)
+            guard self.generation == batch else { return }
+            self.finish(self.canView && CGMainDisplayID() == displayID ? image : nil)
         }
     }
 
+    // A paused or ended session must never supply an image to a later viewer.
+    // ScreenCaptureKit can still finish after cancellation, so retire its batch too.
+    func invalidateFrames() {
+        generation &+= 1
+        captureTask?.cancel()
+        finish(nil)
+    }
+
     private func finish(_ image: Data?) {
+        captureTask = nil
+        let batch = generation
         let callbacks = waiting
         waiting.removeAll()
-        for callback in callbacks { callback(image) }
+        for callback in callbacks { callback(batch == generation ? image : nil) }
     }
 
     private static func capture(_ id: CGDirectDisplayID) async throws -> Data? {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+        try Task.checkCancellation()
         guard let display = content.displays.first(where: { $0.displayID == id }),
               display.width > 0, display.height > 0 else { return nil }
         // Exclude all windows from the driver, including pairing and permission UI.
@@ -124,6 +139,7 @@ final class Desktop {
         config.height = max(1, Int(Double(display.height) * scale))
         config.showsCursor = true
         let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        try Task.checkCancellation()
         let data = NSMutableData()
         guard let dest = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil)
         else { return nil }

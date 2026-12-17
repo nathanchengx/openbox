@@ -222,15 +222,32 @@ struct DriverView: View {
         VStack(alignment: .leading, spacing: 12) {
             if driver.paired {
                 Button("Hide this window to resume screen sharing", action: driver.hidePanel).buttonStyle(.link)
+            } else if let pending = driver.pending {
+                if pending.approved {
+                    Text("Waiting for your browser…").font(.headline)
+                } else {
+                    Text("Pair with \(pending.peer)?").font(.headline)
+                    Text("Approve only if your browser shows these digits.").font(.callout)
+                    HStack {
+                        Text(pending.digits)
+                            .font(.system(size: 26, weight: .semibold, design: .monospaced)).tracking(2)
+                        Spacer()
+                        Button("Deny") { driver.deny(pending.id) }
+                        Button("Approve") { driver.approve(pending.id) }
+                            .buttonStyle(.borderedProminent).tint(orange)
+                    }
+                }
+                HStack(spacing: 4) { Text("Expires in"); Text(driver.expiry, style: .timer) }
+                    .font(.caption).foregroundStyle(.secondary)
             } else if let code = driver.code {
                 HStack(spacing: 14) {
-                    if !localOnly, let image = qr("\(driver.url)/#\(code)") {
+                    if !localOnly, let image = qr(driver.url) {
                         Image(nsImage: image).interpolation(.none).resizable().frame(width: 108, height: 108)
                             .padding(8).background(.white, in: RoundedRectangle(cornerRadius: 10))
-                            .accessibilityLabel("Pairing QR code")
+                            .accessibilityLabel("QR code for the Driver address")
                     }
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(localOnly ? "Open the address below on this Mac and enter this code." : "On the same network, scan or enter this code.")
+                        Text(localOnly ? "Open the address below. Check the certificate, then enter this code." : "Scan to open. Check the certificate, then enter this code.")
                             .font(.callout.weight(.medium))
                         Text(code).font(.system(size: 26, weight: .semibold, design: .monospaced)).tracking(2)
                             .textSelection(.enabled)
@@ -239,7 +256,7 @@ struct DriverView: View {
                     }
                 }
             } else {
-                Button("Get a new pairing code", action: driver.invite)
+                Text("Sharing ended.").font(.callout)
             }
             HStack {
                 Text(driver.url).font(.system(.callout, design: .monospaced)).textSelection(.enabled)

@@ -43,27 +43,32 @@ enum DesktopTools {
     // Runs only in the CLI child process. stdout carries newline-delimited JSON-RPC.
     static func run() {
         guard let name = ProcessInfo.processInfo.environment["OBOX_PORT"], name.hasPrefix("dev.obox.") else { return }
-        while let line = readLine() {
-            guard line.utf8.count <= 65536, let request = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? Object,
-                  let id = request["id"], let method = request["method"] as? String else { continue }
-            var reply: Object = ["jsonrpc": "2.0", "id": id]
-            let params = request["params"] as? Object ?? [:]
-            switch method {
-            case "initialize":
-                let version = params["protocolVersion"] as? String ?? ""
-                reply["result"] = [
-                    "protocolVersion": ["2024-11-05","2025-03-26","2025-06-18","2025-11-25"].contains(version) ? version : "2025-06-18",
-                    "capabilities": ["tools": Object()],
-                    "serverInfo": ["name": "obox", "title": "Open Box", "version": "0.1.7"]
-                ] as Object
-            case "ping": reply["result"] = Object()
-            case "tools/list": reply["result"] = ["tools": tools]
-            case "tools/call": reply["result"] = call(name, params)
-            default: reply["error"] = ["code": -32601, "message": "Unknown method"] as Object
-            }
-            if let data = try? JSONSerialization.data(withJSONObject: reply, options: .withoutEscapingSlashes) {
-                FileHandle.standardOutput.write(data + Data([10]))
-            }
+        var lines = BoundedLines(limit: 65_536)
+        let respondToLine = { (line: Data) in respond(name, to: line) }
+        while lines.readFrom(FileHandle.standardInput.fileDescriptor, consume: respondToLine) {}
+        lines.finish(respondToLine)
+    }
+
+    private static func respond(_ name: String, to line: Data) {
+        guard let request = try? JSONSerialization.jsonObject(with: line) as? Object,
+              let id = request["id"], let method = request["method"] as? String else { return }
+        var reply: Object = ["jsonrpc": "2.0", "id": id]
+        let params = request["params"] as? Object ?? [:]
+        switch method {
+        case "initialize":
+            let version = params["protocolVersion"] as? String ?? ""
+            reply["result"] = [
+                "protocolVersion": ["2024-11-05","2025-03-26","2025-06-18","2025-11-25"].contains(version) ? version : "2025-06-18",
+                "capabilities": ["tools": Object()],
+                "serverInfo": ["name": "obox", "title": "Open Box", "version": "0.1.8"]
+            ] as Object
+        case "ping": reply["result"] = Object()
+        case "tools/list": reply["result"] = ["tools": tools]
+        case "tools/call": reply["result"] = call(name, params)
+        default: reply["error"] = ["code": -32601, "message": "Unknown method"] as Object
+        }
+        if let data = try? JSONSerialization.data(withJSONObject: reply, options: .withoutEscapingSlashes) {
+            FileHandle.standardOutput.write(data + Data([10]))
         }
     }
 
@@ -84,12 +89,26 @@ enum DesktopTools {
         ]
     }
 
+    // Enforce the advertised argument schema before sending anything to the host.
+    // Reuse the host's range, key and text validation with unit display bounds.
+    static func validatedInput(_ name: String, arguments: Any?) -> Data? {
+        guard let tool = tools.first(where: { $0["name"] as? String == name }),
+              let schema = tool["inputSchema"] as? Object,
+              let keys = schema["required"] as? [String],
+              var input = (arguments ?? Object()) as? Object, input.keys.sorted() == keys else { return nil }
+        input["type"] = name == "type_text" ? "text" : name
+        guard let data = try? JSONSerialization.data(withJSONObject: input), data.count <= 16_384 else { return nil }
+        if name != "screenshot" {
+            guard let event = try? JSONDecoder().decode(DesktopInput.self, from: data),
+                  (try? event.action(in: CGRect(x: 0, y: 0, width: 1, height: 1))) != nil else { return nil }
+        }
+        return data
+    }
+
     static func call(_ port: String, _ params: Object) -> Object {
         let failed: Object = ["isError": true, "content": [["type":"text", "text":"Desktop unavailable or invalid input."]]]
-        guard let name = params["name"] as? String, tools.contains(where: { $0["name"] as? String == name }) else { return failed }
-        var input = params["arguments"] as? Object ?? [:]
-        input["type"] = name == "type_text" ? "text" : name
-        guard let data = try? JSONSerialization.data(withJSONObject: input) else { return failed }
+        guard let name = params["name"] as? String,
+              let data = validatedInput(name, arguments: params["arguments"]) else { return failed }
         // The main app fills the screenshot asynchronously and never blocks its run loop.
         for _ in 0..<(name == "screenshot" ? 40 : 1) {
             guard let result = DesktopPort.request(port, data), !result.isEmpty else { return failed }
