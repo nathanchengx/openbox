@@ -9,7 +9,7 @@ fi
 bin="$("${build[@]}" --show-bin-path)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-app="$tmp/Obox Driver.app"
+app="$tmp/Open Box Driver.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$tmp/Obox.iconset" dist
 swift scripts/icon.swift "$tmp/Obox.iconset"
 iconutil --convert icns "$tmp/Obox.iconset" --output "$app/Contents/Resources/Obox.icns"
@@ -23,9 +23,9 @@ mkdir "$app/Contents/Resources/Web"
 cp Sources/OboxDriver/Web/{app.js,app.css,index.html,obox.png} "$app/Contents/Resources/Web/"
 codesign --force --sign "${SIGN_IDENTITY:--}" --options runtime "$app"
 codesign --verify --deep --strict "$app"
-rm -rf 'dist/Obox Driver.app'
-ditto "$app" 'dist/Obox Driver.app'
-echo "Built dist/Obox Driver.app"
+rm -rf 'dist/Open Box Driver.app'
+ditto "$app" 'dist/Open Box Driver.app'
+echo "Built dist/Open Box Driver.app"
 if [[ "${1:-}" == "--dmg" ]]; then
-    ./scripts/package.sh 'dist/Obox Driver.app'
+    ./scripts/package.sh 'dist/Open Box Driver.app'
 fi

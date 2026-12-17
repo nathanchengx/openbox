@@ -31,7 +31,7 @@ private struct RunnerError: LocalizedError {
 }
 
 /// Main-thread owner of one task at a time. Only the CLI manages its own credentials
-/// and transcripts. Obox remembers the IDs it started, never the user's "last" session.
+/// and transcripts. Open Box remembers the IDs it started, never the user's "last" session.
 final class AgentRunner {
     let workspace: URL
     let mode: AgentMode

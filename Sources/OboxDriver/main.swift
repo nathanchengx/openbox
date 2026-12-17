@@ -51,7 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.target = self
         item.button?.action = #selector(toggle)
         driver.updateIcon = { [weak self] sharing in
-            let label = sharing ? "Obox Driver sharing" : "Obox Driver"
+            let label = sharing ? "Open Box Driver sharing" : "Open Box Driver"
             let icon = menuIcon(sharing: sharing)
             icon.accessibilityDescription = label
             self?.item.button?.image = icon
@@ -64,7 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
-        window.title = "Obox Driver"
+        window.title = "Open Box Driver"
         window.isReleasedWhenClosed = false
         window.isMovableByWindowBackground = true
         driver.hidePanel = { [weak self] in self?.window.orderOut(nil) }

@@ -104,7 +104,7 @@ struct NetworkIdentity {
                 guard p.terminationStatus == 0 else { throw DriverError("Could not create this Mac’s HTTPS certificate.") }
             }
             try openssl(["req", "-x509", "-nodes", "-newkey", "rsa:2048", "-sha256", "-days", "365",
-                         "-subj", "/CN=Obox Driver", "-keyout", "private.pem", "-outform", "DER",
+                         "-subj", "/CN=Open Box Driver", "-keyout", "private.pem", "-outform", "DER",
                          "-out", "host.der", "-addext", "subjectAltName=" + san,
                          "-addext", "extendedKeyUsage=serverAuth"])
             try openssl(["rsa", "-in", "private.pem", "-outform", "DER", "-out", "host.key"])

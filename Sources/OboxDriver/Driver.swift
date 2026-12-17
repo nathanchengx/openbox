@@ -3,6 +3,7 @@ import ServiceManagement
 import SwiftUI
 
 final class Driver: ObservableObject {
+    // Preserve workspaces and the local HTTPS identity from earlier releases.
     static let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Obox", isDirectory: true)
     static let port: UInt16 = 9437
@@ -101,7 +102,7 @@ final class Driver: ObservableObject {
             else { try SMAppService.mainApp.unregister() }
             if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
             login = SMAppService.mainApp.status == .enabled
-        } catch { self.error = "Move Obox Driver to Applications and check Login Items in System Settings." }
+        } catch { self.error = "Move Open Box Driver to Applications and check Login Items in System Settings." }
     }
 
     func setAccess(screen: Bool, control: Bool) {
@@ -109,14 +110,14 @@ final class Driver: ObservableObject {
         if screen && !self.screen && !desktop.canView {
             desktop.requestView()
             if !desktop.canView {
-                error = "Allow Screen Recording for Obox Driver in Privacy & Security, then reopen the app."
+                error = "Allow Screen Recording for Open Box Driver in Privacy & Security, then reopen the app."
                 return
             }
         }
         if control && !desktop.canControl {
             desktop.requestControl()
             if !desktop.canControl {
-                error = "Allow Accessibility for Obox Driver in Privacy & Security, then enable control here."
+                error = "Allow Accessibility for Open Box Driver in Privacy & Security, then enable control here."
                 return
             }
         }

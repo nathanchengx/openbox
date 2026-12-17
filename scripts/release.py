@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Submit and export Obox using Xcode's managed Developer ID signing."""
+"""Submit and export Open Box using Xcode's managed Developer ID signing."""
 import argparse
 from datetime import datetime, timezone
 import os
@@ -67,7 +67,7 @@ def export(archive, app, info):
         if app.exists():
             app.rename(Path(temp) / "development.app")
         signed.rename(app)
-        print("Verified notarized app packaged in dist/Obox.dmg")
+        print("Verified notarized app packaged in dist/Open-Box.dmg")
 
 
 if __name__ == "__main__":
@@ -76,6 +76,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     os.chdir(Path(__file__).resolve().parents[1])
     info = plistlib.loads(Path("Resources/Info.plist").read_bytes())
-    archive = Path(".build/releases").resolve() / f"Obox-{info['CFBundleShortVersionString']}-{info['CFBundleVersion']}.xcarchive"
-    app = Path("dist/Obox Driver.app")
+    archive = Path(".build/releases").resolve() / f"Open-Box-{info['CFBundleShortVersionString']}-{info['CFBundleVersion']}.xcarchive"
+    app = Path("dist/Open Box Driver.app")
     (submit if args.action == "submit" else export)(archive, app, info)

@@ -157,6 +157,9 @@ summary { font-size: 14px; letter-spacing: -.015em; }
   footer { font-size: 11.5px; }
 }
 @media (max-width: 365px) {
+  .brand { font-size: 20px; }
+  .brand img { width: 27px; height: 27px; }
+  .source { font-size: 12px; gap: 5px; }
   .source svg, .tour svg, nav svg { display: none; }
   .actions .primary { padding-inline: 10px; }
   .actions a { font-size: 13px; }

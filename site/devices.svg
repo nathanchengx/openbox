@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 540">
-  <title>A Mac mini connected over Wi-Fi to a phone running Obox</title>
+  <title>A Mac mini connected over Wi-Fi to a phone running Open Box</title>
   <defs>
     <filter id="soft" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="17"/></filter>
     <filter id="shadow" x="-40%" y="-70%" width="180%" height="240%"><feGaussianBlur stdDeviation="6"/></filter>

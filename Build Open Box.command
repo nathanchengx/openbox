@@ -2,5 +2,5 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 ./scripts/build.sh
-open -R 'dist/Obox Driver.app'
-open 'dist/Obox Driver.app'
+open -R 'dist/Open Box Driver.app'
+open 'dist/Open Box Driver.app'

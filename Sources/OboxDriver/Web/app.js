@@ -31,7 +31,7 @@ async function request(path, body) {
   try {
     res = await fetch('api/' + path, options);
   } catch {
-    throw new Error('Could not reach Obox Driver. Check your network and try again.');
+    throw new Error('Could not reach Open Box Driver. Check your network and try again.');
   }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -100,7 +100,7 @@ function reset(reason) {
 async function pair() {
   if (busy) return;
   if (code.value.length !== 6) {
-    pairError('Enter all six digits from Obox Driver.');
+    pairError('Enter all six digits from Open Box Driver.');
     code.focus();
     return;
   }
@@ -151,7 +151,7 @@ async function refresh() {
     if (!state.screen) {
       expand(false);
       stopFrames();
-      showScreenNote('Screen paused', 'Unlock the Mac, turn on Share screen in Obox Driver settings and close the Driver window.');
+      showScreenNote('Screen paused', 'Unlock the Mac, turn on Share screen in Open Box Driver settings and close the Driver window.');
     }
     if (entered && !state.desktopOnly && !matchMedia('(pointer: coarse)').matches) $('prompt').focus();
   } catch (error) {
@@ -269,7 +269,7 @@ $('example').onclick = () => {
   $('prompt').focus();
   updateActions();
 };
-$('screen-info').onclick = () => ask('Share your Mac’s screen', 'Open Settings in Obox Driver on your Mac. Turn on Share screen, then close the Driver window to see the desktop here.', 'Done');
+$('screen-info').onclick = () => ask('Share your Mac’s screen', 'Open Settings in Open Box Driver on your Mac. Turn on Share screen, then close the Driver window to see the desktop here.', 'Done');
 $('agent').onchange = $('prompt').oninput = updateActions;
 $('prompt').onkeydown = event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !matchMedia('(pointer: coarse)').matches) {

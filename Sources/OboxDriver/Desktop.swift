@@ -57,7 +57,7 @@ private enum DesktopError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalid: return "Invalid desktop input."
-        case .unavailable: return "Unlock the Mac and allow screen recording and Accessibility in Obox Driver."
+        case .unavailable: return "Unlock the Mac and allow screen recording and Accessibility in Open Box Driver."
         case .event: return "macOS could not create this input event."
         }
     }

@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "Obox",
+    name: "Open Box",
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(name: "OboxDriver", resources: [.copy("Web")]),

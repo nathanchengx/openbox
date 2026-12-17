@@ -1,4 +1,4 @@
-name: Check Obox
+name: Check Open Box
 
 on:
   push:
@@ -25,13 +25,13 @@ jobs:
         run: ./scripts/build.sh --dmg
       - name: Verify disk image
         run: |
-          hdiutil verify dist/Obox.dmg
+          hdiutil verify dist/Open-Box.dmg
           cd dist
-          shasum -a 256 -c Obox.dmg.sha256
+          shasum -a 256 -c Open-Box.dmg.sha256
       - uses: actions/upload-artifact@v6
         if: github.event_name != 'pull_request'
         with:
-          name: Obox-macOS-${{ runner.arch }}
-          path: dist/Obox.dmg*
+          name: Open-Box-macOS-${{ runner.arch }}
+          path: dist/Open-Box.dmg*
           if-no-files-found: error
           retention-days: 14

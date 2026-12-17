@@ -10,7 +10,7 @@ final class AgentRunnerTests: XCTestCase {
     private let claudeID = "2199a213-81c0-7800-8aa1-bbab2a035a55"
 
     override func setUpWithError() throws {
-        folder = FileManager.default.temporaryDirectory.appendingPathComponent("Obox test \(UUID())")
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent("Open Box test \(UUID())")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         runner = AgentRunner(workspace: folder, searchPaths: [folder.path])
     }
@@ -76,7 +76,7 @@ final class AgentRunnerTests: XCTestCase {
         printf '%s' '{"type":"result","session_id":"\(claudeID)","is_error":false,"result":"ready"}'
         """)
         runner.desktopServer = {
-            DesktopServer(command: "/Applications/Obox Driver", arguments: ["--desktop-tools"],
+            DesktopServer(command: "/Applications/Open Box Driver", arguments: ["--desktop-tools"],
                           environment: ["OBOX_PORT": "test-local-capability"])
         }
         for name in ["codex", "claude", "codex", "claude"] {

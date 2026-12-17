@@ -25,7 +25,7 @@ struct DriverView: View {
             HStack(spacing: 8) {
                 Image(nsImage: NSApp.applicationIconImage).resizable()
                     .frame(width: 34, height: 34).accessibilityHidden(true)
-                Text("Obox Driver").font(.system(size: 18, weight: .semibold))
+                Text("Open Box Driver").font(.system(size: 18, weight: .semibold))
                 Spacer()
                 Circle().fill(driver.sharing ? Color.green : .secondary).frame(width: 7, height: 7)
                 Text(status).font(.callout.weight(.medium)).foregroundStyle(.secondary)
@@ -168,7 +168,7 @@ struct DriverView: View {
                 Toggle("Open at login", isOn: Binding(get: { driver.login }, set: driver.setLogin))
                     .toggleStyle(.checkbox)
                 Spacer()
-                Button("Quit Obox") { NSApp.terminate(nil) }.buttonStyle(.plain)
+                Button("Quit Open Box") { NSApp.terminate(nil) }.buttonStyle(.plain)
             }.foregroundStyle(.secondary).font(.callout)
         }
         .toggleStyle(.switch).controlSize(.small)
@@ -262,7 +262,7 @@ struct DriverView: View {
             .popover(isPresented: $certificate) {
                 VStack(alignment: .leading, spacing: 9) {
                     Text("Verify this Mac").font(.headline)
-                    Text("Obox uses a self-signed certificate. Pair only if the browser’s SHA-256 fingerprint matches this one.")
+                    Text("Open Box uses a self-signed certificate. Pair only if the browser’s SHA-256 fingerprint matches this one.")
                     Text(driver.fingerprint).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                 }.padding().frame(width: 310).fixedSize(horizontal: false, vertical: true)
             }
