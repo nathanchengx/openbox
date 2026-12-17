@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fbfbf9">
-  <title>obox.dev — Control your Mac with AI agents</title>
-  <meta name="description" content="Control your Mac with AI agents from a browser on your network. Watch your agent click and type, or take over yourself. Free and open source.">
+  <title>obox.dev — Tell your Mac what to do</title>
+  <meta name="description" content="Chat with Codex or Claude Code from any browser on your network. Ask your agent to open files, plan a trip or organize your Mac. Free and open source.">
   <link rel="canonical" href="https://obox.dev/">
   <meta property="og:url" content="https://obox.dev/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="obox.dev — Control your Mac with AI agents">
-  <meta property="og:description" content="Watch your agent click and type on your Mac. Take over from any browser on your network. Free and open source.">
-  <meta property="og:image" content="https://obox.dev/preview.png?v=6">
+  <meta property="og:title" content="obox.dev — Tell your Mac what to do">
+  <meta property="og:description" content="Chat with Codex or Claude Code from any browser on your network. Ask your agent to open files, plan a trip or organize your Mac. Free and open source.">
+  <meta property="og:image" content="https://obox.dev/preview.png?v=7">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -39,8 +39,8 @@
 
     <div class="hero">
       <div class="intro">
-        <h1>Control your Mac<br>with AI agents<span>.</span></h1>
-        <p>Guide your agent from any browser on your network. Watch it click and type, or take over yourself.</p>
+        <h1>Tell your Mac<br>what to do<span>.</span></h1>
+        <p>Chat with Codex or Claude Code from any browser on your network. Watch your agent work on your Mac.</p>
         <div class="actions">
           <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.10/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
           <a class="tour" href="https://github.com/nathanchengx/openbox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
@@ -116,8 +116,8 @@
   <main>
     <section class="chapter" id="demo" aria-labelledby="demo-title">
       <div class="lead">
-        <h2 id="demo-title">See Open Box in action.</h2>
-        <p>Ask Codex to plan a day in Kyoto. Then ask for a later start and watch the itinerary update on the Mac.</p>
+        <h2 id="demo-title">Plan a day in two messages.</h2>
+        <p>Ask Codex to plan a day in Kyoto and open the PDF. Then ask, “Can we start an hour later?” Watch Codex update the itinerary on your Mac.</p>
       </div>
       <div class="cinema">
         <video id="walkthrough" controls autoplay muted loop playsinline preload="none" poster="/media/kyoto.webp" src="/media/kyoto.mp4" width="1600" height="900" aria-label="Plan a day in Kyoto" aria-describedby="demo-text"></video>
@@ -139,16 +139,16 @@
             <h3>Pair your browser</h3>
             <button class="switch" hidden aria-label="Play pairing demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
           </div>
-          <p>Grant Screen Recording, allow <strong>Local network</strong> and click <strong>Start sharing</strong>. On the same private network, scan the QR code or open the address shown in the Driver. <a class="verify" href="https://github.com/nathanchengx/openbox/blob/main/docs/guide.md#pair-safely">Verify the certificate’s SHA-256 fingerprint</a> before entering the six digits. If the four digits match, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
+          <p>On your Mac, allow <strong>Screen sharing</strong> and <strong>Local network</strong> in Open Box Driver. Click <strong>Start sharing</strong>. Scan the QR code on the same private network. <a class="verify" href="https://github.com/nathanchengx/openbox/blob/main/docs/guide.md#pair-safely">Verify the certificate</a> before entering the six digits. If the next four digits match, click <strong>Approve</strong> on your Mac within 60 seconds.</p>
           <video controls src="/media/pair.mp4" poster="/media/pair.webp" autoplay muted loop playsinline preload="none" width="1200" height="600" aria-label="Entering the six digits from Open Box Driver and selecting Connect" data-demo="pairing"></video>
         </article>
         <article class="step">
           <div class="step-head">
-            <h3>Take control</h3>
-            <button class="switch" hidden aria-label="Play desktop demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <h3>Ask in chat</h3>
+            <button class="switch" hidden aria-label="Play agent demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
           </div>
-          <p>Click <strong>Allow</strong> next to <strong>Mouse and keyboard</strong> and grant Accessibility on the Mac. Close the Driver window, then select <strong>Take control</strong> in your browser.</p>
-          <video controls src="/media/control.mp4" poster="/media/control.webp" autoplay muted loop playsinline preload="none" width="1200" height="600" aria-label="Taking control, typing Kyoto into Spotlight, opening the PDF and releasing control on a simulated Mac" data-demo="desktop"></video>
+          <p>Ask Codex or Claude Code, “Open my Kyoto plan. What’s first?” Your agent opens the PDF on your Mac and replies in chat. To let it click and type, allow <strong>Mouse and keyboard</strong> in the Driver and grant Accessibility.</p>
+          <video controls src="/media/agent.mp4" poster="/media/agent.webp" autoplay muted loop playsinline preload="none" width="1200" height="600" aria-label="In response to a chat message, Claude Code searches for Kyoto.pdf, opens it and replies that the first stop is Fushimi Inari at 8 AM." data-demo="agent"></video>
         </article>
       </div>
     </section>
@@ -212,7 +212,7 @@
       <div>
         <details>
           <summary>What do I install?</summary>
-          <p>Install Open Box Driver on the Mac you want to use. For AI tasks, install <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and sign in there. Codex is selected by default. Your phone or other computer only needs a browser. Right-click Box Buddy in the Mac menu bar to choose Open at Login or quit the app.</p>
+          <p>Install Open Box Driver on your Mac. On that same Mac, install <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and sign in. Codex is selected by default. Your phone or other computer only needs a browser. Right-click Box Buddy in the Mac menu bar to choose Open at Login or quit the app.</p>
         </details>
         <details>
           <summary>Do I need another subscription?</summary>
@@ -226,7 +226,11 @@
         <details>
           <summary>What can the browser and AI see?</summary>
           <p>Screen Recording is required to pair. The paired browser can see your main display. Open Box doesn’t sandbox agents. They run as your Mac user and may access files even when desktop control is off. Hosted AI providers may receive prompts, file contents and screenshots.</p>
-          <p>To let the browser and agents click and type anywhere on your Mac, allow <strong>Mouse and keyboard</strong> and grant Accessibility. This is optional. Turn it off to revoke control immediately. The cursor icon in the browser only hides or shows the pointer and click highlights.</p>
+          <p>Chat works with <strong>Mouse and keyboard</strong> off. Enabling it and granting Accessibility lets your agent see the screen through Open Box, click and type anywhere on your Mac. Turn it off to revoke desktop control immediately.</p>
+        </details>
+        <details>
+          <summary>Can I step in myself?</summary>
+          <p>Yes. With <strong>Mouse and keyboard</strong> enabled and the Driver window closed, select <strong>Take control</strong> in your browser. If your agent is working, Open Box asks you to stop the task first. Select <strong>Release control</strong> to chat again.</p>
         </details>
         <details>
           <summary>How do I stop sharing?</summary>
@@ -261,8 +265,9 @@
         <div class="preview"><img loading="lazy" src="/pair.png?v=4" alt="Open Box pairing screen in a phone browser"></div>
         <figcaption>
           <h3>Pair a browser</h3>
-          <p>Drag Open Box Driver into Applications. Open it and choose an <strong>Agent</strong>. Grant Screen Recording for <strong>Screen sharing</strong>. Allow <strong>Local network</strong> for another device, then click <strong>Start sharing</strong>.</p>
-          <p>Use <strong>Copy</strong> for the displayed address or scan the QR code. It contains only the numeric HTTPS address. Verify the certificate, then enter the six digits. If the next four digits match on both devices, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
+          <p>Install Open Box Driver on your Mac. Sign in to <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> there, then choose your <strong>Agent</strong> in the Driver. Codex is the default.</p>
+          <p>Grant Screen Recording for <strong>Screen sharing</strong>. To let your agent click and type, allow <strong>Mouse and keyboard</strong> and grant Accessibility. Allow <strong>Local network</strong> for another device, then click <strong>Start sharing</strong>.</p>
+          <p>On the same private network, scan the QR code or open the address shown. Verify the certificate and enter the six digits. If the next four digits match, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
           <details id="certificate">
             <summary>Check the certificate before pairing</summary>
             <p>Before accepting a warning or entering the code, compare the certificate’s SHA-256 fingerprint in your browser with <strong>Check certificate</strong> on the Mac. Stop if you can’t verify a match. The six-digit code expires after five minutes or five failed attempts. If you cancel or deny a request, get a new code.</p>
@@ -270,19 +275,19 @@
         </figcaption>
       </figure>
       <figure hidden>
-        <div class="preview"><img loading="lazy" src="/phone.png?v=5" alt="A request for a Kyoto itinerary and a simulated Codex reply"></div>
+        <div class="preview"><img loading="lazy" src="/phone.png?v=6" alt="A request for a Kyoto itinerary and a simulated Codex reply"></div>
         <figcaption>
-          <h3>Guide your agent</h3>
-          <p>Sign in to <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> on the Mac. Your plan’s limits and usage charges apply.</p>
-          <p>Tell your agent what to do on the Mac. You can switch between Codex and Claude Code here if both are installed.</p>
+          <h3>Ask in your own words</h3>
+          <p>Type “Plan a day in Kyoto and open the itinerary as a PDF.” Codex or Claude Code works on your Mac and replies in the same chat.</p>
+          <p>If you have both agents installed, choose either one below the message box. Your plan’s limits and usage charges apply.</p>
         </figcaption>
       </figure>
       <figure hidden>
-        <div class="preview"><img loading="lazy" src="/desktop.png?v=5" alt="A simulated Mac desktop with the completed itinerary next to the chat"></div>
+        <div class="preview"><img loading="lazy" src="/desktop.png?v=6" alt="A follow-up request in chat and the updated itinerary with a 9 AM start on a simulated Mac"></div>
         <figcaption>
-          <h3>See your Mac’s screen</h3>
-          <p>Watch the cursor move and see a ring where your agent clicks. Use the cursor icon next to Expand to hide or show both. This only changes your view.</p>
-          <p>For clicks and typing, click <strong>Allow</strong> next to <strong>Mouse and keyboard</strong> and grant Accessibility. Close the Driver window and select <strong>Take control</strong> in the browser.</p>
+          <h3>Ask for a change</h3>
+          <p>“Can we start an hour later?” Keep chatting with the same agent and watch it update the itinerary on your Mac.</p>
+          <p>When your agent uses the mouse, an orange cursor shows where it clicks. Use the cursor icon next to Expand to hide or show it.</p>
         </figcaption>
       </figure>
     </div>

@@ -22,7 +22,7 @@ For local inference, Open Box lists models from Ollama on port 11434 and starts 
 Use a trusted private network. Both devices need the same local IPv4 subnet. Avoid public Wi-Fi and never forward port 9437 to the internet.
 
 1. Click **Allow** next to **Screen sharing** and grant macOS Screen Recording access to Open Box Driver. Reopen the app if prompted.
-2. For optional desktop control, allow **Mouse and keyboard** and grant Accessibility. You can do this during a session too.
+2. To let your agent click and type in Mac apps, allow **Mouse and keyboard** and grant Accessibility. You can also do this during a session before starting a new task.
 3. **Local network** is a permission in Open Box Driver. It defaults to **This Mac only**. To pair a phone or laptop, click **Allow**. If the Mac has multiple addresses or uses a shared address range, choose a trusted address when prompted.
 4. Click **Start sharing** to get a pairing code. With **Local network** on, the Driver uses Bonjour to advertise `obox.local` on the selected network. macOS may ask for Local Network access. You don’t need to rename the Mac or set anything up. The browser connects directly without a cloud redirect.
 5. Click **Copy** and paste the displayed address into your browser. Use `https://obox.local:9437` only if the Driver shows it. You can also enter the numeric address or scan the QR code, which contains only that address. **This Mac only** uses `https://localhost:9437` on the Mac and has no QR code.
@@ -34,15 +34,25 @@ Open Box creates `~/Library/Application Support/Obox/Workspace` automatically. A
 
 The paired browser can see your main display. Your AI provider may receive prompts, file contents and screenshots.
 
+## Ask your Mac
+
+After pairing, type what you want in the browser. Try “Plan a day in Kyoto and open the itinerary as a PDF.” Watch the Mac and read the reply in chat. To change the plan, ask “Can we start an hour later?” Keep the same agent selected for follow-up questions. Codex and Claude Code each have their own conversation.
+
+Chat works without **Mouse and keyboard**. Enable it before sending a request that needs the agent to see the screen, click or type in an app through Open Box.
+
 ## Use the desktop
 
-1. Keep the Mac awake and unlocked with an active display. The Driver window hides after pairing. Click Box Buddy in the menu bar to hide the desktop and chat history from the browser and block new tasks. An active task may continue. Close the window to resume.
-2. **Mouse and keyboard** starts off. Click **Allow** and grant Accessibility for computer use. If the row still says **Off**, click **Allow** again. New agent tasks can then request screenshots and interact with the entire desktop through Open Box’s MCP tools.
-3. Close the Driver window. In the browser, select **Take control**. Stop any active task first. Click, double-click, scroll or type. On a touchscreen, long-press for a right-click and swipe to scroll. Choose **Release control** when you finish. To revoke browser and agent control immediately, turn off **Mouse and keyboard** on the Mac.
+Keep the Mac awake and unlocked with an active display. The Driver window hides after pairing. Click Box Buddy in the menu bar to hide the desktop and chat history from the browser and block new tasks. An active task may continue. Close the window to resume.
 
-Use the cursor icon next to **Expand desktop** to toggle **Show cursor and clicks**. The orange pointer follows the Mac’s main display. Rings mark clicks made by your agent through Open Box or by you through **Take control**. Actions that don’t use the mouse, such as file edits, produce no rings. The browser remembers your display preference. To revoke computer control, turn off **Mouse and keyboard** on the Mac.
+**Mouse and keyboard** starts off. Click **Allow** in the Driver and grant Accessibility. If the row still says **Off**, click **Allow** again. Close the Driver window and ask in chat. New agent tasks can now request screenshots and interact with the entire desktop through Open Box’s MCP tools.
+
+Use the cursor icon next to **Expand desktop** to toggle **Show cursor and clicks**. The orange pointer follows the Mac’s main display. Rings mark clicks made through Open Box. Actions that don’t use the mouse, such as file edits, produce no rings. The browser remembers your display preference.
 
 Open Box sends compressed snapshots of the main display a few times per second. It has no audio, video stream or virtual display.
+
+### Step in yourself
+
+With **Mouse and keyboard** enabled, select **Take control** in the browser. If the agent is working, confirm that you want to stop the task first. Click, double-click, scroll or type. On a touchscreen, long-press for a right-click and swipe to scroll. Choose **Release control** to chat again. To revoke browser and agent control immediately, turn off **Mouse and keyboard** on the Mac.
 
 ## End a session
 

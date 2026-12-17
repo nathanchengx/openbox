@@ -2,7 +2,7 @@
 
 # Open Box
 
-Control your Mac with AI agents from a browser on the same trusted private network. Watch Codex or Claude Code click and type, or take over yourself. You only install Open Box on the Mac.
+Tell your Mac what to do. Chat with Codex or Claude Code from any browser on the same trusted private network. Your agent works on your Mac and replies in chat. You only install Open Box on the Mac.
 
 [**Download Open Box for Mac**](https://github.com/nathanchengx/openbox/releases/download/v0.1.10/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/openbox/releases/download/v0.1.10/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.10.zip) · [Website](https://obox.dev)
 
@@ -16,7 +16,7 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 2. Install [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview) on this Mac. In Terminal, run `codex` or `claude` and sign in with your subscription account. Already signed in? Skip this step.
 3. Choose an **Agent**. Codex is the default. You can also choose Claude Code, a [local Ollama model or Desktop only](docs/guide.md#choose-a-mode).
 4. Click **Allow** next to **Screen sharing** and grant macOS Screen Recording access. Reopen the app if prompted.
-5. For optional control, allow **Mouse and keyboard** and grant Accessibility.
+5. To let your agent click and type in Mac apps, allow **Mouse and keyboard** and grant Accessibility. Chat works with this off.
 6. To pair a phone or laptop, click **Allow** next to **Local network**. Choose a trusted address if prompted. Leave it off for **This Mac only** (`https://localhost:9437` on the Mac, no QR code).
 7. Click **Start sharing** to get a pairing code. macOS may ask for Local Network access so Bonjour can advertise `obox.local` on your chosen network.
 
@@ -26,11 +26,13 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 2. Compare the certificate’s SHA-256 fingerprint in your browser with **Check certificate** on the Mac. If you can’t verify a match, stop.
 3. Enter the six-digit code from the Mac and select **Connect**. If the four digits shown in the browser match those in the Driver, click **Approve** on the Mac within 60 seconds.
 
-The Driver window hides after pairing. Click Box Buddy in the menu bar to hide the desktop and chat history from the browser and block new tasks. An active task may continue. Close the window to resume.
+## Ask in chat
 
-In the Desktop toolbar, **Show cursor and clicks** toggles the pointer and click highlights. This only changes your view.
+Try “Plan a day in Kyoto and open the itinerary as a PDF.” Then ask the same agent, “Can we start an hour later?” Watch the itinerary change on your Mac.
 
-Try “Plan a day in Kyoto.” If you have both agents installed, you can switch between them in chat. Open Box uses the agent’s login on the Mac. Your plan’s limits and any usage charges apply.
+If both agents are installed, you can switch between them in chat. Each has its own conversation. Open Box uses the agent’s login on the Mac. Your plan’s limits and any usage charges apply.
+
+The Driver window hides after pairing. Opening it hides the desktop and chat history from the browser and blocks new requests. An active task may continue. Close the window to resume.
 
 <p align="center">
   <img src="docs/pair.png" width="250" alt="Pair your browser with a six-digit code">
@@ -38,13 +40,15 @@ Try “Plan a day in Kyoto.” If you have both agents installed, you can switch
   <img src="docs/phone.png" width="250" alt="Example chat on a phone">
 </p>
 
-## Optional control
+## Watch your agent work
 
-**Mouse and keyboard** lets the browser and agents click and type anywhere on the Mac. You can allow it before or during a session. Close the Driver window and choose **Take control** in the browser. Click **Turn off** beside **Mouse and keyboard** on the Mac to revoke control immediately.
+With **Mouse and keyboard** enabled, your agent can click and type anywhere on the Mac. Keep the Driver window closed and ask in chat. In the Desktop toolbar, **Show cursor and clicks** toggles the pointer and click highlights. This only changes your view.
 
-![Example Open Box session in a browser with the Mac desktop enabled](docs/desktop.png)
+![Codex updates a Kyoto itinerary after a follow-up request](docs/desktop.png)
 
 *Screenshots illustrate a simulated session and may omit the approval step.*
+
+**Want to step in?** Select **Take control** in the browser. If a task is running, confirm that you want to stop it first. Choose **Release control** to return to chat. To revoke desktop control for both the browser and the agent, turn off **Mouse and keyboard** on the Mac.
 
 ## What you’re sharing
 
