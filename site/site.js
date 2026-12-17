@@ -55,70 +55,56 @@ function followLink() {
 window.addEventListener('hashchange', followLink)
 followLink()
 
-const walkthrough = document.querySelector('#walkthrough')
-const watch = document.querySelector('.watch')
-walkthrough.controls = false
-watch.hidden = false
-watch.onclick = () => {
-  watch.hidden = true
-  walkthrough.controls = true
-  walkthrough.focus({ preventScroll: true })
-  walkthrough.play().catch(() => { /* Native controls remain available. */ })
-}
-walkthrough.onclick = () => {
-  if (!watch.hidden) watch.click()
-}
-walkthrough.onended = () => {
-  if (document.fullscreenElement || walkthrough.webkitDisplayingFullscreen) return
-  const focused = document.activeElement === walkthrough
-  walkthrough.controls = false
-  walkthrough.load()
-  watch.hidden = false
-  if (focused) watch.focus({ preventScroll: true })
-}
-
-// Keep the short, silent recordings still until they scroll into view.
+// Each demo loops independently while visible. Remember a visitor’s manual pause.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-for (const clip of document.querySelectorAll('.step video')) {
-  const button = clip.closest('.step').querySelector('.switch')
+for (const clip of document.querySelectorAll('.chapter video')) {
+  const button = clip.closest('.step')?.querySelector('.switch')
   let visible = false
   let preference = null
 
+  function inView() {
+    return visible && !document.hidden && !tour.open
+  }
+  function enabled() {
+    return preference ?? (!reducedMotion.matches && !navigator.connection?.saveData)
+  }
   function reflectPlayback() {
+    if (!button) return
     const action = clip.paused ? 'Play' : 'Pause'
     button.setAttribute('aria-label', action + ' ' + clip.dataset.demo + ' demo')
     button.querySelector('use').setAttribute('href', clip.paused ? '#play' : '#pause')
   }
   function updatePlayback() {
-    const enabled = preference ?? (!reducedMotion.matches && !navigator.connection?.saveData)
-    if (enabled && visible && !document.hidden && walkthrough.paused && !tour.open) {
+    clip.autoplay = enabled()
+    if (clip.autoplay && inView()) {
       clip.play().catch(reflectPlayback)
     } else {
       clip.pause()
     }
   }
 
-  clip.controls = false
-  clip.onplay = clip.onpause = reflectPlayback
-  button.hidden = false
-  button.onclick = () => {
-    preference = clip.paused
-    if (preference) {
-      walkthrough.pause()
-      clip.play().catch(reflectPlayback)
-    } else {
-      clip.pause()
+  if (button) {
+    clip.controls = false
+    clip.onplay = clip.onpause = reflectPlayback
+    button.hidden = false
+    button.onclick = () => {
+      preference = clip.paused
+      updatePlayback()
     }
+  } else {
+    // Keep the walkthrough’s native seek, pause and fullscreen controls.
+    clip.onpause = () => { if (inView() && enabled()) preference = false }
+    clip.onplay = () => { if (inView() && !enabled()) preference = true }
   }
+
+  updatePlayback()
   const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= .4
+    visible = entry.isIntersecting
     updatePlayback()
-  }, { threshold: .4 })
+  })
   observer.observe(clip)
   reducedMotion.addEventListener('change', updatePlayback)
   document.addEventListener('visibilitychange', updatePlayback)
-  walkthrough.addEventListener('play', updatePlayback)
-  walkthrough.addEventListener('pause', updatePlayback)
   tour.addEventListener('close', updatePlayback)
   tour.addEventListener('toggle', updatePlayback)
 }

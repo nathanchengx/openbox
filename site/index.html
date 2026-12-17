@@ -65,8 +65,7 @@
         <p>Ask Codex to plan a day in Kyoto. Then ask for a later start and watch the itinerary update on the Mac.</p>
       </div>
       <div class="cinema">
-        <video id="walkthrough" controls playsinline muted preload="none" poster="/media/kyoto.webp" src="/media/kyoto.mp4" width="1600" height="900" aria-label="Plan a day in Kyoto" aria-describedby="demo-text"></video>
-        <button class="watch" hidden aria-label="Watch the 22-second Kyoto demo"><svg aria-hidden="true"><use href="#play"/></svg>Watch demo <span>0:22</span></button>
+        <video id="walkthrough" controls autoplay muted loop playsinline preload="none" poster="/media/kyoto.webp" src="/media/kyoto.mp4" width="1600" height="900" aria-label="Plan a day in Kyoto" aria-describedby="demo-text"></video>
       </div>
       <div class="credits">
         <p>Demos use a simulated Mac and sample replies. Pairing now also requires approval on the Mac.</p>
@@ -86,7 +85,7 @@
             <button class="switch" hidden aria-label="Play pairing demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
           </div>
           <p>Grant Screen Recording, allow <strong>Local network</strong> and click <strong>Start sharing</strong>. On the same private network, scan the QR code or open the address shown in the Driver. <a class="verify" href="https://github.com/nathanchengx/openbox/blob/main/docs/guide.md#pair-safely">Verify the certificate’s SHA-256 fingerprint</a> before entering the six digits. If the four digits match, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
-          <video controls src="/media/pair.mp4" poster="/media/pair.webp" muted loop playsinline preload="none" width="1200" height="600" aria-label="Entering the six digits from Open Box Driver and selecting Connect" data-demo="pairing"></video>
+          <video controls src="/media/pair.mp4" poster="/media/pair.webp" autoplay muted loop playsinline preload="none" width="1200" height="600" aria-label="Entering the six digits from Open Box Driver and selecting Connect" data-demo="pairing"></video>
         </article>
         <article class="step">
           <div class="step-head">
@@ -94,7 +93,7 @@
             <button class="switch" hidden aria-label="Play desktop demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
           </div>
           <p>Click <strong>Allow</strong> next to <strong>Mouse and keyboard</strong> and grant Accessibility on the Mac. Close the Driver window, then select <strong>Take control</strong> in your browser.</p>
-          <video controls src="/media/control.mp4" poster="/media/control.webp" muted loop playsinline preload="none" width="1200" height="600" aria-label="Taking control, typing Kyoto into Spotlight, opening the PDF and releasing control on a simulated Mac" data-demo="desktop"></video>
+          <video controls src="/media/control.mp4" poster="/media/control.webp" autoplay muted loop playsinline preload="none" width="1200" height="600" aria-label="Taking control, typing Kyoto into Spotlight, opening the PDF and releasing control on a simulated Mac" data-demo="desktop"></video>
         </article>
       </div>
     </section>

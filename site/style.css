@@ -224,30 +224,9 @@ summary { font-size: 14px; letter-spacing: -.015em; }
 .chapter p a { display: inline; text-decoration: underline; text-underline-offset: 3px; }
 .chapter p a:not(:hover) { text-decoration-color: #aaa9a4; }
 .chapter video { display: block; width: 100%; height: auto; border-radius: inherit; }
-.cinema { border-radius: var(--radius); position: relative; background: #2d1a32; }
+.cinema { border-radius: var(--radius); background: #2d1a32; }
 .cinema video { aspect-ratio: 16/9; }
-.cinema video:not([controls]) { cursor: pointer; }
-.watch {
-  position: absolute;
-  inset: 0;
-  width: fit-content;
-  height: fit-content;
-  margin: auto;
-  padding: 16px 23px;
-  border-radius: 40px;
-  background: white;
-  color: #1a1a18;
-  font-weight: 560;
-  letter-spacing: -.025em;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  box-shadow: 0 4px 16px #2f0f1521;
-  transition: transform .2s;
-}
-.watch span { font-size: .88em; color: var(--muted); font-weight: 440; }
-.watch svg { width: 19px; height: 19px; }
-.watch:focus-visible, .switch:focus-visible { outline-color: #191a19; }
+.switch:focus-visible { outline-color: #191a19; }
 .credits { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 24px; margin-top: 14px; }
 .credits p, .credits summary { font-size: 14px; }
 .credits summary { text-align: right; }
@@ -375,9 +354,6 @@ summary { font-size: 14px; letter-spacing: -.015em; }
 .finish > img { margin: 0 auto 20px; }
 .finish .actions, .finish nav { justify-content: center; }
 .finish nav { color: var(--muted); font-size: 14px; margin-top: var(--space); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .watch:hover { transform: scale(1.04); }
-}
 @media (max-width: 850px) {
   .lead, .answers { grid-template-columns: 1fr; }
   .lead p { max-width: 54ch; }
@@ -403,7 +379,6 @@ summary { font-size: 14px; letter-spacing: -.015em; }
   .scenery { height: 66px; margin: -16px -16px 14px; }
   .paper > span { min-height: 26px; }
   .paper b { font-size: 18px; }
-  .watch { font-size: 14px; padding: 13px 17px; gap: 7px; }
   .credits p, .credits summary { font-size: 13px; }
   .answers summary { padding: 19px 0; }
   .answers p { margin-right: 10px; }
