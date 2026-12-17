@@ -122,10 +122,10 @@
       <rect x="166" y="17.6" width="12" height="6.4" rx="1.8" fill="none" stroke="#999" stroke-width=".7"/>
       <rect x="167" y="18.6" width="10" height="4.4" rx="1"/><path d="M179 20v2" stroke="#aaa"/>
       <use xlink:href="#logo" transform="translate(15 42) scale(.45)"/>
-      <text x="35" y="56" font-size="14.5" font-weight="700" letter-spacing="-.7">Obox</text>
-      <path d="M79 46v10" stroke="#dededc"/>
-      <circle cx="91" cy="51" r="2.6" fill="#27a75a"/>
-      <text x="98" y="54.4" font-size="9.5" fill="#414140">Mac mini</text>
+      <circle cx="39" cy="51" r="2.2" fill="#27a75a"/>
+      <text x="45" y="54.4" font-size="10.4" font-weight="600">Mac mini</text>
+      <text x="95" y="54.4" font-size="9.8" fill="#686964">/ Files</text>
+      <path d="M151 48h10m-9 1 1 6h6l1-6m-6-3h4" stroke="#686964" stroke-linejoin="round" fill="none"/>
       <g fill="none" stroke="#454546" stroke-linecap="round" stroke-linejoin="round">
         <path d="M179 46h-4v10h4m0-5h7l-3-3m0 6 3-3"/>
         <rect x="14" y="68" width="176" height="130" rx="8" fill="#fff" stroke="#e0e0dd"/>
@@ -167,20 +167,16 @@
         <circle cx="57" cy="95" r="2" fill="#fff"/><circle cx="104" cy="95" r="1.3" fill="#fff"/>
         <path d="M63 95h2m-2 1.5h3" stroke="#fe6030" stroke-width=".8"/>
       </g>
-      <rect x="14" y="205" width="176" height="184" rx="8" fill="#fff" stroke="#e0e0dd"/>
-      <path d="M22 215h4l2 2h5v6H22ZM20 232h164m-10-15h9m-8 1 1 6h5l1-6m-5-3h3" stroke="#777" stroke-linejoin="round" fill="none"/>
-      <path d="M14 232h176" stroke="#e2e2de" stroke-width="1.5"/>
-      <text x="38" y="223" font-size="9.5" font-weight="600">Workspace</text>
-      <rect x="54" y="241" width="129" height="26" fill="#f0f0ee" rx="8"/>
-      <text x="60" y="257.5" font-size="9.7">Organize my screenshots.</text>
-      <text x="22" y="283" font-size="9" fill="#666" font-weight="600">Codex</text>
-      <text x="22" y="298" font-size="10.6">Done. I sorted 42 screenshots<tspan x="22" dy="14">into folders by month.</tspan></text>
-      <rect x="20" y="326" width="164" height="56" rx="8" fill="white" stroke="#d6d6d4"/>
-      <text x="28" y="343" font-size="10.2" fill="#888">Ask Codex…</text>
-      <path d="m29 362 3 3-3 3m4 0h4m36-4 3 3 3-3" stroke="#494948" stroke-width="1.2" fill="none"/>
-      <text x="42" y="368.5" font-size="9" font-weight="600">Codex</text>
-      <circle cx="168" cy="366" r="10" fill="#202120"/>
-      <path d="M168 370v-8m-4 4 4-4 4 4" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" fill="none"/>
+      <rect x="52" y="212" width="137" height="28" fill="#edeeea" rx="11"/>
+      <text x="61" y="230" font-size="10.2">Organize my screenshots.</text>
+      <text x="16" y="261" font-size="9" fill="#666" font-weight="600">Codex</text>
+      <text x="16" y="277" font-size="11">I sorted your 42 screenshots<tspan x="16" dy="15">into folders by month.</tspan></text>
+      <rect x="14" y="324" width="176" height="60" rx="11" fill="white" stroke="#d6d6d4"/>
+      <text x="23" y="342" font-size="10.3" fill="#777">Send a task…</text>
+      <path d="m57 367 3 3 3-3" stroke="#494948" stroke-width="1" fill="none"/>
+      <text x="23" y="372" font-size="9.3" font-weight="600">Codex</text>
+      <circle cx="174" cy="368" r="10" fill="#e5e5e1"/>
+      <path d="M174 372v-8m-4 4 4-4 4 4" stroke="#777" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" fill="none"/>
       <rect x="66" y="398" width="72" height="3.5" rx="1.75" fill="#181818"/>
     </g>
   </g>

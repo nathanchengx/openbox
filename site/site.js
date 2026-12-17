@@ -1,41 +1,51 @@
-const demo = document.querySelector('dialog')
-const openButton = document.querySelector('[data-demo]')
-const pages = Array.from(demo.querySelectorAll('.pages button'))
-const slides = demo.querySelectorAll('figure')
-const next = demo.querySelector('.next')
+const tour = document.querySelector('dialog')
+const trigger = document.querySelector('.tour')
+const slides = tour.querySelectorAll('figure')
+const next = tour.querySelector('.next')
+const back = tour.querySelector('.back')
+const certificate = document.querySelector('#certificate')
 let current = 0
 
-function showSlide(index) {
+function show(index) {
   current = index
-  pages.forEach((page, i) => {
-    page.setAttribute('aria-current', String(i === index))
-    slides[i].hidden = i !== index
-  })
-  next.textContent = index === pages.length - 1 ? 'Done' : 'Next'
+  slides.forEach((slide, i) => { slide.hidden = i !== index })
+  document.querySelector('#count').textContent = (index + 1) + ' of ' + slides.length
+  next.textContent = index === slides.length - 1 ? 'Done' : 'Next'
+  back.hidden = index === 0
+  tour.scrollTop = 0
+  if (back.hidden) next.focus({ preventScroll: true })
 }
 
-openButton.hidden = false
-openButton.addEventListener('click', () => {
-  showSlide(0)
-  demo.showModal()
-  next.focus()
-})
-pages.forEach((page, i) => page.addEventListener('click', () => showSlide(i)))
-next.addEventListener('click', () => {
-  if (current === pages.length - 1) demo.close()
-  else showSlide(current + 1)
-})
-demo.querySelector('.close').addEventListener('click', () => demo.close())
-demo.addEventListener('click', (event) => {
-  if (event.target === demo) demo.close()
-})
-demo.addEventListener('keydown', (event) => {
-  if (event.key === 'ArrowLeft' && current > 0) showSlide(current - 1)
-  if (event.key === 'ArrowRight' && current < pages.length - 1) showSlide(current + 1)
-})
-
-function openCertificateHelp() {
-  if (location.hash === '#certificate') document.getElementById('certificate').open = true
+function openTour(checkCertificate = false) {
+  certificate.open = checkCertificate
+  tour.showModal()
+  show(0)
 }
-window.addEventListener('hashchange', openCertificateHelp)
-openCertificateHelp()
+
+trigger.setAttribute('aria-haspopup', 'dialog')
+trigger.onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  openTour()
+}
+next.onclick = () => current === slides.length - 1 ? tour.close() : show(current + 1)
+back.onclick = () => show(current - 1)
+tour.querySelector('.close').onclick = () => tour.close()
+tour.onclick = event => {
+  if (event.target !== tour) return
+  const box = tour.getBoundingClientRect()
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) tour.close()
+}
+tour.onkeydown = event => {
+  if (event.key === 'ArrowLeft' && current > 0) show(current - 1)
+  if (event.key === 'ArrowRight' && current < slides.length - 1) show(current + 1)
+}
+
+function followLink() {
+  if (['#setup', '#install', '#certificate', '#faq'].includes(location.hash)) {
+    openTour(location.hash === '#certificate')
+  }
+}
+window.addEventListener('hashchange', followLink)
+followLink()

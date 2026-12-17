@@ -45,8 +45,9 @@ function ask(title, text, action, onConfirm) {
   const dialog = $('confirm');
   $('confirm-title').textContent = title;
   $('confirm-text').textContent = text;
+  $('cancel').hidden = !onConfirm;
   $('proceed').textContent = action;
-  $('proceed').onclick = () => { dialog.close(); onConfirm(); };
+  $('proceed').onclick = () => { dialog.close(); onConfirm?.(); };
   $('cancel').onclick = () => dialog.close();
   dialog.showModal();
 }
@@ -140,13 +141,17 @@ async function refresh() {
     $('host').textContent = $('host').title = state.host;
     $('folder').textContent = $('folder').title = state.workspace;
     $('workspace').classList.toggle('desktop-only', !!state.desktopOnly);
-    $('conversation').hidden = !!state.desktopOnly;
+    $('conversation').hidden = $('folder').hidden = !!state.desktopOnly;
+    $('desktop').hidden = !state.screen && !state.desktopOnly;
+    $('screen-info').hidden = !$('desktop').hidden;
+    $('workspace').classList.toggle('chat-only', $('desktop').hidden);
     if (!state.desktopOnly) renderConversation();
     updateActions();
     if (state.screen && !frameTimer && !document.hidden) nextFrame();
     if (!state.screen) {
+      expand(false);
       stopFrames();
-      showScreenNote('Show the desktop', 'Unlock the Mac, enable Share screen in Obox Driver, then close its window.' + (state.desktopOnly ? '' : ' You can still chat.'));
+      showScreenNote('Screen paused', 'Unlock the Mac, turn on Share screen in Obox Driver settings and close the Driver window.');
     }
     if (entered && !state.desktopOnly && !matchMedia('(pointer: coarse)').matches) $('prompt').focus();
   } catch (error) {
@@ -161,6 +166,7 @@ async function refresh() {
     expand(false);
     $('confirm').close();
     $('transcript').replaceChildren();
+    $('empty').hidden = $('working').hidden = true;
     previousMessages = '';
     state.messages = [];
     $('workspace').classList.add('offline');
@@ -207,14 +213,11 @@ function renderConversation() {
     if (available.includes(old)) agent.value = old;
     agent.dataset.options = available.join();
   }
-  if (!available.length) {
-    $('empty-title').textContent = 'Connect an agent';
-    $('empty-caption').textContent = 'Install Codex or Claude Code on your Mac, then sign in there.';
-  } else {
-    $('empty-title').textContent = 'Start a conversation';
-    $('empty-caption').textContent = 'Send your first task to ' + state.host + '.';
-  }
-  $('model').hidden = !available.length;
+  $('empty-title').textContent = available.length ? 'What should your Mac do?' : 'Set up chat on your Mac';
+  $('empty-caption').hidden = !!available.length;
+  $('example').hidden = !available.length;
+  $('model').hidden = available.length < 2;
+  $('composer').hidden = !available.length && !state.running;
   $('working').hidden = !state.running;
   $('empty').hidden = state.messages.length > 0 || state.running;
   const snapshot = JSON.stringify([model, state.messages]);
@@ -245,19 +248,28 @@ function updateActions() {
   $('disconnect').disabled = busy;
   $('agent').disabled = blocked || state.running;
   $('prompt').disabled = state.desktopOnly || offline || manual || !$('agent').value;
-  $('prompt').placeholder = manual ? 'Release control to chat' : !$('agent').value ? 'No agent connected' : 'Ask ' + names[$('agent').value] + '…';
+  $('example').disabled = $('prompt').disabled || !!$('prompt').value;
+  const agent = names[$('agent').value];
+  const placeholder = agent && $('model').hidden ? 'Ask ' + agent + '…' : 'Send a task…';
+  $('prompt').placeholder = offline ? 'Reconnecting…' : manual ? 'Release control to chat' : placeholder;
   $('submit').disabled = blocked || $('prompt').disabled || !$('prompt').value.trim();
   $('submit').hidden = state.running;
   $('stop').hidden = !state.running;
   $('stop').disabled = blocked;
-  $('clear-chat').disabled = blocked || state.running || !state.messages.length;
+  $('clear-chat').hidden = state.desktopOnly || !state.messages.length;
+  $('clear-chat').disabled = blocked || state.running;
   $('take-control').hidden = !state.control || !state.screen;
   $('take-control').disabled = blocked || frame.hidden;
   $('control-note').hidden = !state.screen || state.control;
   $('expand-view').hidden = !state.screen && !$('workspace').classList.contains('expanded');
-  $('desktop').classList.toggle('no-screen', !state.screen);
 }
 
+$('example').onclick = () => {
+  $('prompt').value = $('example').textContent.trim();
+  $('prompt').focus();
+  updateActions();
+};
+$('screen-info').onclick = () => ask('Share your Mac’s screen', 'Open Settings in Obox Driver on your Mac. Turn on Share screen, then close the Driver window to see the desktop here.', 'Done');
 $('agent').onchange = $('prompt').oninput = updateActions;
 $('prompt').onkeydown = event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !matchMedia('(pointer: coarse)').matches) {

@@ -1,53 +1,101 @@
-# Driver guide
+# Obox guide
+
+[Quick start](../README.md#on-your-mac) · [Troubleshooting](#troubleshooting) · [Build and test](#build-and-test)
+
+## Choose a mode
+
+Before sharing, open **Settings → Agents** in Obox Driver on the Mac. Only the Mac can change this setting.
+
+| Mode | Setup on the Mac |
+| --- | --- |
+| Installed agents (default) | Install [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview). Open Terminal, run `codex` or `claude` and sign in with your subscription account. If both are installed, choose one in the browser. |
+| Codex + local Ollama model | Install [Codex CLI](https://github.com/openai/codex) and start [Ollama](https://github.com/ollama/ollama). Choose a downloaded model that supports tools. No hosted AI plan is required. |
+| Desktop only | Turn on **Share screen** to start. This mode hides chat and disables agent launches. |
+
+Obox detects installed commands. Check your login and plan in the agent itself. The agent handles authentication and transcripts on the Mac. Your provider’s usage limits and charges apply.
+
+For local inference, Obox lists models from Ollama on port 11434 and starts Codex with `--oss --local-provider ollama --model <name>`. Tool and screenshot support depends on the model. If you stop Ollama or remove the model, the task can fail. Obox never switches to a paid agent automatically. Tools may still access the internet.
+
+## Pair safely
+
+- Use a trusted private network. Both devices need the same local IPv4 subnet. Avoid public Wi-Fi and never forward port 9437 to the internet.
+- Open the HTTPS address shown in the driver. **Copy** copies just the address. **This Mac only** shows a local address and code without a QR code.
+- Obox generates a self-signed certificate. Compare its SHA-256 fingerprint in your browser with **Check certificate** in the driver before accepting a warning. Cancel if you cannot verify a match. A network change can regenerate the certificate.
+- Enter the six digits, or scan the QR code on a verified connection. Keep both private. Each code pairs one browser, expires after five minutes and allows five attempts.
+- A session lasts up to 12 hours. If you lose the device, click **Stop sharing** on the Mac.
+
+The selected folder is where the agent starts. Agents can access other files as your macOS user. Consider a dedicated Mac or standard user account with a test folder. The browser connects directly to your Mac without an Obox relay. Your AI provider may receive task text, file contents and screenshots.
+
+## Use the desktop
+
+1. Leave the Mac awake and unlocked with an active display. Click Box Buddy in the menu bar, open **Settings** and turn on **Share screen**. Allow Screen Recording if prompted. macOS may ask you to reopen the app.
+2. For mouse and keyboard access, turn on **Allow control** and grant Accessibility. New agent tasks can then request screenshots and interact with the entire desktop through Obox’s MCP tools.
+3. Hide the driver window to resume screen sharing. In the browser, select **Take control**. Stop any active task first. Click, double-click, scroll or type. On a touchscreen, long-press for a right-click and swipe to scroll. Choose **Release control** when you finish.
+
+Obox sends compressed snapshots of the main display a few times per second. It has no audio, video stream or virtual display.
+
+## End a session
+
+**Disconnect** revokes the browser session, clears its chat and stops the current task. **Stop sharing** on the Mac also closes the network listener. The screen and control switches reset when the session ends. **Settings → Open at login** starts the app with sharing off.
+
+Closing a tab leaves the task running. Reopen the address in the same browser to resume while the session cookie is valid. Obox supports one browser and one active task at a time. Replies appear when the task finishes. Tasks time out after 30 minutes. Commands that require interactive approval may be denied.
+
+Obox keeps the latest 40 messages in memory and resumes a separate conversation per provider. Clearing chat forgets the conversation IDs in Obox. Existing files, completed actions and the agent’s own history remain.
 
 ## Troubleshooting
 
-| Symptom | Check |
+| Problem | Try this |
 | --- | --- |
-| Only “This Mac only” appears | Connect the Mac to Wi-Fi or Ethernet. Obox supports private IPv4, link-local and shared-address networks. On a shared-address network you must explicitly choose the interface. |
-| Browser cannot reach the Mac | Both devices must be on the same subnet. Guest Wi-Fi often blocks device-to-device traffic. Use the current address shown by the driver. Check macOS Local Network access and the firewall for Obox Driver. |
-| Code expired, or you closed a private tab | Request a new code on the Mac. If it still shows Paired, stop sharing and start again. |
-| No agent appears | Run the CLI directly on the Mac and check its login. Obox checks common Homebrew, npm, and user bin directories, plus its launch PATH. Finder may see a different PATH from your terminal. |
-| The desktop stays blank | Unlock the host, check Screen Recording in System Settings, then close the driver panel. Check that the Mac has an active display. Screen and control switches reset when the session ends. |
-| An agent cannot click or type | Check both access switches, Accessibility, and the active display. Close the driver panel before starting a new turn. Some operations are blocked by macOS or the CLI. |
-| A build fails | Use a current macOS SDK and Swift 5.10 or later. Run `xcode-select --install` if the command line tools are missing. |
-| Server cannot start | Check that port 9437 is free on the selected address. After changing Wi-Fi, stop sharing and start again. |
+| Only **This Mac only** appears | Connect the Mac to Wi-Fi or Ethernet. Obox supports private, link-local and shared IPv4 addresses. Select a shared address manually. |
+| Browser cannot reach the Mac | Check the current address and subnet. Guest Wi-Fi often blocks connections between devices. Check Local Network access and the macOS firewall for Obox Driver. |
+| Code expired or cookie lost | Choose **Get a new pairing code**. If the Mac still says **Connected**, stop sharing and start again. |
+| No agent or no reply | Run the command in Terminal on the Mac and verify sign-in. Obox checks common Homebrew, npm and user bin directories plus its launch PATH. Finder may have a different PATH from Terminal. |
+| Blank desktop | Unlock the Mac, check Screen Recording in System Settings and hide the driver window. Check for an active display. |
+| Agent cannot click or type | Check both access switches and Accessibility. Hide the driver window before starting a new task. macOS or the agent may block some actions. |
+| Sharing fails to start | Check that port 9437 is free. After changing networks, stop sharing and start again. |
 
-## Running with local inference
+When reporting a problem, omit pairing codes, cookies, private keys, screenshots of personal content, prompts and credentials.
 
-Start Ollama with a downloaded model on the host and install Codex CLI. In the driver, open **Agents → Codex + local Ollama model** and choose the model. Only the Mac can change models. Obox launches Codex with `--oss --local-provider ollama --model` and that selection. The local model determines how well tools and screenshots work. Removing a model or stopping Ollama can interrupt the task. There is no automatic switch to a paid agent.
+## Build and test
 
-Local inference does not prevent an agent from accessing internet resources through its tools. Use **Desktop only** to disable agent launches.
+Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.3.zip), unzip it and double-click **Build Obox.command** to compile and launch the app. Or run the following in Terminal.
 
-## Layout
+```sh
+git clone https://github.com/nathanchengx/obox.git
+cd obox
+swift test
+./scripts/build.sh --dmg
+open "dist/Obox Driver.app"
+```
 
-- `Driver.swift` and `DriverView.swift` own the menu bar app and explicit sharing controls.
-- `NetworkIdentity.swift` generates a per-Mac TLS identity with the system OpenSSL command. The private key stays under `~/Library/Application Support/Obox/Identity`. Keep that directory private. The default workspace is its sibling `Workspace`.
-- `HTTP.swift` handles a bounded subset of HTTP/1.1 over TLS. `Session.swift` serves the bundled controller and icon, checks pairing, and dispatches authenticated requests. There is no file server or generic command endpoint.
-- `AgentRunner.swift` launches one installed CLI at a time, writes the task on standard input, and reads the final reply from structured output.
-- `Desktop.swift` uses ScreenCaptureKit and macOS input events. `DesktopTools.swift` exposes five tools over standard input and output to the current CLI. A per-turn local message port hands requests to the app that holds the permissions.
-- `Web/` contains the browser controller. The driver serves it directly.
+Tests use temporary directories, simulated agents and a loopback HTTPS server. They need no AI accounts or active screen capture. The browser uses plain HTML, CSS and JavaScript with no npm install.
 
-## Box Buddy artwork
+For a universal image with a compatible Xcode toolchain, run `OBOX_UNIVERSAL=1 ./scripts/build.sh --dmg`. The image and checksum appear in `dist/`. To verify a download, place both files together and run `shasum -a 256 -c Obox.dmg.sha256` in that directory. See the [release guide](releasing.md) for Developer ID signing and Apple notarization.
 
-The editable [Box Buddy SVG](../site/obox.svg) is the source for the website logo. The build uses its 1024 × 1024 [PNG export](../Resources/BoxBuddy.png) to create the Mac icon set. The browser controller bundles a 180 × 180 copy in `Web/obox.png`, also used as `site/apple-touch-icon.png`. The menu bar uses a simplified monochrome shape for each sharing state.
+### Test with two devices
 
-## Manual test with two devices
+1. Choose a disposable folder and keep screen sharing off. Verify the certificate and pair a phone. Confirm a second browser cannot reuse the code.
+2. Ask an agent to list the folder. Refresh the tab, check the conversation, stop a task and switch providers if both are installed.
+3. Open a blank document on the Mac. Enable screen and control permissions, hide the driver, take control, type sample text and release control.
+4. With only test content visible, ask the agent to inspect the screen and type into the document. This may send the display to the provider and consume plan usage.
+5. Reopen the driver and confirm frames pause. Stop sharing, confirm access ends, then restart and verify the old session cookie fails.
 
-1. Choose a disposable workspace and keep desktop sharing off. Connect from a phone on the same network, verify the certificate and pair. Confirm a second browser cannot reuse the code.
-2. Ask the selected CLI to list the workspace. Refresh the tab and verify the conversation remains. Stop a running task and switch providers if both are installed.
-3. Open a blank document on the Mac. Enable screen and control permissions, then hide the driver. Check the desktop, enter manual control, click the document and type sample text. Release control.
-4. With only test content visible, ask an agent to inspect the screen and type into that document. Check the result on the Mac. This can send the display to the configured AI provider and consume plan usage.
-5. Open the driver panel and confirm frames pause. Stop sharing and confirm the browser loses access. Start again and verify that the previous browser cookie no longer works.
+## Source layout
 
-When reporting a problem, omit pairing codes, session cookies, private keys, personal screenshots, prompts and CLI credentials.
+Under [Sources/OboxDriver](../Sources/OboxDriver) you’ll find the following components.
 
-## Public website
+- `Driver.swift` and `DriverView.swift` manage the menu bar app and sharing controls.
+- `NetworkIdentity.swift` generates a per-Mac TLS identity with the system OpenSSL command. Keep `~/Library/Application Support/Obox/Identity` private. The default workspace is its sibling `Workspace`.
+- `HTTP.swift` handles a bounded subset of HTTP/1.1 over TLS. `Session.swift` serves the bundled browser UI in `Web/`, checks pairing and handles authenticated requests. There is no file server or generic command endpoint.
+- `AgentRunner.swift` sends one task at a time to an installed command over standard input and reads the final reply from structured output.
+- `Desktop.swift` uses ScreenCaptureKit and macOS input events. `DesktopTools.swift` exposes five tools to the agent over standard input and output. A per-task local message port forwards requests to the app with the macOS permissions.
 
-[obox.dev](https://obox.dev) is a static product page. The browser controller lives separately in `Sources/OboxDriver/Web` and runs on the user's Mac. The public website has no pairing endpoint, analytics, API keys or build step.
+## Artwork and website
 
-To preview the website, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` from the repo root and visit [localhost](http://127.0.0.1:8000/). To self-host, serve the contents of `site/` at the web root. For Vercel, choose `site` as the root directory and Other as the framework.
+The [Box Buddy SVG](../site/obox.svg) is editable. The build uses its [1024 × 1024 PNG export](../Resources/BoxBuddy.png) to create Mac icons. The browser uses a 180 × 180 copy in `Web/obox.png`, also used as `site/apple-touch-icon.png`. The menu bar uses a monochrome version.
 
-When publishing a new app release, update the version and GitHub download links in `site/index.html` and the README. The three simulated screens in `site/` are copies of the PNGs in `docs/`.
+[obox.dev](https://obox.dev) is a static product page. The Mac serves the browser controller separately. The public site has no pairing endpoint, analytics, API keys or build step.
 
-The page bundles [Geist](https://github.com/vercel/geist-font) from Fontsource under the [SIL Open Font License](../site/Geist-LICENSE.txt). The Apple and GitHub marks are from [Simple Icons](https://github.com/simple-icons/simple-icons) under [CC0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md). Trademarks belong to their respective owners.
+From the repo root, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` and open [localhost](http://127.0.0.1:8000/). To self-host, serve `site/` at the web root. For Vercel, select `site` as the root directory and Other as the framework. Update release links in `site/index.html`, the README and this guide when publishing.
+
+[Geist](https://github.com/vercel/geist-font) comes from Fontsource under the [SIL Open Font License](../site/Geist-LICENSE.txt). The Apple and GitHub marks come from [Simple Icons](https://github.com/simple-icons/simple-icons) under [CC0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md). Trademarks belong to their respective owners.
