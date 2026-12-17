@@ -282,8 +282,6 @@ final class Driver: ObservableObject {
         stop()
     }
 
-    func pauseDesktop() { active?.pauseDesktop() }
-
     func stopTask() {
         active?.detachTools()
         active?.runner.stop()

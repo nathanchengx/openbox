@@ -142,7 +142,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func show() {
-        driver.pauseDesktop()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }

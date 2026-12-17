@@ -13,7 +13,7 @@ Choose an **Agent** in Open Box Driver before sharing.
 | Codex + Ollama | Install [Codex CLI](https://github.com/openai/codex) and start [Ollama](https://github.com/ollama/ollama). Choose a downloaded model that supports tools. No hosted AI plan is required. |
 | Desktop only | No agent needed. This mode hides chat and disables agent launches. |
 
-If both Codex and Claude Code are installed, you can switch between them in the browser when using either as the default. The Mac handles sign-in. Your provider’s usage limits and charges apply.
+Open Box checks standard CLI locations first, then looks for bundled tools in ChatGPT, Codex and Claude installations. Detection does not verify sign-in. If both Codex and Claude Code are installed, you can switch between them in the browser when using either as the default. The Mac handles sign-in. Your provider’s usage limits and charges apply.
 
 For local inference, Open Box lists models from Ollama on port 11434 and starts Codex with `--oss --local-provider ollama --model <name>`. Tool and screenshot support depends on the model. If you stop Ollama or remove the model, the task can fail. Open Box never switches to a paid agent automatically. Tools may still access the internet.
 
@@ -42,9 +42,9 @@ Chat works without **Mouse and keyboard**. Enable it before sending a request th
 
 ## Use the desktop
 
-Keep the Mac awake and unlocked with an active display. The Driver window hides after pairing. Click Box Buddy in the menu bar to hide the desktop and chat history from the browser and block new tasks. An active task may continue. Close the window to resume.
+Keep the Mac awake and unlocked with an active display. The Driver window hides after pairing. Reopening it keeps the desktop and chat live. The Driver itself stays out of the video, and remote mouse and keyboard input is disabled while its settings are visible. Use **Stop sharing** to disconnect.
 
-**Mouse and keyboard** starts off. Click **Allow** in the Driver and grant Accessibility. If the row still says **Off**, click **Allow** again. Close the Driver window and ask in chat. New agent tasks can now request screenshots and interact with the entire desktop through Open Box’s MCP tools.
+**Mouse and keyboard** starts off. Click **Allow** in the Driver and grant Accessibility. If the row still says **Off**, click **Allow** again. Hide Driver settings to enable remote input. New agent tasks can now request screenshots and interact with the entire desktop through Open Box’s MCP tools.
 
 Use the cursor icon next to **Expand desktop** to toggle **Show cursor and clicks**. The orange pointer follows the Mac’s main display. Rings mark clicks made through Open Box. Actions that don’t use the mouse, such as file edits, produce no rings. The browser remembers your display preference.
 
@@ -76,8 +76,8 @@ Open Box keeps the latest 40 messages in memory and resumes a separate conversat
 | Pairing expired, canceled or denied | If sharing is still active, click **Stop sharing**. Allow **Local network** for other devices and click **Start sharing** to get a fresh code. |
 | No agent or no reply | Run the command in Terminal on the Mac and verify sign-in. Open Box checks common Homebrew, npm and user bin directories plus its launch PATH. Finder may have a different PATH from Terminal. |
 | No pairing code | Grant Screen Recording to Open Box Driver in System Settings → Privacy & Security. Reopen the app if prompted and click **Start sharing** again. |
-| Blank desktop or missing chat | Close the Driver window and check for an active display. After sleep or lock, unlock the Mac and pair again. |
-| Agent cannot click or type | Check **Mouse and keyboard** in the Driver and Accessibility on the Mac. Close the Driver window before starting a new task. macOS or the agent may block some actions. |
+| Blank desktop or missing chat | Check for an active display. After sleep or lock, unlock the Mac and pair again. |
+| Agent cannot click or type | Check **Mouse and keyboard** in the Driver and Accessibility on the Mac. Hide Driver settings before starting a new task. macOS or the agent may block some actions. |
 | Sharing fails to start | Check that port 9437 is free. After changing networks, allow **Local network** again before restarting sharing. |
 
 When reporting a problem, omit pairing codes, approval digits, cookies, private keys, screenshots of personal content, prompts and credentials.
@@ -104,7 +104,7 @@ For a universal image with a compatible Xcode toolchain, run `OBOX_UNIVERSAL=1 .
 2. Ask the default agent to draft a short itinerary. Refresh the tab, check the conversation, stop a task and switch providers if both are installed.
 3. Open a blank document on the Mac. Enable **Mouse and keyboard**, grant Accessibility, close the Driver window, take control, type sample text and release control.
 4. With only test content visible, ask the agent to click in the document and type. Verify the cursor and ring, toggle them off and back on, and check the expanded view. This may send the display to the provider and consume plan usage.
-5. Reopen the Driver window and confirm the browser hides the desktop and chat and blocks new tasks. Turn off **Mouse and keyboard**, close the window and verify the browser can only view the desktop. Lock and unlock the Mac and verify the session ended.
+5. Reopen the Driver window and confirm the desktop stays live, chat accepts new tasks and remote input is blocked. Turn off **Mouse and keyboard**, close the window and verify the browser can only view the desktop. Lock and unlock the Mac and verify the session ended.
 6. Start sharing again if needed and pair the phone. Stop sharing and confirm **This Mac only** is restored. Allow **Local network** again, restart sharing and verify the old session cookie fails.
 
 ## Source layout

@@ -166,7 +166,7 @@ struct DriverView: View {
     }
 
     private var screenSharing: some View {
-        let state = driver.sharing ? (driver.paired ? "Paused" : "Waiting to pair")
+        let state = driver.sharing ? (driver.paired ? "Sharing" : "Waiting to pair")
                                    : (driver.screenAllowed ? "Ready" : "Off")
         return permission("Screen sharing", detail: "Screen Recording · Required",
                           status: state, action: driver.screenAllowed ? nil : "Allow") {
@@ -221,7 +221,7 @@ struct DriverView: View {
     private var pairing: some View {
         VStack(alignment: .leading, spacing: 12) {
             if driver.paired {
-                Button("Hide this window to resume screen sharing", action: driver.hidePanel).buttonStyle(.link)
+                Button("Hide this window", action: driver.hidePanel).buttonStyle(.link)
             } else if let pending = driver.pending {
                 if pending.approved {
                     Text("Waiting for your browser…").font(.headline)

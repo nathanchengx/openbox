@@ -13,7 +13,7 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 **Upgrading?** Quit Obox Driver and replace it with Open Box Driver in Applications. Run only one copy at a time.
 
 1. Drag **Open Box Driver** into Applications and open it.
-2. Install [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview) on this Mac. In Terminal, run `codex` or `claude` and sign in with your subscription account. Already signed in? Skip this step.
+2. Open Box detects standalone and bundled copies of Codex and Claude Code. Sign in to your chosen CLI on this Mac. If needed, install [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview).
 3. Choose an **Agent**. Codex is the default. You can also choose Claude Code, a [local Ollama model or Desktop only](docs/guide.md#choose-a-mode).
 4. Click **Allow** next to **Screen sharing** and grant macOS Screen Recording access. Reopen the app if prompted.
 5. To let your agent click and type in Mac apps, allow **Mouse and keyboard** and grant Accessibility. Chat works with this off.
@@ -32,7 +32,7 @@ With **Mouse and keyboard** enabled, ask “Show me the PDFs in Downloads.” Th
 
 If both agents are installed, you can switch between them in chat. Each has its own conversation. Open Box uses the agent’s login on the Mac. Your plan’s limits and any usage charges apply.
 
-The Driver window hides after pairing. Opening it hides the desktop and chat history from the browser and blocks new requests. An active task may continue. Close the window to resume.
+The Driver window hides after pairing. Reopening it keeps the desktop and chat live. The Driver itself stays out of the video, and remote mouse and keyboard input is disabled while its settings are visible. Use **Stop sharing** to disconnect.
 
 <p align="center">
   <img src="docs/pair.png" width="250" alt="Pair your browser with a six-digit code">

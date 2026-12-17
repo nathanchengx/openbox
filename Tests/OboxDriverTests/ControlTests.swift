@@ -205,8 +205,8 @@ final class ControlTests: XCTestCase {
         XCTAssertEqual(try status(click), 403)
         desktop.hasControlPermission = true
 
-        XCTAssertEqual(try finishCapture { session.panelVisible = { true } }.status, 503)
-        XCTAssertEqual(try status(frame), 403)
+        XCTAssertEqual(try finishCapture { session.panelVisible = { true } }.status, 200)
+        XCTAssertEqual(try finishCapture(after: {}).status, 200)
         XCTAssertEqual(try status(click), 403)
         session.panelVisible = { false }
         XCTAssertEqual(try finishCapture { session.pauseDesktop() }.status, 503)

@@ -106,7 +106,7 @@ final class Session {
         let desktopOnly: Bool
         let localModel: String?
         let agents: [String]
-        let running, screen, control: Bool
+        let running, screen, driverOpen, control: Bool
         let messages: [ChatMessage]
     }
 
@@ -133,8 +133,8 @@ final class Session {
         runner.desktopServer = { [weak self] in self?.makeDesktopTools() }
     }
 
-    var canView: Bool { !panelVisible() && desktop.canView }
-    var canControl: Bool { allowControl && canView && desktop.canControl }
+    var canView: Bool { desktop.canView }
+    var canControl: Bool { allowControl && !panelVisible() && canView && desktop.canControl }
 
     func invite() {
         guard desktop.canView else { revoke(); return }
@@ -278,10 +278,9 @@ final class Session {
                 let state = State(host: host, defaultAgent: runner.mode.defaultAgent,
                                   desktopOnly: runner.mode == .desktop, localModel: runner.mode.model,
                                   agents: runner.available, running: runner.running,
-                                  screen: canView, control: canControl, messages: canView ? runner.messages : [])
+                                  screen: canView, driverOpen: panelVisible(), control: canControl, messages: canView ? runner.messages : [])
                 return send(.json(state))
             case ("GET", "/api/frame"):
-                guard canView else { return send(.error(403, "Close the Driver window to resume sharing.")) }
                 let generation = frameGeneration
                 return desktop.frame { [weak self] frame in
                     guard let self, self.frameGeneration == generation,
@@ -302,7 +301,6 @@ final class Session {
                 guard !runner.running else { return send(.error(409, "Stop the task before taking control.")) }
                 try sendInput(decoder.decode(DesktopInput.self, from: req.body), agent: false)
             case ("POST", "/api/chat"):
-                guard canView else { return send(.error(403, "Close the Driver window to start a task.")) }
                 guard !runner.running else { return send(.error(409, "An agent is already working.")) }
                 let prompt = try decoder.decode(Prompt.self, from: req.body)
                 detachTools()

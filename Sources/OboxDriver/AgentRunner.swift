@@ -77,7 +77,26 @@ final class AgentRunner {
             "/usr/bin", "/bin", "/usr/sbin", "/sbin"
         ]
         let inherited = ProcessInfo.processInfo.environment["PATH"]?.split(separator: ":").map(String.init) ?? []
-        paths = searchPaths ?? (defaults + inherited)
+        paths = searchPaths ?? (defaults + inherited + Self.bundledPaths(home: home))
+    }
+
+    // GUI launches inherit a minimal PATH. Prefer standalone installations and
+    // pass bundled locations through the same trust checks as other candidates.
+    static func bundledPaths(home: String) -> [String] {
+        var paths = ["/Applications", "\(home)/Applications"].flatMap { apps in
+            ["\(apps)/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS",
+             "\(apps)/Codex.app/Contents/Resources"]
+        }
+        let support = "\(home)/Library/Application Support/Claude"
+        func children(_ path: String) -> [String] {
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []
+            return names.sorted { $0.localizedStandardCompare($1) == .orderedDescending }
+                .map { "\(path)/\($0)" }
+        }
+        let slots = children("\(support)/claude-code-fixed")
+        let versions = children("\(support)/claude-code").flatMap(children)
+        paths += (slots + versions).map { "\($0)/claude.app/Contents/MacOS" }
+        return paths
     }
 
     func start(agent: String, text: String) throws {

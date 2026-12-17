@@ -229,7 +229,7 @@ async function refresh() {
     if (!state.screen) {
       expand(false);
       stopFrames();
-      showScreenNote('Screen paused', 'Close the Driver window to resume. If the Mac locks, pair again after unlocking.');
+      showScreenNote('Screen paused', 'Check screen access on your Mac. After unlocking, pair again.');
     }
     if (entered && !state.desktopOnly && !matchMedia('(pointer: coarse)').matches) $('prompt').focus();
   } catch (error) {
@@ -338,7 +338,7 @@ function updateActions() {
   $('example').disabled = $('prompt').disabled || !!$('prompt').value;
   const agent = names[$('agent').value];
   const placeholder = !agent ? 'Choose an agent below' : $('model').hidden ? 'Ask ' + agent + '…' : 'Send a task…';
-  $('prompt').placeholder = offline ? 'Reconnecting…' : !state.screen ? 'Close the Driver window to chat' : manual ? 'Release control to chat' : placeholder;
+  $('prompt').placeholder = offline ? 'Reconnecting…' : !state.screen ? 'Screen unavailable' : manual ? 'Release control to chat' : placeholder;
   $('submit').disabled = blocked || $('prompt').disabled || !$('prompt').value.trim();
   $('submit').hidden = state.running;
   $('stop').hidden = !state.running;
@@ -347,6 +347,9 @@ function updateActions() {
   $('clear-chat').disabled = blocked || state.running;
   $('take-control').hidden = !state.control || !state.screen;
   $('take-control').disabled = blocked || frame.hidden;
+  $('control-note').textContent = state.driverOpen
+    ? 'View only while Driver settings are open.'
+    : 'To click and type, allow Mouse and keyboard in Open Box Driver on your Mac.';
   $('control-note').hidden = !state.screen || state.control;
   cursorButton.hidden = !state.screen || offline || frame.hidden;
   $('expand-view').hidden = !state.screen && !$('workspace').classList.contains('expanded');

@@ -286,7 +286,7 @@ final class AgentRunnerTests: XCTestCase {
         waitForTask()
     }
 
-    func testPanelHidesHistoryAndLockStopsAnActiveTask() throws {
+    func testPanelKeepsHistoryAndLockStopsAnActiveTask() throws {
         try install("codex", "exec /bin/sleep 60")
         let desktop = FakeDesktop()
         let session = Session(runner: runner, desktop: desktop)
@@ -299,14 +299,15 @@ final class AgentRunnerTests: XCTestCase {
             session.handle(request) { reply = $0 }
             return try XCTUnwrap(reply)
         }
+        session.panelVisible = { true }
         XCTAssertEqual(try fetch(chat).status, 200)
         XCTAssertTrue(runner.running)
         XCTAssertTrue(try String(decoding: fetch(state).data, as: UTF8.self).contains("private prompt"))
-        session.panelVisible = { true }
-        let paused = try fetch(state)
-        XCTAssertEqual(paused.status, 200)
-        XCTAssertFalse(String(decoding: paused.data, as: UTF8.self).contains("private prompt"))
-        XCTAssertEqual(try fetch(chat).status, 403)
+        session.panelVisible = { false }
+        let visible = try fetch(state)
+        XCTAssertEqual(visible.status, 200)
+        XCTAssertTrue(String(decoding: visible.data, as: UTF8.self).contains("private prompt"))
+        XCTAssertEqual(try fetch(chat).status, 409)
         desktop.locked = true
         XCTAssertEqual(try fetch(state).status, 401)
         waitForTask()
@@ -314,6 +315,19 @@ final class AgentRunnerTests: XCTestCase {
         desktop.locked = false
         session.panelVisible = { false }
         XCTAssertEqual(try fetch(state).status, 401)
+    }
+
+    func testBundledAgentsWithoutShellPath() throws {
+        for (directory, name) in [
+            ("Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS", "codex"),
+            ("Library/Application Support/Claude/claude-code/2.1.0/build/claude.app/Contents/MacOS", "claude")
+        ] {
+            bin = root.appendingPathComponent(directory)
+            try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+            try install(name, "exit 0")
+        }
+        let paths = AgentRunner.bundledPaths(home: root.path).filter { $0.hasPrefix(root.path) }
+        XCTAssertEqual(AgentRunner(workspace: folder, searchPaths: paths).available, ["codex", "claude"])
     }
 
     func testDefaultAgentForBrowserAndTasks() throws {

@@ -216,17 +216,17 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(desktop.viewRequests, 0)
     }
 
-    func testPanelPausesButLockPermanentlyRevokes() throws {
+    func testPanelKeepsSharingButLockPermanentlyRevokes() throws {
         host.panelVisible = { true }
         let token = try pair()
         host.allowControl = true
         func checkAccess(_ expected: Bool) throws {
             let status = try state(token)
-            XCTAssertEqual(status["screen"] as? Bool, expected)
+            XCTAssertEqual(status["screen"] as? Bool, true)
             XCTAssertEqual(status["control"] as? Bool, expected)
         }
         try checkAccess(false)
-        XCTAssertEqual(try fetch("/api/chat", token, "{}").status, 403)
+        XCTAssertEqual(try state(token)["driverOpen"] as? Bool, true)
         host.panelVisible = { false }
         try checkAccess(true)
         desktop.locked = true

@@ -123,9 +123,6 @@ final class PointerTests: XCTestCase {
         noHeader(try fetch(token, path: "/api/state"), status: 200)
         noHeader(try fetch(token, path: "/"), status: 200)
         noHeader(try fetch(token, image: false), status: 503)
-        session.panelVisible = { true }
-        noHeader(try fetch(token), status: 403)
-        session.panelVisible = { false }
         noHeader(try fetch(token) { self.session.pauseDesktop() }, status: 503)
         noHeader(try fetch(token) { self.desktop.locked = true }, status: 401)
         desktop.locked = false
@@ -157,7 +154,7 @@ final class PointerTests: XCTestCase {
         desktop.hasControlPermission = true
         XCTAssertEqual(try fetch(token).pointer?.clicks.count, 0)
         _ = try fetch(token, input: click)
-        XCTAssertEqual(try fetch(token) { self.session.panelVisible = { true } }.status, 503)
+        XCTAssertEqual(try fetch(token) { self.session.panelVisible = { true } }.status, 200)
         session.panelVisible = { false }
         XCTAssertEqual(try fetch(token).pointer?.clicks.count, 0)
         _ = try fetch(token, input: click)
