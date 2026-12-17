@@ -100,6 +100,7 @@ final class Session {
     private struct Pair: Decodable { let code: String }
     private struct Approval: Decodable { let request: String; let cancel: Bool? }
     private struct Prompt: Decodable { let agent: String?; let text: String }
+    private struct Removal: Decodable { let id: UUID }
     private struct State: Encodable {
         let host: String
         let defaultAgent: String?
@@ -108,6 +109,7 @@ final class Session {
         let agents: [String]
         let running, screen, driverOpen, controlPermission, inputEnabled, control: Bool
         let messages: [ChatMessage]
+        let queued: [QueuedMessage]
     }
 
     let runner: AgentRunner
@@ -116,7 +118,12 @@ final class Session {
     private(set) var browserHost: String?
     var panelVisible: () -> Bool = { false }
     var allowControl = false {
-        didSet { if !allowControl { pointerHistory.clear() } }
+        didSet {
+            if !allowControl {
+                pointerHistory.clear()
+                runner.revokeQueuedControl()
+            }
+        }
     }
     private var pointerHistory = PointerHistory()
     var onChange: () -> Void = {}
@@ -133,6 +140,14 @@ final class Session {
         self.runner = runner
         self.desktop = desktop
         runner.onDesktopEnd = { [weak self] in self?.detachTools() }
+        runner.canContinue = { [weak self] in
+            guard let self else { return false }
+            return self.pairing.paired && self.canView
+        }
+        runner.presentFile = { [weak self] file, done in
+            guard let self, self.port != nil, self.pairing.paired, self.canControl else { done(false); return }
+            self.launch(.preview(file), done)
+        }
         runner.desktopServer = { [weak self] in self?.makeDesktopTools() }
     }
 
@@ -195,6 +210,7 @@ final class Session {
                 self.launchResult = Data([0])
                 self.launch(target) { [weak self, weak port = self.port] success in
                     guard let self, let port, self.port === port, self.launchID == id else { return }
+                    if success, case .preview(let file) = target { self.runner.displayedFile = file }
                     self.launchResult = Data([success ? 1 : 2])
                 }
                 return self.launchResult
@@ -298,7 +314,7 @@ final class Session {
                                   screen: canView, driverOpen: panelVisible(),
                                   controlPermission: desktop.hasControlPermission, inputEnabled: allowControl,
                                   control: canControl,
-                                  messages: canView ? runner.messages : [])
+                                  messages: canView ? runner.messages : [], queued: canView ? runner.queued : [])
                 return send(.json(state))
             case ("GET", "/api/frame"):
                 let generation = frameGeneration
@@ -321,13 +337,16 @@ final class Session {
                 guard !runner.running else { return send(.error(409, "Stop the task before taking control.")) }
                 try sendInput(decoder.decode(DesktopInput.self, from: req.body), agent: false)
             case ("POST", "/api/chat"):
-                guard !runner.running else { return send(.error(409, "An agent is already working.")) }
                 let prompt = try decoder.decode(Prompt.self, from: req.body)
-                detachTools()
                 guard let agent = prompt.agent ?? runner.mode.defaultAgent else {
                     return send(.error(403, "Chat is off in Desktop only mode."))
                 }
-                try runner.start(agent: agent, text: prompt.text)
+                try runner.submit(agent: agent, text: prompt.text, desktopEnabled: canControl)
+            case ("POST", "/api/unqueue"):
+                let removal = try decoder.decode(Removal.self, from: req.body)
+                guard runner.removeQueued(id: removal.id) else {
+                    return send(.error(409, "That message is no longer queued."))
+                }
             case ("POST", "/api/stop"):
                 detachTools()
                 runner.stop()

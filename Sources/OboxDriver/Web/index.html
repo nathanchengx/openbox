@@ -112,24 +112,25 @@
         <div id="messages">
           <div id="empty" class="note">
             <img width="54" height="54" src="obox.png" alt="">
-            <h3 id="empty-title">What should your Mac do?</h3>
+            <h3 id="empty-title">What can Obox do for you?</h3>
             <p id="empty-caption">Install Codex or Claude Code on your Mac, then sign in there.</p>
             <button id="example" type="button">Plan a day in Kyoto and save it as a note <svg class="icon" aria-hidden="true"><use href="#example-arrow"/></svg></button>
           </div>
           <div id="transcript" role="log" aria-label="Messages"></div>
-          <div id="working" role="status" hidden><span class="dot"></span>Working…</div>
+          <div id="working" role="status" hidden><span class="dot"></span><span id="progress">Obox is working…</span></div>
+          <ol id="queue" aria-label="Queued messages" hidden></ol>
         </div>
         <form id="composer">
-          <textarea id="prompt" autocomplete="off" spellcheck="false" rows="1" maxlength="16384" placeholder="Ask your agent…" aria-label="Message" required></textarea>
+          <textarea id="prompt" autocomplete="off" spellcheck="false" rows="1" maxlength="16384" placeholder="Message Obox…" aria-label="Message Obox" required></textarea>
           <div class="actions">
             <label id="model">
-              <select id="agent" aria-label="Agent"></select>
+              <select id="agent" aria-label="Provider for Obox"></select>
               <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
             </label>
+            <button id="stop" type="button" title="Stop task" aria-label="Stop task" hidden></button>
             <button id="submit" class="primary" type="submit" title="Send" aria-label="Send">
               <svg class="icon" aria-hidden="true"><use href="#send"/></svg>
             </button>
-            <button id="stop" type="button" class="primary" title="Stop task" aria-label="Stop task" hidden></button>
           </div>
         </form>
       </section>

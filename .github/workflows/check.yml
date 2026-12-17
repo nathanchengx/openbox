@@ -18,20 +18,34 @@ jobs:
         with:
           persist-credentials: false
       - name: Check controller
-        run: node --check Sources/OboxDriver/Web/app.js
+        run: |
+          node --check Sources/OboxDriver/Web/app.js
+          node --check site/site.js
       - name: Test driver
         run: swift test
       - name: Package Mac app
-        run: ./scripts/build.sh --dmg
+        run: OBOX_UNIVERSAL=1 ./scripts/build.sh --dmg
       - name: Verify disk image
         run: |
           hdiutil verify dist/Open-Box.dmg
           cd dist
           shasum -a 256 -c Open-Box.dmg.sha256
+          mount="$(mktemp -d)"
+          hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount" Open-Box.dmg
+          trap 'hdiutil detach "$mount"' EXIT
+          test "$(readlink "$mount/Applications")" = /Applications
+          test -s "$mount/How to install.txt"
+          app="$mount/Open Box Driver.app"
+          codesign --verify --deep --strict --all-architectures "$app"
+          lipo "$app/Contents/MacOS/OboxDriver" -verify_arch arm64
+          lipo "$app/Contents/MacOS/OboxDriver" -verify_arch x86_64
+          for file in index.html app.js app.css obox.png; do
+            cmp "$app/Contents/Resources/Web/$file" "../Sources/OboxDriver/Web/$file"
+          done
       - uses: actions/upload-artifact@v6
         if: github.event_name != 'pull_request'
         with:
-          name: Open-Box-macOS-${{ runner.arch }}
+          name: Open-Box-macOS-universal-test
           path: dist/Open-Box.dmg*
           if-no-files-found: error
           retention-days: 14

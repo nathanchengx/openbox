@@ -1,10 +1,22 @@
 import AppKit
 
 /// Only the paired, control-enabled agent can ask the Driver to open an
-/// installed application or a web link. Never interpret shell commands or paths.
+/// installed application, a web link or a document in a specific viewer.
 enum MacLaunch: Equatable {
     case app(String)
     case web(URL)
+    case preview(URL)
+
+    static func previewURL(_ path: String?) -> URL? {
+        guard let path, path.hasPrefix("/"), !path.hasPrefix("//"), path.utf8.count <= 4096,
+              path.rangeOfCharacter(from: .controlCharacters) == nil else { return nil }
+        let file = URL(fileURLWithPath: path, isDirectory: false).standardizedFileURL.resolvingSymlinksInPath()
+        let supported = ["pdf", "jpg", "jpeg", "png", "heic", "heif", "gif", "tif", "tiff", "webp", "bmp"]
+        guard supported.contains(file.pathExtension.lowercased()),
+              (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+              FileManager.default.isReadableFile(atPath: file.path) else { return nil }
+        return file
+    }
 
     init?(_ input: DesktopInput) {
         switch input.type {
@@ -17,6 +29,9 @@ enum MacLaunch: Equatable {
         case "open_website":
             guard let url = DesktopTools.website(input.url) else { return nil }
             self = .web(url)
+        case "show_file":
+            guard let file = Self.previewURL(input.path) else { return nil }
+            self = .preview(file)
         default: return nil
         }
     }
@@ -27,6 +42,7 @@ enum MacLaunch: Equatable {
         switch self {
         case .app(let value): name = value
         case .web: name = "Google Chrome"
+        case .preview: return workspace.urlForApplication(withBundleIdentifier: "com.apple.Preview")
         }
         switch name.lowercased() {
         case "chrome", "google chrome": return workspace.urlForApplication(withBundleIdentifier: "com.google.Chrome")
@@ -58,7 +74,7 @@ enum MacLaunch: Equatable {
         switch self {
         case .app:
             NSWorkspace.shared.openApplication(at: url, configuration: config, completionHandler: finished)
-        case .web(let link):
+        case .web(let link), .preview(let link):
             NSWorkspace.shared.open([link], withApplicationAt: url, configuration: config, completionHandler: finished)
         }
     }

@@ -2,6 +2,10 @@
 
 [Quick start](../README.md#on-your-mac) · [Troubleshooting](#troubleshooting) · [Build and test](#build-and-test)
 
+## Install on your Mac
+
+Download the [signed and notarized disk image](https://github.com/nathanchengx/openbox/releases/download/v0.1.13/Open-Box.dmg) for macOS 14 or later on Apple silicon or Intel. Quit any older Driver from the menu bar, open the DMG, drag Open Box Driver to Applications and launch that copy. You can eject the disk image. Your phone only needs a browser.
+
 ## Choose a mode
 
 Choose an **Agent** in Open Box Driver before sharing.
@@ -37,6 +41,10 @@ The paired browser can see your main display. Your AI provider may receive promp
 ## Ask your Mac
 
 After pairing, type what you want in the browser. In the [Finder demo](https://obox.dev/#demo), “Find my Big Sur posters” brings up three files in Downloads. “Open the one with the bridge” opens the matching PDF in Preview. Try it with a folder on your Mac. Keep the same agent selected for follow-up questions. Codex and Claude Code each have their own conversation.
+
+Obox treats messages as requests to act on the Mac. “Show me the poster” asks Obox to open it in Preview. Obox can also show local images and PDFs from the current task in Preview if the provider returns just a file link. Other kinds of work use the relevant Mac app.
+
+Send up to 20 more messages while Obox is working. They run one at a time in order. Remove a waiting message with ×. Stop cancels the current task and clears the queue. Disconnecting or locking the Mac clears it too. A message sent with control off stays that way even if you enable control later.
 
 Chat works without **Mouse and keyboard**. Enable it before sending a request that needs the agent to see the screen, click or type in an app through Open Box.
 
@@ -86,7 +94,7 @@ When reporting a problem, omit pairing codes, approval digits, cookies, private 
 
 ## Build and test
 
-Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.12.zip), unzip it and double-click **Build Open Box.command** to compile and launch the app. Or run the following in Terminal.
+Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.13.zip), unzip it and double-click **Build Open Box.command** to compile and launch the app. Or run the following in Terminal.
 
 ```sh
 git clone https://github.com/nathanchengx/openbox.git
@@ -118,7 +126,7 @@ Under [Sources/OboxDriver](../Sources/OboxDriver) you’ll find the following co
 - `NetworkIdentity.swift` generates a per-Mac TLS identity with the system OpenSSL command. Keep `~/Library/Application Support/Obox/Identity` private.
 - `HTTP.swift` handles a bounded subset of HTTP/1.1 over TLS. `Session.swift` serves the bundled browser UI in `Web/`, checks pairing and handles authenticated requests. There is no file server or generic command endpoint.
 - `AgentRunner.swift` sends one task at a time to an installed command over standard input and reads the final reply from structured output.
-- `Desktop.swift` uses ScreenCaptureKit and macOS input events. `DesktopTools.swift` exposes five tools to the agent over standard input and output. A per-task local message port forwards requests to the app with the macOS permissions.
+- `Desktop.swift` uses ScreenCaptureKit and macOS input events. `DesktopTools.swift` exposes Mac tools to the agent over standard input and output. A per-task local message port forwards requests to the app with the macOS permissions.
 
 ## Artwork and website
 

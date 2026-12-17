@@ -168,10 +168,10 @@
       </g>
       <rect x="52" y="212" width="137" height="28" fill="#edeeea" rx="11"/>
       <text x="61" y="230" font-size="10.2">Organize my screenshots.</text>
-      <text x="16" y="261" font-size="9" fill="#666" font-weight="600">Codex</text>
+      <text x="16" y="261" font-size="9" fill="#666" font-weight="600">Obox</text>
       <text x="16" y="277" font-size="11">I grouped 42 screenshots<tspan x="16" dy="15">by month.</tspan></text>
       <rect x="14" y="324" width="176" height="60" rx="11" fill="white" stroke="#d6d6d4"/>
-      <text x="23" y="342" font-size="10.3" fill="#777">Ask your agent…</text>
+      <text x="23" y="342" font-size="10.3" fill="#777">Message Obox…</text>
       <path d="m57 367 3 3 3-3" stroke="#494948" stroke-width="1" fill="none"/>
       <text x="23" y="372" font-size="9.3" font-weight="600">Codex</text>
       <circle cx="174" cy="368" r="10" fill="#e5e5e1"/>

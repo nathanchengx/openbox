@@ -14,7 +14,7 @@ struct DriverView: View {
     private var localOnly: Bool { driver.address == .loopback }
 
     private var status: String {
-        if driver.running { return "Agent working" }
+        if driver.running { return "Obox working" }
         if driver.paired { return "Connected" }
         if driver.sharing { return "Pairing" }
         return driver.starting ? "Starting…" : "Off"
@@ -58,9 +58,9 @@ struct DriverView: View {
                     .font(.callout)
             } else if let agent = driver.mode.defaultAgent, !driver.agents.contains(agent) {
                 if agent == "codex" {
-                    Text("For chat, install [Codex](https://developers.openai.com/codex/cli/) and sign in on this Mac, or choose another agent.").font(.callout)
+                    Text("To message Obox, install [Codex CLI](https://developers.openai.com/codex/cli/) and sign in on this Mac, or choose another agent. For screen access without AI, choose Desktop only.").font(.callout)
                 } else {
-                    Text("For chat, install [Claude Code](https://code.claude.com/docs/en/overview) and sign in on this Mac, or choose another agent.").font(.callout)
+                    Text("To message Obox, install [Claude Code](https://code.claude.com/docs/en/overview) and sign in on this Mac, or choose another agent. For screen access without AI, choose Desktop only.").font(.callout)
                 }
             }
 
@@ -75,6 +75,11 @@ struct DriverView: View {
     }
 
     private var introduction: String {
+        let bundle = Bundle.main.bundleURL
+        if bundle.pathExtension == "app",
+           (try? bundle.resourceValues(forKeys: [.volumeIsReadOnlyKey]).volumeIsReadOnly) == true {
+            return "You opened a read-only copy. Quit from the menu bar, drag Open Box Driver to Applications and open it there before granting permissions."
+        }
         if driver.choices.isEmpty {
             return "Connect to private Wi-Fi or Ethernet to pair another device."
         }

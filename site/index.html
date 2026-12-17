@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fbfbf9">
   <title>obox.dev — Talk to your Mac from any browser.</title>
-  <meta name="description" content="Chat with Codex or Claude Code from any browser on your network. Ask your agent to open files, plan a trip or organize your Mac. Free and open source.">
+  <meta name="description" content="Tell Obox what to do on your Mac from a browser on your private network. Watch it open files and work in apps. Free and open source.">
   <link rel="canonical" href="https://obox.dev/">
   <meta property="og:url" content="https://obox.dev/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="obox.dev — Talk to your Mac from any browser.">
-  <meta property="og:description" content="Chat with Codex or Claude Code from any browser on your network. Ask your agent to open files, plan a trip or organize your Mac. Free and open source.">
+  <meta property="og:description" content="Tell Obox what to do on your Mac from a browser on your private network. Watch it open files and work in apps. Free and open source.">
   <meta property="og:image" content="https://obox.dev/preview.png?v=9">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -19,7 +19,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
-  <script defer src="/site.js"></script>
+  <script defer src="/site.js?v=13"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
@@ -40,14 +40,14 @@
     <div class="hero">
       <div class="intro">
         <h1>Talk to your Mac <br>from any browser<span>.</span></h1>
-        <p>Chat with Codex or Claude Code from any device on your network.</p>
+        <p>Tell Obox what to do from your phone. It works on your Mac using Codex or Claude Code.</p>
         <div class="actions">
-          <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.12/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+          <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.13/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
           <a class="tour" href="https://github.com/nathanchengx/openbox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
       </div>
       <div class="art">
-        <img src="/devices.svg?v=6" width="640" height="540" fetchpriority="high" alt="Open Box on a phone showing an agent organizing screenshots on a Mac mini.">
+        <img src="/devices.svg?v=7" width="640" height="540" fetchpriority="high" alt="Open Box on a phone showing Obox organizing screenshots on a Mac mini.">
         <svg class="agent-preview" viewBox="0 0 640 540" aria-hidden="true">
           <defs>
             <g id="folder">
@@ -107,7 +107,7 @@
     <div class="compat">
       <span>macOS 14+ <span aria-hidden="true">·</span> Apple silicon &amp; Intel</span>
       <nav aria-label="Project">
-        <a href="https://github.com/nathanchengx/openbox/releases/tag/v0.1.12">v0.1.12 preview</a>
+        <a href="https://github.com/nathanchengx/openbox/releases/tag/v0.1.13">v0.1.13</a>
         <a href="https://github.com/nathanchengx/openbox#readme">Guide <svg aria-hidden="true"><use href="#up-right"/></svg></a>
       </nav>
     </div>
@@ -117,16 +117,16 @@
     <section class="chapter" id="demo" aria-labelledby="demo-title">
       <div class="lead">
         <h2 id="demo-title">Find a file by describing it.</h2>
-        <p>“Find my Big Sur posters.” Codex browses Downloads in Finder and shows you three. You reply, “Open the one with the bridge.”</p>
+        <p>“Find my Big Sur posters.” Obox browses Downloads in Finder and shows you three. You reply, “Open the one with the bridge.”</p>
       </div>
       <div class="cinema">
-        <video id="walkthrough" controls autoplay muted loop playsinline preload="none" poster="/media/finder.webp" src="/media/finder.mp4" width="1600" height="900" aria-label="Find and open a poster in Finder with Codex" aria-describedby="demo-text"></video>
+        <video id="walkthrough" controls autoplay muted loop playsinline preload="none" poster="/media/finder.webp" src="/media/finder.mp4" width="1600" height="900" aria-label="Find and open a poster in Finder with Obox" aria-describedby="demo-text"></video>
       </div>
       <div class="credits">
-        <p>Demos use a simulated Mac and sample replies. Pairing now also requires approval on the Mac.</p>
+        <p>Demos show an earlier version with sample replies. Obox now answers in chat. Pairing requires approval on the Mac.</p>
         <details>
           <summary>Video description</summary>
-          <p id="demo-text">Someone types “Find my Big Sur posters.” In Finder, Codex opens Downloads and the Big Sur folder. Three PDFs show redwoods, a bridge at sunset and a beach. Codex asks which to open. The reply is “Open the one with the bridge.” Codex opens Big Sur 02.pdf in Preview.</p>
+          <p id="demo-text">Someone types “Find my Big Sur posters.” In Finder, Obox opens Downloads and the Big Sur folder. Three PDFs show redwoods, a bridge at sunset and a beach. Obox asks which to open. The reply is “Open the one with the bridge.” Obox opens Big Sur 02.pdf in Preview.</p>
         </details>
       </div>
     </section>
@@ -147,8 +147,8 @@
             <h3>Ask in chat</h3>
             <button class="switch" hidden aria-label="Play agent demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
           </div>
-          <p>Ask Codex or Claude Code, “Open my Kyoto plan. What’s first?” Your agent opens the PDF on your Mac and replies in chat. To let it use Mac apps, allow <strong>Mouse and keyboard</strong>, grant Accessibility and hide Driver settings.</p>
-          <video controls src="/media/agent.mp4" poster="/media/agent.webp" autoplay muted loop playsinline preload="none" width="1200" height="600" aria-label="In response to a chat message, Claude Code searches for Kyoto.pdf, opens it and replies that the first stop is Fushimi Inari at 8 AM." data-demo="agent"></video>
+          <p>Allow <strong>Mouse and keyboard</strong>, grant Accessibility and hide Driver settings. Ask Obox, “Open my Kyoto plan.” It opens the PDF in Preview on your Mac. Send “What’s first?” while it works. Obox handles messages in order.</p>
+          <video controls src="/media/agent.mp4" poster="/media/agent.webp" autoplay muted loop playsinline preload="none" width="1200" height="600" aria-label="In response to a chat message, Obox searches for Kyoto.pdf, opens it and replies that the first stop is Fushimi Inari at 8 AM." data-demo="agent"></video>
         </article>
       </div>
     </section>
@@ -166,7 +166,7 @@
       <div class="examples">
         <div class="chat-bar">
           <img src="/obox.svg?v=4" width="34" height="34" alt="">
-          <div class="host">Mac mini <span>via Codex</span></div>
+          <div class="host">Obox <span>on Mac mini</span></div>
           <span class="demo-label">Sample chat</span>
           <button class="copy" title="Copy first message" aria-label="Copy prompt" hidden>
             <svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy prompt</span>
@@ -294,7 +294,7 @@
       <div>
         <details>
           <summary>What do I install?</summary>
-          <p>Install Open Box Driver on your Mac. The Driver looks for bundled and standalone agents. If needed, install <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and sign in. Codex is selected by default. Your phone or other computer only needs a browser. Right-click Box Buddy in the Mac menu bar to choose Open at Login or quit the app.</p>
+          <p>Open the DMG, drag Open Box Driver to Applications and open it there. The signed, notarized app runs on Apple silicon and Intel Macs with macOS 14 or later. For AI commands, the Driver looks for bundled and standalone agents. If needed, install <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and sign in. Codex is selected by default. Your phone or other computer only needs a browser. Right-click Box Buddy in the Mac menu bar to choose Open at Login or quit the app.</p>
         </details>
         <details>
           <summary>Do I need another subscription?</summary>
@@ -308,7 +308,7 @@
         <details>
           <summary>What can the browser and AI see?</summary>
           <p>Screen Recording is required to pair. The paired browser can see your main display. Open Box doesn’t sandbox agents. They run as your Mac user and may access files even when desktop control is off. Hosted AI providers may receive prompts, file contents and screenshots.</p>
-          <p>With <strong>Mouse and keyboard</strong> allowed, Codex or Claude Code can see your main display, open and switch apps, use shortcuts, drag items and open websites in Chrome. Grant Accessibility within two minutes of clicking <strong>Allow</strong>. Once the green <strong>Allowed</strong> badge appears, hide Driver settings and send your task. Turn off <strong>Mouse and keyboard</strong> to revoke control. Chat still works.</p>
+          <p>With <strong>Mouse and keyboard</strong> allowed, Obox can see your main display, open and switch apps, use shortcuts, drag items and open websites in Chrome. Grant Accessibility within two minutes of clicking <strong>Allow</strong>. Once the green <strong>Allowed</strong> badge appears, hide Driver settings and send your task. Turn off <strong>Mouse and keyboard</strong> to revoke control. Chat still works.</p>
         </details>
         <details>
           <summary>Can I step in myself?</summary>
@@ -327,7 +327,7 @@
     <img src="/obox.svg?v=4" alt="" width="68" height="68">
     <h2>Get Open Box.</h2>
     <div class="actions">
-      <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.12/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+      <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.13/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
       <a class="tour" href="https://github.com/nathanchengx/openbox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
     </div>
     <nav aria-label="More links">
@@ -347,8 +347,8 @@
         <div class="preview"><img loading="lazy" src="/pair.png?v=4" alt="Open Box pairing screen in a phone browser"></div>
         <figcaption>
           <h3>Pair a browser</h3>
-          <p>Install Open Box Driver on your Mac. Sign in to <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> there, then choose your <strong>Agent</strong> in the Driver. Codex is the default.</p>
-          <p>Grant Screen Recording for <strong>Screen sharing</strong>. To let your agent click and type, allow <strong>Mouse and keyboard</strong> and grant Accessibility. Allow <strong>Local network</strong> for another device, then click <strong>Start sharing</strong>.</p>
+          <p>Open the DMG, drag Open Box Driver to Applications and open it there. Sign in to <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> there, then choose your <strong>Agent</strong> in the Driver. Codex is the default.</p>
+          <p>Grant Screen Recording for <strong>Screen sharing</strong>. To let Obox click and type, allow <strong>Mouse and keyboard</strong> and grant Accessibility. Allow <strong>Local network</strong> for another device, then click <strong>Start sharing</strong>.</p>
           <p>On the same private network, scan the QR code or open the address shown. Verify the certificate and enter the six digits. If the next four digits match, click <strong>Approve</strong> on the Mac within 60 seconds.</p>
           <details id="certificate">
             <summary>Check the certificate before pairing</summary>
@@ -357,19 +357,19 @@
         </figcaption>
       </figure>
       <figure hidden>
-        <div class="preview"><img loading="lazy" src="/phone.png?v=7" alt="A phone showing three poster thumbnails in Finder and a simulated reply from Codex"></div>
+        <div class="preview"><img loading="lazy" src="/phone.png?v=7" alt="A phone showing three poster thumbnails in Finder and a simulated reply from Obox"></div>
         <figcaption>
           <h3>Ask in your own words</h3>
-          <p>Type “Find my Big Sur posters.” Codex opens Finder on your Mac, finds three PDFs in Downloads and asks which one to open.</p>
-          <p>If you have both agents installed, choose either one below the message box. Your plan’s limits and usage charges apply.</p>
+          <p>Type “Find my Big Sur posters.” Obox opens Finder on your Mac, finds three PDFs in Downloads and asks which one to open.</p>
+          <p>Send up to 20 follow-ups while Obox works. Remove a waiting message with its × button. Stop cancels the task and the queue.</p>
         </figcaption>
       </figure>
       <figure hidden>
         <div class="preview"><img loading="lazy" src="/desktop.png?v=7" alt="The requested Big Sur bridge poster open in Preview beside the chat on a simulated Mac"></div>
         <figcaption>
           <h3>Describe the one you want</h3>
-          <p>Reply “Open the one with the bridge.” Codex opens the poster in Preview, even if you don’t know the filename.</p>
-          <p>When your agent uses the mouse, an orange cursor shows where it clicks. Use the cursor icon next to Expand to hide or show it.</p>
+          <p>Reply “Open the one with the bridge.” Obox opens the poster in Preview, even if you don’t know the filename.</p>
+          <p>When Obox uses the mouse, an orange cursor shows where it clicks. Use the cursor icon next to Expand to hide or show it.</p>
         </figcaption>
       </figure>
     </div>

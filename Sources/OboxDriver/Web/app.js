@@ -90,10 +90,11 @@ function concealSession() {
   $('confirm').close();
   $('conversation').hidden = true;
   $('transcript').replaceChildren();
+  $('queue').replaceChildren();
   $('host').textContent = $('host').title = $('agent').title = '';
   $('type-text').value = '';
   previousMessages = '';
-  if (state) state.messages = [];
+  if (state) { state.messages = []; state.queued = []; }
   notify('');
 }
 
@@ -294,6 +295,21 @@ function appendReply(content, text) {
   content.append(text.slice(offset));
 }
 
+function queuedItem(message, index) {
+  const item = document.createElement('li');
+  const content = document.createElement('bdi');
+  content.textContent = message.text;
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'icon-button';
+  remove.setAttribute('aria-label', 'Remove queued message ' + (index + 1));
+  remove.title = 'Remove from queue';
+  remove.append($('dismiss').querySelector('svg').cloneNode(true));
+  remove.onclick = () => action('unqueue', { id: message.id });
+  item.append(content, remove);
+  return item;
+}
+
 function renderConversation() {
   const agent = $('agent');
   const model = state.localModel || '';
@@ -315,14 +331,15 @@ function renderConversation() {
     }
     agent.dataset.options = available.join();
   }
-  $('empty-title').textContent = available.length ? 'What should your Mac do?' : 'Set up chat on your Mac';
+  $('empty-title').textContent = available.length ? 'What can Obox do for you?' : 'Set up chat on your Mac';
   $('empty-caption').hidden = !!available.length;
   $('example').hidden = !available.length;
   $('model').hidden = agent.options.length < 2;
   $('composer').hidden = !available.length && !state.running;
   $('working').hidden = !state.running;
   $('empty').hidden = state.messages.length > 0 || state.running;
-  const snapshot = JSON.stringify([model, state.messages]);
+  const queued = state.queued || [];
+  const snapshot = JSON.stringify([model, state.messages, queued]);
   if (snapshot === previousMessages) return;
   const stream = $('messages');
   const atEnd = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 70;
@@ -331,8 +348,7 @@ function renderConversation() {
     item.className = 'message ' + message.role;
     if (message.role !== 'user') {
       const author = document.createElement('strong');
-      author.textContent = message.role === 'error' ? 'Task error' : (names[message.agent] || 'Agent');
-      if (model && message.role === 'assistant') author.title = model;
+      author.textContent = message.role === 'error' ? 'Task error' : 'Obox';
       item.append(author);
     }
     // Keep even HTML-like replies and bidirectional text isolated from the sender label.
@@ -343,6 +359,9 @@ function renderConversation() {
     return item;
   });
   $('transcript').replaceChildren(...items);
+  $('progress').textContent = queued.length ? 'Obox is working · ' + queued.length + ' queued' : 'Obox is working…';
+  $('queue').hidden = !queued.length;
+  $('queue').replaceChildren(...queued.map(queuedItem));
   if (atEnd || !previousMessages || state.messages.at(-1)?.role === 'user') stream.scrollTop = stream.scrollHeight;
   previousMessages = snapshot;
 }
@@ -355,20 +374,23 @@ function updateActions() {
   $('agent').disabled = blocked || state.running;
   $('prompt').disabled = !state.screen || state.desktopOnly || offline || manual || !$('agent').value;
   $('example').disabled = $('prompt').disabled || !!$('prompt').value;
-  const agent = names[$('agent').value];
-  const placeholder = !agent ? 'Choose an agent below' : $('model').hidden ? 'Ask ' + agent + '…' : 'Send a task…';
+  const placeholder = !$('agent').value ? 'Choose a provider below' : state.running ? 'Send a follow-up…' : 'Message Obox…';
   $('prompt').placeholder = offline ? 'Reconnecting…' : !state.screen ? 'Screen unavailable' : manual ? 'Release control to chat' : placeholder;
   $('submit').disabled = blocked || $('prompt').disabled || !$('prompt').value.trim();
-  $('submit').hidden = state.running;
+  $('submit').title = state.running ? 'Queue message' : 'Send';
+  $('submit').setAttribute('aria-label', $('submit').title);
   $('stop').hidden = !state.running;
   $('stop').disabled = blocked;
+  $('stop').title = state.queued?.length ? 'Stop task and cancel queued messages' : 'Stop task';
+  $('stop').setAttribute('aria-label', $('stop').title);
+  for (const button of $('queue').querySelectorAll('button')) button.disabled = blocked;
   $('clear-chat').hidden = state.desktopOnly || !state.messages.length;
   $('clear-chat').disabled = blocked || state.running;
   $('take-control').hidden = !state.control || !state.screen;
   $('take-control').disabled = blocked || frame.hidden;
   let hint = 'On your Mac, select Allow next to Mouse and keyboard in Open Box Driver.';
   if (state.controlPermission) hint = 'macOS access granted. Select Allow next to Mouse and keyboard in Open Box Driver.';
-  if (state.driverOpen && state.controlPermission && state.inputEnabled) hint = 'Hide Driver settings on your Mac to let the agent use apps.';
+  if (state.driverOpen && state.controlPermission && state.inputEnabled) hint = 'Hide Driver settings on your Mac to let Obox use apps.';
   $('control-note').textContent = hint;
   $('control-note').hidden = !state.screen || state.control;
   cursorButton.hidden = !state.screen || offline || frame.hidden;
@@ -392,10 +414,12 @@ $('composer').onsubmit = async event => {
   const prompt = $('prompt');
   const original = prompt.value;
   const text = original.trim();
-  if (!text || state.running || $('submit').disabled) return;
+  if (!text || !state || $('submit').disabled) return;
   if (new TextEncoder().encode(text).length > 16384) return notify('Send a shorter message (16 KB maximum).');
-  if (await action('chat', { agent: $('agent').value, text }) && prompt.value === original) {
-    prompt.value = '';
+  prompt.value = '';
+  prompt.focus({ preventScroll: true });
+  if (!await action('chat', { agent: $('agent').value, text }) && state && !prompt.value) {
+    prompt.value = original;
     updateActions();
   }
 };
@@ -585,7 +609,7 @@ function setManual(on) {
 }
 $('take-control').onclick = () => {
   if (!state.running) return setManual(!manual);
-  ask('Stop the task?', 'The agent needs to stop before you can take control of the desktop.', 'Stop and take control', async () => {
+  ask('Stop the task?', 'Obox will stop the current task and cancel any queued messages before you take control.', 'Stop and take control', async () => {
     if (!await action('stop')) return;
     for (let i = 0; state?.running && i < 8; i++) {
       await new Promise(resolve => setTimeout(resolve, 350));

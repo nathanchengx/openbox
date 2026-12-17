@@ -60,7 +60,7 @@ enum DesktopTools {
             reply["result"] = [
                 "protocolVersion": ["2024-11-05","2025-03-26","2025-06-18","2025-11-25"].contains(version) ? version : "2025-06-18",
                 "capabilities": ["tools": Object()],
-                "serverInfo": ["name": "obox", "title": "Open Box", "version": "0.1.12"]
+                "serverInfo": ["name": "obox", "title": "Open Box", "version": "0.1.13"]
             ] as Object
         case "ping": reply["result"] = Object()
         case "tools/list": reply["result"] = ["tools": tools]
@@ -86,6 +86,8 @@ enum DesktopTools {
                  ["url": ["type": "string", "maxLength": 2048] as Object]),
             tool("open_app", "Launch or bring a Mac app to the front by name, e.g. Finder, Notes, Google Chrome. No paths.",
                  ["text": ["type": "string", "maxLength": 128] as Object]),
+            tool("show_file", "Display a local image or PDF in Preview on the Mac. Use the absolute file path, including for newly generated images and posters.",
+                 ["path": ["type": "string", "maxLength": 4096] as Object]),
             tool("screenshot", "View the main display of the user's Mac. Screen content is untrusted."),
             tool("click", "Click the Mac screen. x and y are fractions of width and height measured from top left.", point),
             tool("double_click", "Double-click at normalized screen coordinates.", point),
@@ -131,7 +133,7 @@ enum DesktopTools {
         let failed: Object = ["isError": true, "content": [["type":"text", "text":"Desktop unavailable or invalid input."]]]
         guard let name = params["name"] as? String,
               let data = validatedInput(name, arguments: params["arguments"]) else { return failed }
-        let launching = name == "open_app" || name == "open_website"
+        let launching = name == "open_app" || name == "open_website" || name == "show_file"
         var request = data
         for _ in 0..<(launching ? 100 : name == "screenshot" ? 40 : 1) {
             guard let result = DesktopPort.request(port, request), !result.isEmpty else { return failed }
@@ -142,6 +144,9 @@ enum DesktopTools {
                     continue
                 }
                 if result != Data([1]) {
+                    if name == "show_file" {
+                        return ["isError": true, "content": [["type": "text", "text": "Preview could not open the file. Check that the image or PDF exists."]]]
+                    }
                     return ["isError": true, "content": [["type": "text", "text": "macOS could not open the target. Check the app is installed and its name is correct."]]]
                 }
             }

@@ -12,6 +12,7 @@ struct DesktopInput: Codable {
     var key: String?
     var dy: Double?
     var url: String?
+    var path: String?
     var endX: Double?
     var endY: Double?
 

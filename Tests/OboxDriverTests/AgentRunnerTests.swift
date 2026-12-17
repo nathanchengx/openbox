@@ -234,6 +234,90 @@ final class AgentRunnerTests: XCTestCase {
         XCTAssertFalse(try file("flags").contains("approval_mode"))
     }
 
+    func testFollowUpsResumeInOrderWithPerMessageControl() throws {
+        try install("codex", """
+        printf '%s\\n' '{"type":"thread.started","thread_id":"\(codexID)"}'
+        printf '%s\\n' '{"type":"item.completed","item":{"type":"agent_message","text":"done"}}'
+        """)
+        let session = Session(runner: runner, desktop: FakeDesktop())
+        let headers = ["cookie": "__Host-obox=" + (try pairBrowser(session))]
+        func post(_ name: String, _ data: [String: String]) throws -> Int {
+            var reply: Response?
+            session.handle(Request(method: "POST", path: "/api/" + name, headers: headers,
+                                   body: try JSONEncoder().encode(data))) { reply = $0 }
+            return try XCTUnwrap(reply).status
+        }
+        session.allowControl = true
+        for text in ["one", "remove", "two", "three"] {
+            XCTAssertEqual(try post("chat", ["text": text]), 200)
+        }
+        XCTAssertEqual(runner.queued.map(\.text), ["remove", "two", "three"])
+        let removal = ["id": try XCTUnwrap(runner.queued.first).id.uuidString]
+        XCTAssertEqual(try post("unqueue", removal), 200)
+        XCTAssertEqual(try post("unqueue", removal), 409)
+        session.allowControl = false
+        session.allowControl = true
+        waitForTask()
+        XCTAssertEqual(runner.messages.map(\.text), ["one", "done", "two", "done", "three", "done"])
+        XCTAssertTrue(try file("flags").contains("resume"))
+        XCTAssertTrue(try file("flags").contains(codexID))
+        XCTAssertFalse(try file("flags").contains("--desktop-tools"))
+        XCTAssertTrue(runner.queued.isEmpty)
+    }
+
+    func testQueuedMessagesBoundedAndCanceledByStop() throws {
+        try install("codex", "exec /bin/sleep 60")
+        try runner.submit(agent: "codex", text: "one", desktopEnabled: false)
+        for i in 1...20 {
+            try runner.submit(agent: "codex", text: String(i), desktopEnabled: false)
+        }
+        XCTAssertThrowsError(try runner.submit(agent: "codex", text: "overflow", desktopEnabled: false))
+        runner.stop()
+        XCTAssertTrue(runner.queued.isEmpty)
+        waitForTask()
+        XCTAssertEqual(runner.messages.map(\.role), ["user", "error"])
+    }
+
+    func testPosterLinkGoesToPreviewBeforeNextMessage() throws {
+        let poster = folder.appendingPathComponent("A poster.png")
+        try Data([1]).write(to: poster)
+        try install("codex", """
+        printf '%s\\n' '{"type":"item.completed","item":{"type":"agent_message","text":"[Open the poster](\(poster.path))"}}'
+        """)
+        let session = Session(runner: runner, desktop: FakeDesktop())
+        _ = try pairBrowser(session)
+        session.allowControl = true
+        var launches = [MacLaunch]()
+        session.launch = { target, done in
+            launches.append(target)
+            XCTAssertEqual(self.runner.queued.count, 1)
+            DispatchQueue.main.async { done(true) }
+        }
+        try runner.submit(agent: "codex", text: "Show me the poster", desktopEnabled: true)
+        try runner.submit(agent: "codex", text: "Show me the poster", desktopEnabled: false)
+        waitForTask()
+        XCTAssertEqual(launches, [.preview(poster.resolvingSymlinksInPath())])
+        XCTAssertEqual(runner.messages[1].text, "Opened in Preview on your Mac.")
+        XCTAssertTrue(runner.messages.last?.text.contains("allow Mouse and keyboard") == true)
+        XCTAssertFalse(runner.messages.contains { $0.text.contains(poster.path) })
+        withExtendedLifetime(session) {}
+    }
+
+    func testPreviewFallbackRejectsAmbiguousOrUnrelatedFiles() throws {
+        let outside = root.appendingPathComponent("outside.png")
+        let linked = folder.appendingPathComponent("link.png")
+        try Data([1]).write(to: outside)
+        try FileManager.default.createSymbolicLink(at: linked, withDestinationURL: outside)
+        for file in [linked, outside] {
+            XCTAssertNil(MacReply.requestedPreview(file.path, prompt: "Show me", workspace: folder, session: nil))
+        }
+        XCTAssertNil(MacReply.requestedPreview(outside.path, prompt: "Do not open that", workspace: root, session: nil))
+        XCTAssertEqual(MacReply.localPath(in: "[A](/Users/a.png) [B](/Users/b.png)"), "")
+        XCTAssertNil(MacReply.localPath(in: "[A](https://example.org/)"))
+        XCTAssertNil(MacLaunch.previewURL("/bin/sh"))
+        XCTAssertNil(MacLaunch.previewURL("test.png"))
+    }
+
     func testOneTaskAtATimeAndStop() throws {
         try install("codex", "exec /bin/sleep 60")
         try runner.start(agent: "codex", text: "first")
@@ -304,7 +388,13 @@ final class AgentRunnerTests: XCTestCase {
         check("open_website", ["url": site], success: true)
         check("open_app", ["text": "Notes"], success: true)
         check("open_app", ["text": "Missing"], success: false)
+        let poster = folder.appendingPathComponent("poster.png")
+        try Data([1]).write(to: poster)
+        check("show_file", ["path": poster.path], success: true)
+        XCTAssertTrue(try file("flags").contains("You are Obox"))
+        XCTAssertTrue(try file("flags").contains("show_file"))
         session.panelVisible = { true }
+        check("show_file", ["path": poster.path], success: false)
         check("open_app", ["text": "Notes"], success: false)
         session.panelVisible = { false }
         desktop.hasControlPermission = false
@@ -313,7 +403,7 @@ final class AgentRunnerTests: XCTestCase {
         runner.stop()
         waitForTask()
         check("open_app", ["text": "Notes"], success: false)
-        XCTAssertEqual(launches, [.web(URL(string: site)!), .app("Notes"), .app("Missing")])
+        XCTAssertEqual(launches, [.web(URL(string: site)!), .app("Notes"), .app("Missing"), .preview(poster.resolvingSymlinksInPath())])
         XCTAssertTrue(desktop.sent.isEmpty)
     }
 
@@ -371,9 +461,11 @@ final class AgentRunnerTests: XCTestCase {
         let visible = try fetch(state)
         XCTAssertEqual(visible.status, 200)
         XCTAssertTrue(String(decoding: visible.data, as: UTF8.self).contains("private prompt"))
-        XCTAssertEqual(try fetch(chat).status, 409)
+        XCTAssertEqual(try fetch(chat).status, 200)
+        XCTAssertEqual(runner.queued.count, 1)
         desktop.locked = true
         XCTAssertEqual(try fetch(state).status, 401)
+        XCTAssertTrue(runner.queued.isEmpty)
         waitForTask()
         XCTAssertTrue(runner.messages.isEmpty)
         desktop.locked = false

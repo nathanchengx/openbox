@@ -161,7 +161,7 @@ for (const example of document.querySelectorAll('.example')) {
   for (const line of thread.children) {
     const speaker = document.createElement('span')
     speaker.className = 'speaker'
-    speaker.textContent = line.classList.contains('me') ? 'You. ' : 'Mac mini. '
+    speaker.textContent = line.classList.contains('me') ? 'You. ' : 'Obox. '
     line.prepend(speaker)
   }
   send.onclick = () => {
