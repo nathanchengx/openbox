@@ -390,6 +390,7 @@ function updateActions() {
   $('take-control').disabled = blocked || frame.hidden;
   let hint = 'On your Mac, select Allow next to Mouse and keyboard in Open Box Driver.';
   if (state.controlPermission) hint = 'macOS access granted. Select Allow next to Mouse and keyboard in Open Box Driver.';
+  if (state.controlPending) hint = 'Waiting for Accessibility on your Mac. If it’s already on, use Restart Driver in Open Box and pair again.';
   if (state.driverOpen && state.controlPermission && state.inputEnabled) hint = 'Hide Driver settings on your Mac to let Obox use apps.';
   $('control-note').textContent = hint;
   $('control-note').hidden = !state.screen || state.control;

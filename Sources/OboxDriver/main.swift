@@ -90,13 +90,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let icon = menuIcon(sharing: sharing)
             icon.accessibilityDescription = label
             self?.item.button?.image = icon
-            self?.item.button?.toolTip = label + " · Right-click for Open at Login and Quit"
+            self?.item.button?.toolTip = label + " · Right-click for permissions, Open at Login and Quit"
         }
         driver.updateIcon(false)
         window = makeDriverWindow(driver)
         driver.hidePanel = { [weak self] in self?.window.orderOut(nil) }
         driver.panelVisible = { [weak self] in self?.window.isVisible == true }
         driver.showRequest = { [weak self] in self?.window.orderFront(nil) }
+        driver.showSetup = { [weak self] in self?.show() }
+        driver.reopenApp = { failed in
+            // Wait until Launch Services has started this exact bundle before
+            // closing the old instance. Never leave the user without a Driver.
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.createsNewApplicationInstance = true
+            configuration.activates = true
+            NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { app, error in
+                DispatchQueue.main.async {
+                    guard error == nil, let app, !app.isTerminated,
+                          app.processIdentifier != getpid() else { failed(); return }
+                    NSApp.terminate(nil)
+                }
+            }
+        }
+        driver.resumePermissionSetup(.standard)
         let center = NSWorkspace.shared.notificationCenter
         for event in [NSWorkspace.willSleepNotification, NSWorkspace.sessionDidResignActiveNotification] {
             center.addObserver(self, selector: #selector(endSharing(_:)), name: event, object: nil)
@@ -110,7 +126,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func endSharing(_ notification: Notification) { driver.stop() }
 
-    func applicationWillTerminate(_ notification: Notification) { driver.stop() }
+    func applicationWillTerminate(_ notification: Notification) { driver.prepareForTermination() }
+    func applicationDidBecomeActive(_ notification: Notification) { driver.refreshPermissions() }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         show()
         return true
@@ -121,8 +138,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if driver.error != nil { show() }
     }
 
+    @objc private func disableControl() { driver.setControl(false) }
+    @objc private func disableNetwork() { driver.turnOffLocalNetwork() }
+
     func statusMenu() -> NSMenu {
         let menu = NSMenu()
+        if driver.control {
+            menu.addItem(withTitle: "Disable Mouse and Keyboard", action: #selector(disableControl), keyEquivalent: "").target = self
+        }
+        if driver.address != .loopback {
+            let title = driver.sharing || driver.starting ? "Stop Sharing and Disable Local Network" : "Disable Local Network"
+            menu.addItem(withTitle: title, action: #selector(disableNetwork), keyEquivalent: "").target = self
+        }
+        if !menu.items.isEmpty { menu.addItem(.separator()) }
         let login = menu.addItem(withTitle: "Open at Login", action: #selector(toggleLogin), keyEquivalent: "")
         login.target = self
         login.state = driver.login ? .on : .off

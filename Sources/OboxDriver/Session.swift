@@ -80,6 +80,7 @@ struct Pairing {
 protocol DesktopService: AnyObject {
     var hasScreenPermission: Bool { get }
     var hasControlPermission: Bool { get }
+    var accessibilityApproved: Bool { get }
     func invalidateFrames()
     func requestView()
     func requestControl()
@@ -91,6 +92,7 @@ protocol DesktopService: AnyObject {
 }
 
 extension DesktopService {
+    var accessibilityApproved: Bool { hasControlPermission }
     var pointer: PointerPosition? { nil }
     func invalidateFrames() {}
 }
@@ -107,7 +109,7 @@ final class Session {
         let desktopOnly: Bool
         let localModel: String?
         let agents: [String]
-        let running, screen, driverOpen, controlPermission, inputEnabled, control: Bool
+        let running, screen, driverOpen, controlPermission, controlPending, inputEnabled, control: Bool
         let messages: [ChatMessage]
         let queued: [QueuedMessage]
     }
@@ -117,6 +119,7 @@ final class Session {
     private(set) var pairing = Pairing()
     private(set) var browserHost: String?
     var panelVisible: () -> Bool = { false }
+    var controlPending: () -> Bool = { false }
     var allowControl = false {
         didSet {
             if !allowControl {
@@ -312,7 +315,8 @@ final class Session {
                                   desktopOnly: runner.mode == .desktop, localModel: runner.mode.model,
                                   agents: runner.available, running: runner.running,
                                   screen: canView, driverOpen: panelVisible(),
-                                  controlPermission: desktop.hasControlPermission, inputEnabled: allowControl,
+                                  controlPermission: desktop.hasControlPermission, controlPending: controlPending(),
+                                  inputEnabled: allowControl,
                                   control: canControl,
                                   messages: canView ? runner.messages : [], queued: canView ? runner.queued : [])
                 return send(.json(state))

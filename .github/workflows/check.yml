@@ -34,7 +34,7 @@ jobs:
           hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount" Open-Box.dmg
           trap 'hdiutil detach "$mount"' EXIT
           test "$(readlink "$mount/Applications")" = /Applications
-          test -s "$mount/How to install.txt"
+          test ! -e "$mount/How to install.txt"
           app="$mount/Open Box Driver.app"
           codesign --verify --deep --strict --all-architectures "$app"
           lipo "$app/Contents/MacOS/OboxDriver" -verify_arch arm64

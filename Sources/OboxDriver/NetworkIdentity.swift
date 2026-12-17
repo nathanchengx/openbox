@@ -6,7 +6,7 @@ import Darwin
 
 /// Only Wi-Fi / Ethernet interfaces with a private or shared IPv4 address are offered.
 /// The listener also checks the peer's subnet, even when the Mac has other routes.
-struct LocalAddress: Equatable {
+struct LocalAddress: Equatable, Codable {
     let ip: String
     let mask: UInt32
     let interfaceName: String?

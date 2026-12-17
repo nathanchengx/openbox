@@ -16,6 +16,8 @@ final class Driver: ObservableObject {
     private var startup = UUID()
     var updateIcon: (Bool) -> Void = { _ in }
     var showRequest: () -> Void = {}
+    var showSetup: () -> Void = {}
+    var reopenApp: ((@escaping () -> Void) -> Void)?
     var hidePanel: () -> Void = {}
     var panelVisible: () -> Bool = { false }
 
@@ -28,7 +30,17 @@ final class Driver: ObservableObject {
     @Published private(set) var needsScreenPermission = false
     @Published private(set) var needsControlPermission = false
     @Published private(set) var control = false
+    @Published private(set) var reopening = false
     private var controlDeadline: Date?
+    // A short-lived, single-use record of a local Allow click. Never restore
+    // a listener, browser token or task after a macOS permission restart.
+    private struct PermissionSetup: Codable {
+        let deadline: Date
+        let requestedControl: Bool
+        let address: LocalAddress
+    }
+    private static let setupKey = "pendingPermissionSetup"
+    private var setupDefaults: UserDefaults?
     @Published var sharing = false
     @Published var starting = false
     @Published var error: String?
@@ -106,6 +118,47 @@ final class Driver: ObservableObject {
         sharingActivity = nil
     }
 
+    func resumePermissionSetup(_ defaults: UserDefaults, now: Date = Date()) {
+        setupDefaults = defaults
+        guard let data = defaults.data(forKey: Self.setupKey) else { return }
+        defaults.removeObject(forKey: Self.setupKey)
+        guard let setup = try? JSONDecoder().decode(PermissionSetup.self, from: data),
+              setup.deadline > now, setup.deadline.timeIntervalSince(now) <= 120 else { return }
+        if choices.contains(setup.address) { allowLocalNetwork(setup.address) }
+        if setup.requestedControl {
+            if desktop.hasControlPermission { setControl(true) }
+            else { error = "Accessibility is still unavailable. Check Open Box Driver in System Settings, then click Allow." }
+        }
+    }
+
+    private func rememberPermissionSetup() {
+        let setup = PermissionSetup(deadline: controlDeadline ?? Date().addingTimeInterval(120),
+                                    requestedControl: control || needsControlPermission, address: address)
+        setupDefaults?.set(try? JSONEncoder().encode(setup), forKey: Self.setupKey)
+    }
+
+    func restartForPermission() {
+        guard !reopening, !starting, needsControlPermission || needsScreenPermission,
+              let reopenApp else { return }
+        rememberPermissionSetup()
+        reopening = true
+        reopenApp { [weak self] in
+            guard let self else { return }
+            self.reopening = false
+            self.setupDefaults?.removeObject(forKey: Self.setupKey)
+            self.setControl(false)
+            self.error = "Couldn’t restart the Driver. Quit and reopen it from Applications."
+            self.showSetup()
+        }
+    }
+
+    func prepareForTermination() {
+        // macOS can terminate the original process inside a permission prompt.
+        // Leave the one-shot handoff intact for Quit & Reopen.
+        setupDefaults = nil
+        stop()
+    }
+
     func setLogin(_ enabled: Bool) {
         do {
             if enabled { try SMAppService.mainApp.register() }
@@ -129,13 +182,17 @@ final class Driver: ObservableObject {
             return
         }
         address = choice
+        if needsControlPermission || needsScreenPermission { rememberPermissionSetup() }
         error = nil
     }
 
     func turnOffLocalNetwork() {
         guard address != .loopback else { return }
         if sharing || starting { stop() }
-        else { address = .loopback }
+        else {
+            address = .loopback
+            if needsControlPermission || needsScreenPermission { rememberPermissionSetup() }
+        }
     }
 
     @discardableResult
@@ -153,10 +210,14 @@ final class Driver: ObservableObject {
     // Both Allow and Start sharing are local actions. Approving Screen
     // Recording alone never starts the listener or creates an invitation.
     func requestScreenPermission() {
-        guard !starting, !sharing else { return }
-        if !desktop.hasScreenPermission { desktop.requestView() }
+        guard !starting, !sharing, !reopening else { return }
+        if !desktop.hasScreenPermission {
+            rememberPermissionSetup()
+            desktop.requestView()
+        }
         screenAllowed = desktop.hasScreenPermission
         needsScreenPermission = !screenAllowed
+        if screenAllowed && !needsControlPermission { setupDefaults?.removeObject(forKey: Self.setupKey) }
     }
 
     private func requireScreenPermission() -> Bool {
@@ -177,12 +238,14 @@ final class Driver: ObservableObject {
     }
 
     func showScreenSettings() {
+        rememberPermissionSetup()
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
             NSWorkspace.shared.open(url)
         }
     }
 
     func showControlSettings() {
+        guard !reopening else { return }
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
         }
@@ -191,46 +254,65 @@ final class Driver: ObservableObject {
     // Only a local Allow action can request mouse and keyboard access.
     func setControl(_ enabled: Bool) {
         if enabled {
-            guard !starting, !sharing || requireScreenPermission() else { return }
-            if !desktop.hasControlPermission { desktop.requestControl() }
-            guard desktop.hasControlPermission else {
-                // Only a recent local Allow click can complete asynchronously.
+            guard !starting, !reopening, !sharing || requireScreenPermission() else { return }
+            error = nil
+            if !desktop.hasControlPermission {
                 controlDeadline = Date().addingTimeInterval(120)
                 needsControlPermission = true
+                rememberPermissionSetup()
+                desktop.requestControl()
+                refreshPermissions()
                 return
             }
-        } else {
-            active?.detachTools()
         }
+        applyControl(enabled)
+    }
+
+    private func applyControl(_ enabled: Bool) {
+        if !enabled { active?.detachTools() }
         controlDeadline = nil
         needsControlPermission = false
+        setupDefaults?.removeObject(forKey: Self.setupKey)
         control = enabled
         active?.allowControl = enabled
     }
 
     // A lock or loss of Screen Recording ends the whole session.
     func refreshPermissions(now: Date = Date()) {
+        guard !reopening else { return }
         let allowed = desktop.hasScreenPermission
         if (sharing || starting) && (!allowed || !desktop.canView) {
             stop()
             needsScreenPermission = !allowed
         }
         if screenAllowed != allowed { screenAllowed = allowed }
-        if needsScreenPermission && allowed { needsScreenPermission = false }
+        if needsScreenPermission && allowed {
+            needsScreenPermission = false
+            if !needsControlPermission { setupDefaults?.removeObject(forKey: Self.setupKey) }
+            showSetup()
+        }
         if control && !desktop.hasControlPermission {
             setControl(false)
         } else if let deadline = controlDeadline {
             if now >= deadline {
                 setControl(false)
-            } else if !starting && desktop.hasControlPermission {
-                setControl(true)
+            } else if !starting {
+                let ready = desktop.hasControlPermission
+                if !sharing, reopenApp != nil, ready || desktop.accessibilityApproved {
+                    restartForPermission()
+                } else if ready {
+                    // Preserve an active connection if input is already usable.
+                    applyControl(true)
+                    showSetup()
+                }
             }
         }
     }
 
     func start() {
-        guard server == nil, !starting, refreshNetwork() else { return }
+        guard server == nil, !starting, !reopening, refreshNetwork() else { return }
         refreshPermissions()
+        guard !reopening, !needsControlPermission else { return }
         error = nil
         requestScreenPermission()
         guard requireScreenPermission() else { return }
@@ -257,6 +339,7 @@ final class Driver: ObservableObject {
         fingerprint = identity.fingerprint
         let session = Session(runner: AgentRunner(workspace: workspace, mode: mode), desktop: desktop)
         session.panelVisible = panelVisible
+        session.controlPending = { [weak self] in self?.needsControlPermission == true }
         session.allowControl = control && desktop.hasControlPermission
         session.onChange = { [weak self] in self?.sync() }
         let listener = try LocalServer(address: address, port: Self.port, identity: identity, handler: session.handle)
@@ -304,6 +387,7 @@ final class Driver: ObservableObject {
     }
 
     func stop() {
+        setupDefaults?.removeObject(forKey: Self.setupKey)
         endSharingActivity()
         startup = UUID()
         server?.stop()

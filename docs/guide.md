@@ -4,7 +4,7 @@
 
 ## Install on your Mac
 
-Download the [signed and notarized disk image](https://github.com/nathanchengx/openbox/releases/download/v0.1.13/Open-Box.dmg) for macOS 14 or later on Apple silicon or Intel. Quit any older Driver from the menu bar, open the DMG, drag Open Box Driver to Applications and launch that copy. You can eject the disk image. Your phone only needs a browser.
+Download the [signed and notarized disk image](https://github.com/nathanchengx/openbox/releases/download/v0.1.14/Open-Box.dmg) for macOS 14 or later on Apple silicon or Intel. Quit any older Driver from the menu bar, open the DMG, drag Open Box Driver to Applications and launch that copy. You can eject the disk image. Your phone only needs a browser.
 
 ## Choose a mode
 
@@ -52,7 +52,7 @@ Chat works without **Mouse and keyboard**. Enable it before sending a request th
 
 Keep the Mac awake and unlocked with an active display. The Driver window hides after pairing. Reopening it keeps the desktop and chat live. The Driver itself stays out of the video, and remote mouse and keyboard input is disabled while its settings are visible. Use **Stop sharing** to disconnect.
 
-**Mouse and keyboard** starts off. Click **Allow** in the Driver and grant Accessibility. Grant access within two minutes to finish automatically. A green **Allowed** badge confirms the setting. After cancellation or timeout, click **Allow** to try again. Hide Driver settings to enable remote input. Send a new task in chat. Try “Open obox.dev in Chrome, then switch to Finder.” Codex and Claude Code can use Open Box to open Mac apps by name, open HTTPS links in Google Chrome, inspect the main display, move the pointer, drag, scroll, click, type and press keyboard shortcuts. macOS may require you to handle protected prompts yourself.
+**Mouse and keyboard** starts off. Click **Allow** in the Driver and grant Accessibility. Grant access within two minutes. When you first grant Accessibility during setup, the Driver reopens and checks access before showing a neon-green **Allowed** badge. If you are sharing already and access takes effect immediately, the session stays connected. If permission is still pending, choose **Restart Driver** and pair again. After cancellation or timeout, click **Allow** to try again. Hide Driver settings to enable remote input. Send a new task in chat. Try “Open obox.dev in Chrome, then switch to Finder.” Codex and Claude Code can use Open Box to open Mac apps by name, open HTTPS links in Google Chrome, inspect the main display, move the pointer, drag, scroll, click, type and press keyboard shortcuts. macOS may require you to handle protected prompts yourself.
 
 The Driver makes these tools available for the task when you start it with control enabled and settings hidden. Open Box permits the agent to use them without asking you to approve each action. Opening settings pauses desktop input. Turning control off or stopping the task revokes the tools. A task started without control needs to be sent again after you enable it.
 
@@ -62,13 +62,13 @@ Open Box sends compressed snapshots of the main display a few times per second. 
 
 ### Step in yourself
 
-With **Mouse and keyboard** enabled, select **Take control** in the browser. If the agent is working, confirm that you want to stop the task first. Click, double-click, scroll or type. On a touchscreen, long-press for a right-click and swipe to scroll. Choose **Release control** to chat again. To revoke browser and agent control immediately, turn off **Mouse and keyboard** on the Mac.
+With **Mouse and keyboard** enabled, select **Take control** in the browser. If the agent is working, confirm that you want to stop the task first. Click, double-click, scroll or type. On a touchscreen, long-press for a right-click and swipe to scroll. Choose **Release control** to chat again. To revoke browser and agent control immediately, right-click the Open Box menu bar icon and choose **Disable Mouse and Keyboard**.
 
 ## End a session
 
 Only one browser can pair at a time. It must keep the same IP address. To reconnect, use the exact address you paired with. If the Mac loses the Bonjour name, sessions using that name end. Sessions using the numeric address can continue. Sessions end after eight hours or 15 minutes without authenticated requests. The browser’s automatic checks for updates count as activity. If the Mac locks, sleeps or loses its selected network address, you’ll need to pair again.
 
-**Disconnect** in the browser or **Stop sharing** on the Mac ends pairing, clears the chat, stops the current task and turns off **Mouse and keyboard**. The Driver closes the listener and resets **Local network** to **This Mac only**. Clicking **Turn off** next to **Local network** ends network sharing too.
+**Disconnect** in the browser or **Stop sharing** on the Mac ends pairing, clears the chat, stops the current task and turns off **Mouse and keyboard**. The Driver closes the listener and resets **Local network** to **This Mac only**. Right-click the Open Box menu bar icon to disable Mouse and Keyboard or Local Network. Disabling the network while sharing also ends the session.
 
 Right-click Box Buddy in the Mac menu bar to choose **Open at Login** or quit the app. Opening at login leaves sharing off.
 
@@ -87,14 +87,14 @@ Open Box keeps the latest 40 messages in memory and resumes a separate conversat
 | No agent or no reply | Run the command in Terminal on the Mac and verify sign-in. Open Box checks common Homebrew, npm and user bin directories plus its launch PATH. Finder may have a different PATH from Terminal. |
 | No pairing code | Grant Screen Recording to Open Box Driver in System Settings → Privacy & Security. Reopen the app if prompted and click **Start sharing** again. |
 | Blank desktop or missing chat | Check for an active display. After sleep or lock, unlock the Mac and pair again. |
-| Agent cannot click or type | Check **Mouse and keyboard** in the Driver and Accessibility on the Mac. Wait for the green **Allowed** badge and hide Driver settings before sending a new task. If Accessibility already shows the app but access is missing, quit the Driver and reopen the copy in Applications. macOS or the agent may block some actions. |
+| Agent cannot click or type | Check **Mouse and keyboard** in the Driver and Accessibility on the Mac. Wait for the green **Allowed** badge and hide Driver settings before sending a new task. If access is still pending, click **Restart Driver** and pair again. macOS or the agent may block some actions. |
 | Sharing fails to start | Check that port 9437 is free. After changing networks, allow **Local network** again before restarting sharing. |
 
 When reporting a problem, omit pairing codes, approval digits, cookies, private keys, screenshots of personal content, prompts and credentials.
 
 ## Build and test
 
-Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.13.zip), unzip it and double-click **Build Open Box.command** to compile and launch the app. Or run the following in Terminal.
+Install Xcode Command Line Tools with `xcode-select --install` if needed. Use a current macOS SDK and Swift 5.10 or later. Download the [source archive](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.14.zip), unzip it and double-click **Build Open Box.command** to compile and launch the app. Or run the following in Terminal.
 
 ```sh
 git clone https://github.com/nathanchengx/openbox.git
@@ -114,7 +114,7 @@ For a universal image with a compatible Xcode toolchain, run `OBOX_UNIVERSAL=1 .
 2. Ask the default agent to draft a short itinerary. Refresh the tab, check the conversation, stop a task and switch providers if both are installed.
 3. Open a blank document on the Mac. Enable **Mouse and keyboard**, grant Accessibility, close the Driver window, take control, type sample text and release control.
 4. With only test content visible, ask the agent to click in the document and type. Verify the cursor and ring, toggle them off and back on, and check the expanded view. This may send the display to the provider and consume plan usage.
-5. Confirm that the live desktop updates with the Driver hidden. Reopen the Driver window and confirm the desktop stays live, chat accepts new tasks and remote input is blocked. Turn off **Mouse and keyboard**, close the window and verify the browser can only view the desktop. Lock and unlock the Mac and verify the session ended.
+5. Confirm that the live desktop updates with the Driver hidden. Reopen the Driver window and confirm the desktop stays live, chat accepts new tasks and remote input is blocked. Right-click the Open Box menu bar icon, choose **Disable Mouse and Keyboard**, close the window and verify the browser can only view the desktop. Lock and unlock the Mac and verify the session ended.
 6. Start sharing again if needed and pair the phone. Stop sharing and confirm **This Mac only** is restored. Allow **Local network** again, restart sharing and verify the old session cookie fails.
 
 ## Source layout

@@ -4,7 +4,7 @@
 
 Tell Obox what to do from any browser on the same trusted private network. Obox uses Codex or Claude Code to work in apps on your Mac. Only the Mac needs the Driver.
 
-[**Download Open Box for Mac**](https://github.com/nathanchengx/openbox/releases/download/v0.1.13/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/openbox/releases/download/v0.1.13/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.13.zip) · [Website](https://obox.dev)
+[**Download Open Box for Mac**](https://github.com/nathanchengx/openbox/releases/download/v0.1.14/Open-Box.dmg) · [Checksum](https://github.com/nathanchengx/openbox/releases/download/v0.1.14/Open-Box.dmg.sha256) · [Source](https://github.com/nathanchengx/openbox/archive/refs/tags/v0.1.14.zip) · [Website](https://obox.dev)
 
 macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
@@ -16,7 +16,7 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 2. For AI commands, Open Box detects standalone and bundled copies of Codex and Claude Code. Sign in to your chosen CLI on this Mac. If needed, install [Codex CLI](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview).
 3. Choose an **Agent**. Codex is the default. You can also choose Claude Code, a [local Ollama model or Desktop only](docs/guide.md#choose-a-mode).
 4. Click **Allow** next to **Screen sharing** and grant macOS Screen Recording access. Reopen the app if prompted.
-5. To let your agent click and type in Mac apps, allow **Mouse and keyboard** and grant Accessibility. Approve within two minutes and look for the green **Allowed** badge. Hide the Driver window to enable input. Chat works with this off.
+5. To let your agent click and type in Mac apps, allow **Mouse and keyboard** and grant Accessibility. Grant access within two minutes. During setup the Driver reopens and checks access before showing a neon-green **Allowed** badge. Hide the Driver window to enable input. Chat works with this off.
 6. To pair a phone or laptop, click **Allow** next to **Local network**. Choose a trusted address if prompted. Leave it off for **This Mac only** (`https://localhost:9437` on the Mac, no QR code).
 7. Click **Start sharing** to get a pairing code. macOS may ask for Local Network access so Bonjour can advertise `obox.local` on your chosen network.
 
@@ -50,7 +50,7 @@ With **Mouse and keyboard** allowed and Driver settings hidden, your agent can o
 
 *Screenshots illustrate a simulated session and may omit the approval step.*
 
-**Want to step in?** Select **Take control** in the browser. If a task is running, confirm that you want to stop it first. Choose **Release control** to return to chat. To revoke desktop control for both the browser and the agent, turn off **Mouse and keyboard** on the Mac.
+**Want to step in?** Select **Take control** in the browser. If a task is running, confirm that you want to stop it first. Choose **Release control** to return to chat. To revoke desktop control for both the browser and the agent, right-click the Open Box menu bar icon and choose **Disable Mouse and Keyboard**.
 
 ## What you’re sharing
 

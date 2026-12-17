@@ -116,6 +116,9 @@ final class Desktop {
     var hasScreenPermission: Bool { CGPreflightScreenCaptureAccess() }
     var canView: Bool { unlocked && hasScreenPermission }
     var hasControlPermission: Bool { CGPreflightPostEventAccess() }
+    // A change in Accessibility can be visible before this process can post
+    // events. Only use it as a signal to reopen, never to authorize input.
+    var accessibilityApproved: Bool { AXIsProcessTrusted() }
     var canControl: Bool { canView && hasControlPermission }
 
     // Sample only when an authorized browser frame is ready. No event monitors.

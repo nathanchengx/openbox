@@ -7,6 +7,8 @@ final class FakeDesktop: DesktopService {
     var hasScreenPermission = true
     var locked = false
     var hasControlPermission = true
+    var accessibilitySeen = false
+    var accessibilityApproved: Bool { accessibilitySeen || hasControlPermission }
     var canView: Bool { hasScreenPermission && !locked }
     var canControl: Bool { canView && hasControlPermission }
     var viewRequests = 0
@@ -31,6 +33,123 @@ final class FakeDesktop: DesktopService {
 }
 
 final class ControlTests: XCTestCase {
+    private func isolatedDefaults() throws -> UserDefaults {
+        let name = "dev.obox.test.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        addTeardownBlock { defaults.removePersistentDomain(forName: name) }
+        return defaults
+    }
+
+    func testStaleEventAccessReopensOnceAndVerifiesFreshProcess() throws {
+        let defaults = try isolatedDefaults()
+        let network = LocalAddress(ip: "192.168.1.8", mask: 0xffffff00)
+        let desktop = FakeDesktop()
+        desktop.hasControlPermission = false
+        let original = Driver(desktop: desktop, networkAddresses: { [network] })
+        original.resumePermissionSetup(defaults)
+        var attempts = 0
+        original.reopenApp = { _ in attempts += 1 }
+        original.allowLocalNetwork(network)
+        original.setControl(true)
+        original.start()
+        XCTAssertFalse(original.sharing || original.starting)
+        XCTAssertEqual(attempts, 0)
+        desktop.accessibilitySeen = true
+        original.refreshPermissions()
+        original.refreshPermissions()
+        XCTAssertEqual(attempts, 1)
+        XCTAssertFalse(original.control)
+        XCTAssertTrue(original.reopening)
+        original.prepareForTermination()
+
+        let fresh = Driver(desktop: FakeDesktop(), networkAddresses: { [network] })
+        fresh.resumePermissionSetup(defaults)
+        XCTAssertTrue(fresh.control)
+        XCTAssertEqual(fresh.address, network)
+        XCTAssertFalse(fresh.sharing || fresh.starting || fresh.paired)
+        XCTAssertNil(fresh.code)
+        let unrelated = Driver(desktop: FakeDesktop(), networkAddresses: { [network] })
+        unrelated.resumePermissionSetup(defaults)
+        XCTAssertFalse(unrelated.control)
+        XCTAssertEqual(unrelated.address, .loopback)
+    }
+
+    func testPermissionRelaunchNeverRestoresCanceledExpiredOrDeniedAccess() throws {
+        for reason in ["cancel", "stop", "expired", "denied", "failure"] {
+            let defaults = try isolatedDefaults()
+            let desktop = FakeDesktop()
+            desktop.hasControlPermission = false
+            let original = Driver(desktop: desktop)
+            original.resumePermissionSetup(defaults)
+            original.setControl(true)
+            if reason == "cancel" { original.setControl(false) }
+            if reason == "stop" { original.stop() }
+            if reason == "failure" {
+                original.reopenApp = { fail in fail() }
+                original.restartForPermission()
+                XCTAssertNotNil(original.error)
+                XCTAssertFalse(original.reopening)
+            }
+            original.prepareForTermination()
+            desktop.hasControlPermission = reason != "denied"
+            let fresh = Driver(desktop: desktop)
+            fresh.reopenApp = { _ in XCTFail("Restart loop") }
+            fresh.resumePermissionSetup(defaults, now: Date().addingTimeInterval(reason == "expired" ? 121 : 0))
+            fresh.refreshPermissions()
+            XCTAssertFalse(fresh.control || fresh.sharing || fresh.reopening, reason)
+        }
+    }
+
+    func testScreenRestartPreservesLocalChoiceButDoesNotStartSharing() throws {
+        let defaults = try isolatedDefaults()
+        let desktop = FakeDesktop()
+        desktop.hasScreenPermission = false
+        let first = Driver(desktop: desktop)
+        first.resumePermissionSetup(defaults)
+        first.setControl(true)
+        first.requestScreenPermission()
+        first.prepareForTermination()
+        let fresh = Driver(desktop: FakeDesktop())
+        fresh.resumePermissionSetup(defaults)
+        XCTAssertTrue(fresh.control && fresh.screenAllowed)
+        XCTAssertFalse(fresh.sharing || fresh.paired)
+    }
+
+    func testLiveGrantShowsSettingsWithoutDisconnecting() {
+        let desktop = FakeDesktop()
+        desktop.hasControlPermission = false
+        let driver = Driver(desktop: desktop)
+        driver.sharing = true
+        driver.paired = true
+        var shown = 0
+        driver.showSetup = { shown += 1 }
+        driver.reopenApp = { _ in XCTFail("Unnecessary restart") }
+        driver.setControl(true)
+        desktop.hasControlPermission = true
+        driver.refreshPermissions()
+        driver.refreshPermissions()
+        XCTAssertEqual(shown, 1)
+        XCTAssertTrue(driver.control && driver.sharing && driver.paired)
+    }
+
+    @MainActor
+    func testPermissionRevocationActionsAreInStatusMenu() throws {
+        let local = LocalAddress(ip: "192.168.1.8", mask: 0xffffff00)
+        let driver = Driver(desktop: FakeDesktop(), networkAddresses: { [local] })
+        let delegate = AppDelegate(driver: driver)
+        driver.setControl(true)
+        driver.allowLocalNetwork(local)
+        let menu = delegate.statusMenu()
+        XCTAssertEqual(menu.items.prefix(2).map(\.title), ["Disable Mouse and Keyboard", "Disable Local Network"])
+        for item in menu.items.prefix(2) {
+            XCTAssertTrue(item.target === delegate)
+            let action = try XCTUnwrap(item.action)
+            XCTAssertTrue(NSApplication.shared.sendAction(action, to: item.target, from: item))
+        }
+        XCTAssertFalse(driver.control)
+        XCTAssertEqual(driver.address, .loopback)
+    }
+
     @MainActor
     func testStatusMenuKeepsAppActionsOutsideSetup() {
         let driver = Driver(desktop: FakeDesktop())

@@ -50,12 +50,17 @@ struct DriverView: View {
             .background(.background, in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.primary.opacity(0.13)))
 
-            if driver.needsScreenPermission {
-                Text("Allow Screen Recording for Open Box Driver in System Settings. Reopen the app if macOS asks.")
-                    .font(.callout)
+            if driver.reopening {
+                Text("Reopening Open Box Driver…").font(.callout)
             } else if driver.needsControlPermission {
-                Text("Allow Open Box Driver in System Settings within two minutes. Mouse and keyboard will turn on automatically.")
+                Text(driver.sharing ? "Allow Accessibility in System Settings. If access is still pending, restart the Driver and pair again." : "Allow Accessibility in System Settings within two minutes. The Driver will reopen automatically.")
                     .font(.callout)
+                Button(driver.sharing ? "Restart Driver and disconnect" : "Restart Driver", action: driver.restartForPermission)
+                    .buttonStyle(.link).disabled(driver.starting)
+            } else if driver.needsScreenPermission {
+                Text("Allow Screen Recording in System Settings. Choose Quit & Reopen if macOS asks.")
+                    .font(.callout)
+                Button("Restart Driver", action: driver.restartForPermission).buttonStyle(.link)
             } else if let agent = driver.mode.defaultAgent, !driver.agents.contains(agent) {
                 if agent == "codex" {
                     Text("To message Obox, install [Codex CLI](https://developers.openai.com/codex/cli/) and sign in on this Mac, or choose another agent. For screen access without AI, choose Desktop only.").font(.callout)
@@ -70,6 +75,7 @@ struct DriverView: View {
             Text(trust).font(.callout).foregroundStyle(.secondary)
             actions
         }
+        .disabled(driver.reopening)
         .padding(20).frame(width: 420)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -94,11 +100,9 @@ struct DriverView: View {
         let available = !driver.choices.isEmpty
         let detail = localOnly ? (available ? "This Mac only" : "No private network")
             : (driver.paired ? "Connected · " : "") + driver.address.ip
-        let action: String? = localOnly ? (available && !driver.sharing ? "Allow" : nil) : "Turn off"
+        let action: String? = localOnly && available && !driver.sharing ? "Allow" : nil
         return permission("Local network", detail: detail, allowed: !localOnly, action: action) {
-            if !localOnly {
-                driver.turnOffLocalNetwork()
-            } else if let choice = driver.singlePrivateNetwork {
+            if let choice = driver.singlePrivateNetwork {
                 driver.allowLocalNetwork(choice)
             } else {
                 pickingNetwork = true
@@ -153,12 +157,11 @@ struct DriverView: View {
             if allowed {
                 Text("Allowed")
                     .font(.callout.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color(red: 0.01, green: 0.14, blue: 0.06))
                     .padding(.horizontal, 10).frame(height: 26)
-                    .background(Color(red: 0.08, green: 0.46, blue: 0.25), in: Capsule())
+                    .background(Color(red: 0.22, green: 1, blue: 0.39), in: Capsule())
                     .fixedSize()
-            }
-            if let action {
+            } else if let action {
                 Button(action, action: perform)
                     .buttonStyle(PermissionButtonStyle())
                     .accessibilityLabel(action + " " + title.lowercased())
@@ -170,8 +173,8 @@ struct DriverView: View {
     private var computerUse: some View {
         let waiting = driver.needsControlPermission
         return permission("Mouse and keyboard", detail: waiting ? "Waiting for Accessibility" : "Mac app control",
-                          allowed: driver.control, action: waiting ? "Cancel" : (driver.control ? "Turn off" : "Allow")) {
-            driver.setControl(!waiting && !driver.control)
+                          allowed: driver.control, action: waiting ? "Cancel" : "Allow") {
+            driver.setControl(!waiting)
             if driver.needsControlPermission { driver.showControlSettings() }
         }
     }
@@ -224,7 +227,7 @@ struct DriverView: View {
                     .font(.body.bold()).frame(maxWidth: .infinity).padding(.vertical, 5)
             }
             .buttonStyle(.borderedProminent).tint(driver.sharing ? .red : orange)
-            .disabled(driver.starting || driver.checkingModels)
+            .disabled(driver.starting || driver.checkingModels || (!driver.sharing && driver.needsControlPermission))
         }.controlSize(.large)
     }
 
