@@ -101,7 +101,7 @@ figcaption p, details { font-size: 15px; margin-top: 14px; }
 figcaption a { display: inline; text-decoration: underline; text-underline-offset: 3px; }
 strong, figcaption a { color: #232421; font-weight: 570; }
 summary { font-size: 14px; letter-spacing: -.015em; }
-.controls { gap: 24px; height: 82px; font-size: 15px; font-weight: 520; }
+.controls { position: sticky; bottom: 0; background: white; gap: 24px; height: 82px; font-size: 15px; font-weight: 520; }
 #count { margin-right: auto; color: var(--muted); font-size: 14px; }
 .controls button { min-height: 42px; }
 .next { min-width: 88px; border-radius: 11px; }
@@ -134,6 +134,20 @@ summary { font-size: 14px; letter-spacing: -.015em; }
   figcaption p, details { margin-top: 10px; font-size: 14px; line-height: 1.45; }
   .controls { height: 68px; }
 }
+@media (max-width: 690px) and (max-height: 700px) {
+  dialog { padding-inline: 16px; max-height: 94dvh; }
+  .tour-bar { height: 50px; }
+  .preview { height: 30dvh; }
+  .preview img { max-height: calc(30dvh - 20px); }
+  figure { gap: 14px; }
+  .controls { height: 60px; }
+}
+@media (max-height: 450px) {
+  dialog { max-height: 96dvh; }
+  .tour-bar, .controls { height: 52px; }
+  .preview { display: none; }
+  figure { grid-template-columns: 1fr; }
+}
 @media (max-width: 415px) {
   .actions { gap: 16px; }
   .actions a { font-size: 14px; gap: 6px; }
@@ -163,10 +177,16 @@ summary { font-size: 14px; letter-spacing: -.015em; }
   footer { align-content: center; line-height: 1.5; }
   nav a { min-height: 30px; }
 }
-@media (max-height: 500px) and (min-width: 680px) and (max-width: 850px) {
-  main { grid-template-columns: 52% 48%; text-align: left; gap: 0; padding: 12px 0; }
-  h1 { font-size: 6.1vw; }
-  .actions { justify-content: flex-start; gap: 15px; }
-  .actions a { font-size: 13px; }
-  .art { width: 100%; }
+@media (max-height: 500px) and (min-width: 540px) {
+  :root { --pad: 4vw; }
+  header { height: 54px; }
+  main { grid-template-columns: 55% 45%; text-align: left; gap: 0; padding: 6px 0; }
+  h1 { font-size: min(6vw, 11svh); }
+  .intro p { font-size: 14px; margin: 10px 0; line-height: 1.4; }
+  .actions { justify-content: flex-start; gap: 12px; margin-top: 12px; }
+  .actions a { font-size: 13px; min-height: 42px; gap: 6px; }
+  .actions .primary { padding-inline: 12px; }
+  .tour svg { display: none; }
+  .art { width: 100%; max-height: 58svh; }
+  footer { min-height: 44px; }
 }
