@@ -66,16 +66,16 @@ nav { font-size: 15px; font-weight: 500; letter-spacing: -.018em; gap: 34px; }
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 50px;
-  gap: 10px;
   font-size: 13px;
   font-weight: 490;
   line-height: 1;
   color: #52534f;
   width: fit-content;
-  padding: 8px 12px;
   letter-spacing: -.01em;
   box-shadow: 0 1px 2px #2221;
 }
+.release a { display: flex; align-items: center; gap: 9px; padding: 9px 12px; }
+.release a:first-child { font-weight: 600; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
 .divider { height: 12px; width: 1px; background: #dcded8; }
 .release svg { height: 13px; width: 13px; margin-left: -3px; }
@@ -239,7 +239,8 @@ dialog::backdrop { background: #15161585; backdrop-filter: blur(5px); }
   .github img { width: 16px; height: 16px; }
   .github svg { display: none; }
   .hero { padding-top: 31px; }
-  .release { font-size: 12px; padding: 7px 11px; }
+  .release { font-size: 12px; }
+  .release a { padding: 9px 10px; gap: 7px; }
   h1 { font-size: 12vw; }
   .intro > p:not(.system) { font-size: 16.5px; text-wrap: balance; }
   .actions { gap: 9px; margin-bottom: 12px; }
