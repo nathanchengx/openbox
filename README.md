@@ -4,7 +4,7 @@ Give Claude Code or Codex a Mac of its own. Send a task from your phone or lapto
 
 **One menu bar app for macOS. One browser on your network.** No Obox account, hosted relay, or controller install.
 
-[**Download Obox for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.0/Obox.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.0/Obox.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.0.zip)
+[Website](https://obox.dev) · [**Download Obox for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.0/Obox.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.0/Obox.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.0.zip)
 
 macOS 14+ · Apple silicon and Intel · MIT · Early access
 

@@ -10,3 +10,4 @@ xcuserdata/
 *.key
 *.mobileprovision
 *.log
+.vercel

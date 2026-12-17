@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbfbf9">
+  <title>Obox — Your Mac, in your browser</title>
+  <meta name="description" content="Run Claude Code or Codex on your Mac. Send tasks, see the desktop, and take control from a browser on your network. Free and open source.">
+  <link rel="canonical" href="https://obox.dev/">
+  <meta property="og:url" content="https://obox.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Obox — Your Mac, in your browser">
+  <meta property="og:description" content="Give Claude Code or Codex a Mac of its own. Pair your phone or laptop over your local network. Free and open source.">
+  <meta property="og:image" content="https://obox.dev/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/obox.svg">
+  <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/site.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 5.6Q7 3.7 8.75 4.7l11 6.3q1.75 1 0 2l-11 6.3Q7 20.3 7 18.4z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="wifi" viewBox="0 0 24 24"><path d="M1.5 8c6-5.4 15-5.4 21 0M5 12a10.5 10.5 0 0 1 14 0M8.5 16a5.25 5.25 0 0 1 7 0"/><circle cx="12" cy="20" r="1.15" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><rect x="2" y="3.5" rx="3.5" width="20" height="17"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m6.5 7.5-5 4.5 5 4.5m11-9 5 4.5-5 4.5m-3-13-5 17"/></symbol>
+  </svg>
+
+  <header class="wrap">
+    <a class="brand" href="/" aria-label="Obox home"><img src="/obox.svg" width="38" height="38" alt="">Obox</a>
+    <nav aria-label="Main">
+      <a href="#setup">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a class="github" href="https://github.com/nathanchengx/obox"><img src="/github.svg" alt="" width="18" height="18">GitHub<svg aria-hidden="true"><use href="#up-right"/></svg></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero" aria-labelledby="headline">
+      <div class="intro">
+        <a class="release" href="https://github.com/nathanchengx/obox/releases/tag/v0.1.0">
+          <span class="dot"></span>v0.1.0 <span class="divider"></span> Early access
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></svg>
+        </a>
+        <h1 id="headline">Your Mac,<br>in your browser<span>.</span></h1>
+        <p>Run Claude Code or Codex on your Mac. Send tasks, watch the screen, and take control from any browser on your network.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.0/Obox.dmg"><img src="/apple.svg" alt="" width="21" height="21">Download for Mac</a>
+          <button class="button demo" data-demo hidden><svg aria-hidden="true"><use href="#play"/></svg>View demo</button>
+        </div>
+        <p class="system">macOS 14+ <span>·</span> Apple silicon &amp; Intel <span>·</span> <a href="#setup">Install help</a></p>
+      </div>
+      <div class="art">
+        <img src="/devices.svg" width="640" height="540" fetchpriority="high" alt="A Mac mini linked over Wi-Fi to a phone showing the Mac desktop and an Obox chat with Codex.">
+      </div>
+    </section>
+
+    <section class="wrap features" aria-label="Features">
+      <article>
+        <svg aria-hidden="true"><use href="#wifi"/></svg>
+        <h2>On your network</h2>
+        <p>Your browser connects directly to your Mac. No Obox account or cloud relay.</p>
+      </article>
+      <article>
+        <svg aria-hidden="true"><use href="#terminal"/></svg>
+        <h2>Bring your own agent</h2>
+        <p>Use Claude Code or Codex, run a local model with Ollama, or skip AI entirely.</p>
+      </article>
+      <article>
+        <svg aria-hidden="true"><use href="#code"/></svg>
+        <h2>Fully open source</h2>
+        <p>From the Mac driver to the browser interface, every part of Obox is MIT licensed.</p>
+      </article>
+    </section>
+
+    <section id="setup" class="wrap section">
+      <div class="steps">
+        <h2>How it works</h2>
+        <ol>
+          <li id="install">
+            <h3>Install Obox Driver</h3>
+            <p>Open the download on your Mac and drag Obox Driver into Applications. Apple hasn’t notarized this preview. If macOS blocks it, <a href="https://github.com/nathanchengx/obox#build-and-test">build from source</a>.</p>
+          </li>
+          <li>
+            <h3>Start sharing</h3>
+            <p>Open the menu bar app, choose a folder and your trusted network, then select <strong>Start sharing</strong>. Screen sharing and control are optional.</p>
+          </li>
+          <li>
+            <h3>Pair your browser</h3>
+            <p>Scan the QR code or open the address shown on the Mac. <a href="#certificate">Verify the certificate</a> before pairing. Enter the six-digit code if prompted.</p>
+          </li>
+        </ol>
+      </div>
+      <figure>
+        <img src="/desktop.png" width="1280" height="740" loading="lazy" alt="Example Obox session showing a dashboard on the left and a Codex chat on the right.">
+        <figcaption>Simulated session in a laptop browser</figcaption>
+      </figure>
+    </section>
+
+    <section id="faq" class="wrap section">
+      <div>
+        <h2>Questions</h2>
+        <a class="guide" href="https://github.com/nathanchengx/obox#readme">Read the guide <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+      </div>
+      <div class="questions">
+        <details>
+          <summary>What do I need?</summary>
+          <p>One Mac running macOS 14 or later and a modern browser on the same local network. Obox supports one paired browser at a time. Keep the Mac awake with its display unlocked for desktop access. The phone or laptop needs no app.</p>
+        </details>
+        <details>
+          <summary>Is Obox free?</summary>
+          <p>Yes. Obox is free to download, use, and modify under the <a href="https://github.com/nathanchengx/obox/blob/main/LICENSE">MIT license</a>. Hosted agents use your own account and may charge for usage. You can also choose Desktop only or run Codex with a local Ollama model.</p>
+        </details>
+        <details>
+          <summary>How do I connect my agent?</summary>
+          <p>Install and sign in to <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> on the Mac. In Obox Driver, choose <strong>Agents</strong> before starting a session. For local inference, start Ollama and choose a downloaded model that supports tools.</p>
+        </details>
+        <details>
+          <summary>What stays on my network?</summary>
+          <p>Your browser connects directly to the driver over HTTPS. Obox runs no relay. When you use a hosted agent, its provider may receive prompts, files, and screenshots. The chosen folder is a starting directory, not a sandbox. Only pair a browser you trust to use your Mac.</p>
+        </details>
+        <details id="certificate">
+          <summary>Why does my browser show a certificate warning?</summary>
+          <p>The Mac creates its own HTTPS certificate. Before accepting it, compare its SHA-256 fingerprint in the browser with <strong>Check certificate</strong> in Obox Driver. If you can’t verify a match, cancel pairing. Use a trusted network and keep the port closed to the internet.</p>
+        </details>
+        <details>
+          <summary>Can I take over the desktop?</summary>
+          <p>Yes. Enable <strong>Share screen</strong> and <strong>Allow browser and agent control</strong> on your Mac. Grant Screen Recording and Accessibility when prompted. In the browser, choose <strong>Take control</strong> to click, scroll, and type. Select <strong>Stop sharing</strong> on the Mac to end access.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <a class="brand" href="/" aria-label="Back to top"><img width="28" height="28" src="/obox.svg" alt="">Obox</a>
+    <nav aria-label="Project">
+      <a href="https://github.com/nathanchengx/obox">GitHub</a>
+      <a href="https://github.com/nathanchengx/obox/releases">Releases</a>
+      <a href="https://github.com/nathanchengx/obox/blob/main/LICENSE">MIT License</a>
+    </nav>
+  </footer>
+
+  <dialog aria-labelledby="demo-title">
+    <div class="demo-bar">
+      <h2 id="demo-title"><img src="/obox.svg" alt="" width="25" height="25">Obox demo</h2>
+      <button class="close" aria-label="Close demo"><svg aria-hidden="true"><use href="#x"/></svg></button>
+    </div>
+    <div class="slides" aria-live="polite">
+      <figure>
+        <img loading="lazy" src="/pair.png" alt="Browser pairing screen with a six-digit input.">
+        <figcaption>Pair a browser using the code on your Mac.</figcaption>
+      </figure>
+      <figure hidden>
+        <img loading="lazy" src="/phone.png" alt="On a phone, the user asks Codex to add a chart of weekly signups.">
+        <figcaption>Ask Codex to build a chart from your phone.</figcaption>
+      </figure>
+      <figure hidden>
+        <img loading="lazy" src="/desktop.png" alt="Laptop view of the simulated Obox session. The new chart appears on the Mac desktop.">
+        <figcaption>Review the result on the Mac’s screen. Take control to try it yourself.</figcaption>
+      </figure>
+    </div>
+    <div class="controls">
+      <span>Simulated session</span>
+      <div class="pages">
+        <button aria-label="Pair a browser"></button>
+        <button aria-label="Send a task"></button>
+        <button aria-label="View the result"></button>
+      </div>
+      <button class="next">Next</button>
+    </div>
+  </dialog>
+</body>
+</html>

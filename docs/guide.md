@@ -37,3 +37,13 @@ Local inference does not prevent an agent from accessing internet resources thro
 5. Open the driver panel and confirm frames pause. Stop sharing and confirm the browser loses access. Start again and verify that the previous browser cookie no longer works.
 
 When reporting a problem, omit pairing codes, session cookies, private keys, personal screenshots, prompts and CLI credentials.
+
+## Public website
+
+[obox.dev](https://obox.dev) is a static product page. The browser controller lives separately in `Sources/OboxDriver/Web` and runs on the user's Mac. The public website has no pairing endpoint, analytics, API keys or build step.
+
+To preview the website, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` from the repo root and visit [localhost](http://127.0.0.1:8000/). To self-host, serve the contents of `site/` at the web root. For Vercel, choose `site` as the root directory and Other as the framework.
+
+When publishing a new app release, update the version and GitHub download links in `site/index.html` and the README. The three simulated screens in `site/` are copies of the PNGs in `docs/`.
+
+The page bundles [Geist](https://github.com/vercel/geist-font) from Fontsource under the [SIL Open Font License](../site/Geist-LICENSE.txt). The Apple and GitHub marks are from [Simple Icons](https://github.com/simple-icons/simple-icons) under [CC0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md). Trademarks belong to their respective owners.
