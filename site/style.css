@@ -275,7 +275,7 @@ summary { font-size: 14px; letter-spacing: -.015em; }
 .chapter p a { display: inline; text-decoration: underline; text-underline-offset: 3px; }
 .chapter p a:not(:hover) { text-decoration-color: #aaa9a4; }
 .chapter video { display: block; width: 100%; height: auto; border-radius: inherit; }
-.cinema { border-radius: var(--radius); background: #2d1a32; }
+.cinema { border-radius: var(--radius); background: #f1f1ed; outline: 1px solid #24231912; }
 .cinema video { aspect-ratio: 16/9; }
 .switch:focus-visible { outline-color: #191a19; }
 .credits { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 24px; margin-top: 14px; }

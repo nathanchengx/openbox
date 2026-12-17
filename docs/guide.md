@@ -36,7 +36,7 @@ The paired browser can see your main display. Your AI provider may receive promp
 
 ## Ask your Mac
 
-After pairing, type what you want in the browser. Try “Plan a day in Kyoto and open the itinerary as a PDF.” Watch the Mac and read the reply in chat. To change the plan, ask “Can we start an hour later?” Keep the same agent selected for follow-up questions. Codex and Claude Code each have their own conversation.
+After pairing, type what you want in the browser. In the [Finder demo](https://obox.dev/#demo), “Find my Big Sur posters” brings up three files in Downloads. “Open the one with the bridge” opens the matching PDF in Preview. Try it with a folder on your Mac. Keep the same agent selected for follow-up questions. Codex and Claude Code each have their own conversation.
 
 Chat works without **Mouse and keyboard**. Enable it before sending a request that needs the agent to see the screen, click or type in an app through Open Box.
 

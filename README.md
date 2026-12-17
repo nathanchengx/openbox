@@ -28,7 +28,7 @@ macOS 14+ · Apple silicon and Intel · Open source · [MIT](LICENSE)
 
 ## Ask in chat
 
-Try “Plan a day in Kyoto and open the itinerary as a PDF.” Then ask the same agent, “Can we start an hour later?” Watch the itinerary change on your Mac.
+With **Mouse and keyboard** enabled, ask “Show me the PDFs in Downloads.” Then describe the one you want. In the [Finder demo](https://obox.dev/#demo), “Open the one with the bridge” picks out one of three Big Sur posters.
 
 If both agents are installed, you can switch between them in chat. Each has its own conversation. Open Box uses the agent’s login on the Mac. Your plan’s limits and any usage charges apply.
 
@@ -44,7 +44,7 @@ The Driver window hides after pairing. Opening it hides the desktop and chat his
 
 With **Mouse and keyboard** enabled, your agent can click and type anywhere on the Mac. Keep the Driver window closed and ask in chat. In the Desktop toolbar, **Show cursor and clicks** toggles the pointer and click highlights. This only changes your view.
 
-![Codex updates a Kyoto itinerary after a follow-up request](docs/desktop.png)
+![Codex opens the Big Sur bridge poster in Preview after a follow-up request](docs/desktop.png)
 
 *Screenshots illustrate a simulated session and may omit the approval step.*
 
