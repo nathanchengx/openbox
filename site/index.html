@@ -18,7 +18,7 @@
   <link rel="icon" type="image/svg+xml" href="/obox.svg?v=4">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=15">
+  <link rel="stylesheet" href="/style.css?v=16">
   <script defer src="/site.js?v=13"></script>
 </head>
 <body>
@@ -80,18 +80,15 @@
 
   <main>
     <section class="chapter" id="demo" aria-labelledby="demo-title">
-      <div class="lead">
-        <h2 id="demo-title">“Who needs a reply today?”</h2>
-        <p>Obox checks Mail on your Mac and finds one message that needs an answer. Send a follow-up from your phone. “Suggest 2 PM. Save a draft only.”</p>
-      </div>
+      <h2 id="demo-title">Your Mac at your command</h2>
       <div class="cinema">
-        <video id="walkthrough" controls autoplay muted loop playsinline preload="none" poster="/media/mail.webp" src="/media/mail.mp4" width="1600" height="900" aria-label="Obox checks a sample inbox and drafts a reply in Mail" aria-describedby="demo-text"></video>
+        <video id="walkthrough" controls autoplay muted loop playsinline preload="none" poster="/media/movie.webp" src="/media/movie.mp4" width="1600" height="900" aria-label="Obox looks up movie tickets, then finds poster files on the Mac" aria-describedby="demo-text"></video>
       </div>
       <div class="credits">
-        <p>Simulated demos use sample messages and prices. Pairing requires approval on your Mac.</p>
+        <p>Simulated demos use sample showtimes, prices and files.</p>
         <details>
           <summary>Video description</summary>
-          <p id="demo-text">Obox reads three messages in Mail. Only Maya needs a reply. She wants a time for Friday’s design review. A follow-up asks for a draft suggesting 2 PM. Obox leaves the draft open in Mail without sending it.</p>
+          <p id="demo-text">Obox checks tonight’s showtimes for Big Sur in Chrome. Two tickets for the 7:30 PM showing cost $28. No tickets are purchased. Next, Obox finds three Big Sur posters in Downloads. Asked for the one with the bridge, it opens Big Sur 02.pdf in Preview.</p>
         </details>
       </div>
     </section>
@@ -122,7 +119,9 @@
       <div class="ideas-bar">
         <h2 id="ideas-title">Try a sample task.</h2>
         <div class="choices" role="group" aria-label="Sample conversations" hidden>
-          <button aria-pressed="true" aria-controls="email">Email</button>
+          <button aria-pressed="true" aria-controls="tickets">Tickets</button>
+          <button aria-pressed="false" aria-controls="files">Files</button>
+          <button aria-pressed="false" aria-controls="email">Email</button>
           <button aria-pressed="false" aria-controls="prices">Prices</button>
           <button aria-pressed="false" aria-controls="pass">Travel</button>
         </div>
@@ -137,6 +136,44 @@
             <svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy prompt</span>
           </button>
         </div>
+
+        <article class="example" id="tickets" aria-label="Look up movie tickets">
+          <div class="mac-screen" role="img"
+               aria-label="Sunset Cinema lists Big Sur at 5:10, 7:30 and 9:45 PM."
+               data-result-label="The 7:30 PM showing costs $28 for two adults.">
+            <img class="before" loading="lazy" src="/media/cinema0.webp" width="1200" height="750" alt="">
+            <img class="after" loading="lazy" src="/media/cinema1.webp" width="1200" height="750" alt="">
+          </div>
+          <div class="conversation">
+            <div class="thread" role="log" aria-label="Look up movie tickets conversation" aria-live="polite">
+              <p class="me">Look up movie tickets for Big Sur tonight. Don’t buy anything.</p>
+              <p>Sunset Cinema has three showtimes.</p>
+              <p class="me">Which ones start after 7?</p>
+              <p>7:30 PM and 9:45 PM.</p>
+              <p class="me follow" hidden>Check the 7:30 price for two adults.</p>
+              <p class="result" hidden>Two adult tickets are $28 total. Nothing booked.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="example" id="files" aria-label="Find poster files">
+          <div class="mac-screen" role="img"
+               aria-label="Three Big Sur PDFs in Finder show redwoods, a bridge and a beach."
+               data-result-label="Big Sur 02.pdf is open in Preview with a bridge over the coast at sunset.">
+            <img class="before" loading="lazy" src="/media/posters.webp" width="1200" height="750" alt="">
+            <img class="after" loading="lazy" src="/media/preview.webp" width="1200" height="750" alt="">
+          </div>
+          <div class="conversation">
+            <div class="thread" role="log" aria-label="Find poster files conversation" aria-live="polite">
+              <p class="me">Find my Big Sur poster files.</p>
+              <p>I found three PDFs in Downloads.</p>
+              <p class="me">What’s on each one?</p>
+              <p>Redwoods, a bridge at sunset and a beach.</p>
+              <p class="me follow" hidden>Open the one with the bridge.</p>
+              <p class="result" hidden>I opened Big Sur 02.pdf in Preview.</p>
+            </div>
+          </div>
+        </article>
 
         <article class="example" id="email" aria-label="Review email">
           <div class="mac-screen" role="img"

@@ -256,13 +256,12 @@ summary { font-size: 14px; letter-spacing: -.015em; }
   background: var(--orange);
 }
 .chapter h2, .finish h2 { font-size: clamp(33px, 3.8vw, 52px); line-height: 1.07; font-weight: 560; letter-spacing: -.052em; text-wrap: balance; }
-.lead, .steps, .answers {
+.steps, .answers {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   gap: clamp(18px, 2vw, 28px);
 }
-.lead { align-items: center; margin-bottom: calc(var(--space) * .5); }
-.lead p { max-width: 46ch; font-size: clamp(16px, 1.36vw, 19px); }
+#demo-title { margin-bottom: calc(var(--space) * .5); }
 .chapter p a { display: inline; text-decoration: underline; text-underline-offset: 3px; }
 .chapter p a:not(:hover) { text-decoration-color: #aaa9a4; }
 .chapter video { display: block; width: 100%; height: auto; border-radius: inherit; }
@@ -463,8 +462,7 @@ summary { font-size: 14px; letter-spacing: -.015em; }
 .finish .actions, .finish nav { justify-content: center; }
 .finish nav { color: var(--muted); font-size: 14px; margin-top: var(--space); }
 @media (max-width: 850px) {
-  .lead, .answers { grid-template-columns: 1fr; }
-  .lead p { max-width: 54ch; }
+  .answers { grid-template-columns: 1fr; }
   .credits { flex-direction: column; }
   .credits summary { text-align: left; padding-block: 6px; }
   .credits details { max-width: none; }
@@ -491,7 +489,7 @@ summary { font-size: 14px; letter-spacing: -.015em; }
 }
 @media (max-width: 570px) {
   .choices { width: 100%; }
-  .choices button { flex: auto; padding-inline: 9px; }
+  .choices button { flex: auto; padding-inline: 6px; }
   .chat-bar { position: relative; }
   .copy { min-width: 36px; margin-left: 0; }
   .copy span { position: absolute; clip-path: inset(50%); }
@@ -502,6 +500,6 @@ summary { font-size: 14px; letter-spacing: -.015em; }
   .copy.copied span { clip-path: none; right: 12px; top: 85%; color: white; background: #232421; padding: 7px 12px; border-radius: 10px; z-index: 1; }
 }
 @media (max-width: 380px) {
-  .choices button { font-size: 14px; padding-inline: 6px; }
+  .choices button { font-size: 13px; padding-inline: 4px; }
   .chat-bar { gap: 6px; }
 }
