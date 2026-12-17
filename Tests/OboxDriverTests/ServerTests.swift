@@ -1,0 +1,38 @@
+import Foundation
+import XCTest
+@testable import OboxDriver
+
+final class ServerTests: XCTestCase {
+    func testHTTPSAndPackagedWebAssets() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cert = try NetworkIdentity.load(directory: directory)
+        XCTAssertEqual(try NetworkIdentity.load(directory: directory).fingerprint, cert.fingerprint)
+        let session = Session(runner: AgentRunner(workspace: directory, searchPaths: []), desktop: Desktop())
+        let port = UInt16.random(in: 20000...40000)
+        let server = try LocalServer(address: .loopback, port: port, identity: cert, handler: session.handle)
+        defer { server.stop() }
+        let finished = expectation(description: "TLS response")
+        server.start(ready: {
+            DispatchQueue.global().async {
+                defer { finished.fulfill() }
+                do {
+                    for (resource, marker) in [("/", "Pair your browser"), ("/app.js", "api/"), ("/app.css", ".pairing"), ("/api/state", "Pair this browser")] {
+                        let request = Process()
+                        request.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
+                        request.arguments = ["-q", "--noproxy", "*", "--insecure", "--max-time", "5", "--silent", "--show-error",
+                                             "https://127.0.0.1:\(port)" + resource]
+                        let pipe = Pipe()
+                        request.standardOutput = pipe
+                        try request.run()
+                        let text = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+                        request.waitUntilExit()
+                        XCTAssertEqual(request.terminationStatus, 0)
+                        XCTAssertTrue(text.contains(marker), "Resource missing: \(resource)")
+                    }
+                } catch { XCTFail(error.localizedDescription) }
+            }
+        }, failure: { reason in XCTFail(reason); finished.fulfill() })
+        wait(for: [finished], timeout: 25)
+    }
+}

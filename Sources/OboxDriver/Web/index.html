@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta name="referrer" content="no-referrer">
+  <title>Obox</title>
+  <link rel="stylesheet" href="app.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="box" viewBox="0 0 40 40">
+      <path fill="#ad3409" d="M5 16 20 8v16z"/>
+      <path fill="#d9480c" d="M35 16 20 8v16z"/>
+      <path fill="#ff9f62" d="M5 16 1 10 16 2l4 6z"/>
+      <path fill="#ff823a" d="M35 16 39 10 24 2l-4 6z"/>
+      <path fill="#ff651e" d="M5 16 20 24v14L5 30z"/>
+      <path fill="#f14308" d="M35 16 20 24v14l15-8z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6.5 14 0M8.5 16q3.5-3.5 7 0M12 20h.01"/></symbol>
+    <symbol id="leave" viewBox="0 0 24 24"><path d="M10 4H5q-2 0-2 2v12q0 2 2 2h5m0-8h11m-4-4 4 4-4 4"/></symbol>
+    <symbol id="display" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></symbol>
+    <symbol id="pointer" viewBox="0 0 24 24"><path d="M4 4l16 6-7 3-3 7zM13 13l7 7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M3 19.5V6q0-3 3-3h12q3 0 3 3v9q0 3-3 3H8l-5 3zM8 8h8m-8 5h4"/></symbol>
+    <symbol id="folder-icon" viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2z"/></symbol>
+    <symbol id="clear" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14m-9 4v6m4-6v6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m5 6 6 6-6 6m8 0h6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <main id="pairing" class="pairing">
+    <div class="welcome">
+      <div class="brand"><svg aria-hidden="true"><use href="#box"/></svg>Obox</div>
+      <form id="pair-form" class="card pair-card">
+        <h1>Pair your browser</h1>
+        <p id="pair-help">Enter the six-digit code from Obox Driver<br>on the Mac you want to control.</p>
+        <label id="digits" class="digits">
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off"
+            spellcheck="false" aria-label="Six-digit pairing code" aria-describedby="pair-help pair-error" required>
+        </label>
+        <button id="pair-button" class="primary" type="submit">
+          <span id="pair-label">Connect</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </button>
+        <p id="pair-error" class="error" role="alert" hidden></p>
+      </form>
+      <p class="network"><svg class="icon" aria-hidden="true"><use href="#wifi"/></svg>Keep both devices on the same network.</p>
+      <noscript>Enable JavaScript to pair this browser.</noscript>
+    </div>
+  </main>
+
+  <main id="workspace" hidden>
+    <header class="topbar">
+      <div class="brand"><svg aria-hidden="true"><use href="#box"/></svg>Obox</div>
+      <div class="host"><span class="dot"></span><span id="host" class="truncate"></span></div>
+      <button id="disconnect" aria-label="Disconnect" title="Disconnect">
+        <svg class="icon" aria-hidden="true"><use href="#leave"/></svg><span>Disconnect</span>
+      </button>
+    </header>
+
+    <div class="panes">
+      <section id="desktop" class="card desktop" aria-labelledby="desktop-title">
+        <div class="bar">
+          <h2 id="desktop-title"><svg class="icon" aria-hidden="true"><use href="#display"/></svg>Desktop</h2>
+          <button id="take-control" class="secondary" aria-pressed="false" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#pointer"/></svg><span>Take control</span>
+          </button>
+          <button id="expand-view" class="icon-button" title="Expand desktop" aria-label="Expand desktop" hidden>
+            <svg class="icon" aria-hidden="true"><use id="expand-icon" href="#expand"/></svg>
+          </button>
+        </div>
+        <div id="stage" class="stage">
+          <div id="screen-note" class="note" role="status">
+            <svg class="icon" aria-hidden="true"><use href="#display"/></svg>
+            <h3 id="screen-title">Connecting to display…</h3>
+            <p id="screen-help"></p>
+          </div>
+          <img id="frame" alt="Live view of the Mac desktop" draggable="false" hidden>
+        </div>
+        <form id="keys" hidden>
+          <input aria-label="Text to type on Mac" id="type-text" type="text" autocomplete="off" spellcheck="false"
+            placeholder="Type on Mac" maxlength="1024" required>
+          <button class="secondary" type="submit">Type</button>
+          <button type="button" data-key="escape">Esc</button>
+          <button type="button" data-key="tab">Tab</button>
+          <button type="button" data-key="delete" aria-label="Delete">⌫</button>
+          <button type="button" data-key="return" aria-label="Return">↵</button>
+        </form>
+        <p id="control-note" class="hint" hidden>Enable control in Obox Driver to interact with the desktop.</p>
+      </section>
+
+      <section id="conversation" class="card conversation" aria-label="Conversation">
+        <div class="bar">
+          <h2><svg class="icon" aria-hidden="true"><use href="#folder-icon"/></svg><span id="folder" class="truncate"></span></h2>
+          <button id="clear-chat" class="icon-button" aria-label="Clear conversation" title="Clear conversation">
+            <svg class="icon" aria-hidden="true"><use href="#clear"/></svg>
+          </button>
+        </div>
+        <div id="messages">
+          <div id="empty" class="note">
+            <svg class="icon" aria-hidden="true"><use href="#chat"/></svg>
+            <h3 id="empty-title">Start a conversation</h3>
+            <p id="empty-caption"></p>
+          </div>
+          <div id="transcript" role="log" aria-label="Messages"></div>
+          <div id="working" role="status" hidden><span class="dot"></span>Working…</div>
+        </div>
+        <form id="composer">
+          <textarea id="prompt" rows="2" maxlength="16384" placeholder="Ask your agent…" aria-label="Message" required></textarea>
+          <div class="actions">
+            <label id="model">
+              <svg class="icon" aria-hidden="true"><use href="#terminal"/></svg>
+              <select id="agent" aria-label="Agent"></select>
+              <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+            </label>
+            <button id="submit" class="primary" type="submit" title="Send" aria-label="Send">
+              <svg class="icon" aria-hidden="true"><use href="#send"/></svg>
+            </button>
+            <button id="stop" type="button" class="primary" title="Stop task" aria-label="Stop task" hidden></button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div id="notice" role="alert" hidden>
+    <span id="notice-text"></span>
+    <button id="dismiss" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="actions">
+      <button id="cancel" class="secondary" autofocus>Cancel</button>
+      <button id="proceed" class="primary"></button>
+    </div>
+  </dialog>
+</body>
+</html>

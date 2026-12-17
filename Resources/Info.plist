@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Obox Driver</string>
+  <key>CFBundleDisplayName</key><string>Obox Driver</string>
+  <key>CFBundleExecutable</key><string>OboxDriver</string>
+  <key>CFBundleIconFile</key><string>Obox.icns</string>
+  <key>CFBundleIdentifier</key><string>dev.obox.driver</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>Connect a paired browser directly to Obox Driver over your local network.</string>
+  <key>NSScreenCaptureUsageDescription</key><string>Show the main display to your paired browser and, when you allow control, your agent.</string>
+  <key>NSHumanReadableCopyright</key><string>MIT licensed. © 2026 nathanchengx and Obox contributors.</string>
+</dict>
+</plist>

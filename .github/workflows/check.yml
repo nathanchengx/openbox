@@ -1,0 +1,37 @@
+name: Check Obox
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check controller
+        run: node --check Sources/OboxDriver/Web/app.js
+      - name: Test driver
+        run: swift test
+      - name: Package Mac app
+        run: ./scripts/build.sh --dmg
+      - name: Verify disk image
+        run: |
+          hdiutil verify dist/Obox.dmg
+          cd dist
+          shasum -a 256 -c Obox.dmg.sha256
+      - uses: actions/upload-artifact@v6
+        if: github.event_name != 'pull_request'
+        with:
+          name: Obox-macOS-${{ runner.arch }}
+          path: dist/Obox.dmg*
+          if-no-files-found: error
+          retention-days: 14
