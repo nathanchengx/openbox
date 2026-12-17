@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import XCTest
 @testable import OboxDriver
 
@@ -6,26 +6,132 @@ import XCTest
 final class FakeDesktop: DesktopService {
     var hasScreenPermission = true
     var locked = false
-    var accessibility = true
+    var hasControlPermission = true
     var canView: Bool { hasScreenPermission && !locked }
-    var canControl: Bool { canView && accessibility }
+    var canControl: Bool { canView && hasControlPermission }
     var viewRequests = 0
+    var controlRequests = 0
     var delayed: ((Data?) -> Void)?
     var sent = [DesktopInput]()
 
     func requestView() { viewRequests += 1 }
-    func requestControl() { XCTFail("Unexpected Accessibility request") }
+    func requestControl() { controlRequests += 1 }
     func frame(_ completion: @escaping (Data?) -> Void) { delayed = completion }
     func send(_ input: DesktopInput) throws { sent.append(input) }
 }
 
 final class ControlTests: XCTestCase {
+    @MainActor
+    func testStatusMenuKeepsAppActionsOutsideSetup() {
+        let driver = Driver(desktop: FakeDesktop())
+        let delegate = AppDelegate(driver: driver)
+        for enabled in [false, true] {
+            driver.login = enabled
+            let items = delegate.statusMenu().items
+            XCTAssertEqual(items.map(\.title), ["Open at Login", "", "Quit Open Box"])
+            XCTAssertEqual(items.first?.state, enabled ? .on : .off)
+            XCTAssertTrue(items.first?.target === delegate)
+            XCTAssertEqual(items.last?.action, #selector(NSApplication.terminate(_:)))
+        }
+    }
+
+    func testScreenAllowIsIndependentOfSharingAndComputerUse() {
+        let desktop = FakeDesktop()
+        desktop.hasScreenPermission = false
+        let driver = Driver(desktop: desktop)
+        driver.requestScreenPermission()
+        XCTAssertTrue(driver.needsScreenPermission)
+        XCTAssertFalse(driver.screenAllowed)
+        XCTAssertNil(driver.code)
+        desktop.hasScreenPermission = true
+        driver.requestScreenPermission()
+        XCTAssertTrue(driver.screenAllowed)
+        XCTAssertFalse(driver.needsScreenPermission)
+        XCTAssertEqual(desktop.viewRequests, 1)
+        XCTAssertEqual(desktop.controlRequests, 0)
+        XCTAssertFalse(driver.control)
+        XCTAssertFalse(driver.starting)
+        XCTAssertFalse(driver.sharing)
+        XCTAssertNil(driver.code)
+        XCTAssertTrue(driver.fingerprint.isEmpty)
+    }
+
+    func testComputerUseBeforeSharingNeedsExplicitConsent() {
+        let desktop = FakeDesktop()
+        desktop.hasScreenPermission = false
+        let driver = Driver(desktop: desktop)
+        XCTAssertFalse(driver.screenAllowed)
+        XCTAssertFalse(driver.control)
+        driver.setControl(true)
+        XCTAssertTrue(driver.control)
+        XCTAssertFalse(driver.sharing)
+        XCTAssertFalse(driver.starting)
+        XCTAssertNil(driver.code)
+        XCTAssertEqual(desktop.viewRequests, 0)
+        XCTAssertEqual(desktop.controlRequests, 0)
+        driver.setControl(false)
+        XCTAssertFalse(driver.control)
+        driver.setControl(true)
+        driver.stop()
+        XCTAssertFalse(driver.control)
+    }
+
+    func testAccessibilityDenialAndRevocationRequireFreshOptIn() {
+        let desktop = FakeDesktop()
+        desktop.hasControlPermission = false
+        let driver = Driver(desktop: desktop)
+        XCTAssertEqual(desktop.controlRequests, 0)
+        driver.setControl(true)
+        XCTAssertEqual(desktop.controlRequests, 1)
+        XCTAssertTrue(driver.needsControlPermission)
+        XCTAssertFalse(driver.control)
+        desktop.hasControlPermission = true
+        driver.refreshPermissions()
+        XCTAssertFalse(driver.needsControlPermission)
+        XCTAssertFalse(driver.control)
+        driver.setControl(true)
+        desktop.locked = true
+        driver.refreshPermissions()
+        XCTAssertTrue(driver.control)
+        desktop.hasControlPermission = false
+        driver.refreshPermissions()
+        XCTAssertFalse(driver.control)
+        desktop.hasControlPermission = true
+        driver.refreshPermissions()
+        XCTAssertFalse(driver.control)
+        XCTAssertEqual(desktop.controlRequests, 1)
+        XCTAssertEqual(desktop.viewRequests, 0)
+    }
+
+    func testLostScreenPermissionCancelsSharingAndControl() {
+        let desktop = FakeDesktop()
+        let driver = Driver(desktop: desktop)
+        XCTAssertTrue(driver.screenAllowed)
+        driver.setControl(true)
+        driver.sharing = true
+        desktop.hasScreenPermission = false
+        driver.refreshPermissions()
+        XCTAssertFalse(driver.sharing)
+        XCTAssertFalse(driver.screenAllowed)
+        XCTAssertFalse(driver.control)
+        XCTAssertTrue(driver.needsScreenPermission)
+        desktop.hasScreenPermission = true
+        driver.refreshPermissions()
+        XCTAssertFalse(driver.sharing)
+        XCTAssertFalse(driver.control)
+        XCTAssertFalse(driver.needsScreenPermission)
+        XCTAssertTrue(driver.screenAllowed)
+        XCTAssertEqual(desktop.viewRequests, 0)
+    }
+
     func testDeniedStartDoesNotShareOrOfferPairing() {
         let desktop = FakeDesktop()
         desktop.hasScreenPermission = false
         let driver = Driver(desktop: desktop)
         XCTAssertEqual(desktop.viewRequests, 0)
+        driver.setControl(true)
         driver.start()
+        XCTAssertFalse(driver.control)
         XCTAssertEqual(desktop.viewRequests, 1)
         XCTAssertTrue(driver.needsScreenPermission)
         XCTAssertFalse(driver.starting)
@@ -69,9 +175,9 @@ final class ControlTests: XCTestCase {
         XCTAssertEqual(try finishCapture(after: {}).type, "image/jpeg")
         session.allowControl = true
         XCTAssertEqual(try status(click), 200)
-        desktop.accessibility = false
+        desktop.hasControlPermission = false
         XCTAssertEqual(try status(click), 403)
-        desktop.accessibility = true
+        desktop.hasControlPermission = true
 
         XCTAssertEqual(try finishCapture { session.panelVisible = { true } }.status, 503)
         XCTAssertEqual(try status(frame), 403)
@@ -87,6 +193,7 @@ final class ControlTests: XCTestCase {
         XCTAssertEqual(try finishCapture { session.revoke() }.status, 503)
         XCTAssertEqual(try status(click), 401)
         XCTAssertFalse(session.allowControl)
+        XCTAssertEqual(desktop.controlRequests, 0)
         XCTAssertEqual(desktop.viewRequests, 0)
     }
 

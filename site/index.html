@@ -42,7 +42,7 @@
         <h1>Your Mac,<br>in your browser<span>.</span></h1>
         <p>Send tasks to Codex or Claude&nbsp;Code. Control your Mac from any device on the same network.</p>
         <div class="actions">
-          <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.5/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+          <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.6/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
           <a class="tour" href="https://github.com/nathanchengx/obox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
       </div>
@@ -52,7 +52,7 @@
     <div class="compat">
       <span>macOS 14+ <span aria-hidden="true">·</span> Apple silicon &amp; Intel</span>
       <nav aria-label="Project">
-        <a href="https://github.com/nathanchengx/obox/releases/tag/v0.1.5">v0.1.5 preview</a>
+        <a href="https://github.com/nathanchengx/obox/releases/tag/v0.1.6">v0.1.6 preview</a>
         <a href="https://github.com/nathanchengx/obox#readme">Guide <svg aria-hidden="true"><use href="#up-right"/></svg></a>
       </nav>
     </div>
@@ -85,7 +85,7 @@
             <h3>Pair your browser</h3>
             <button class="switch" hidden aria-label="Play pairing demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
           </div>
-          <p>Click <strong>Start sharing</strong> and allow Screen Recording. On the same trusted network, open the Mac’s address, <a class="verify" href="https://github.com/nathanchengx/obox/blob/main/docs/guide.md#pair-safely">check the certificate</a> and enter the six-digit code.</p>
+          <p>Allow Screen Recording and click <strong>Start sharing</strong>. On the same trusted network, open the Mac’s address, <a class="verify" href="https://github.com/nathanchengx/obox/blob/main/docs/guide.md#pair-safely">check the certificate</a> and enter the six-digit code.</p>
           <video controls src="/media/pair.mp4" poster="/media/pair.webp" muted loop playsinline preload="none" width="1200" height="600" aria-label="Entering the six digits from Open Box Driver and selecting Connect" data-demo="pairing"></video>
         </article>
         <article class="step">
@@ -93,7 +93,7 @@
             <h3>Take control</h3>
             <button class="switch" hidden aria-label="Play desktop demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
           </div>
-          <p>In Settings on the Mac, turn on <strong>Allow control</strong> and grant Accessibility. Close the Driver window, then select <strong>Take control</strong> in your browser.</p>
+          <p>Click <strong>Allow</strong> next to <strong>Computer use</strong> and grant Accessibility on the Mac. Close the Driver window, then select <strong>Take control</strong> in your browser.</p>
           <video controls src="/media/control.mp4" poster="/media/control.webp" muted loop playsinline preload="none" width="1200" height="600" aria-label="Taking control, typing Kyoto into Spotlight, opening the PDF and releasing control on a simulated Mac" data-demo="desktop"></video>
         </article>
       </div>
@@ -158,7 +158,7 @@
       <div>
         <details>
           <summary>What do I install?</summary>
-          <p>Install Open Box Driver on the Mac you want to use. For AI tasks, install <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and sign in there. Codex is selected by default. Your phone or other computer only needs a browser.</p>
+          <p>Install Open Box Driver on the Mac you want to use. For AI tasks, install <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and sign in there. Codex is selected by default. Your phone or other computer only needs a browser. Right-click Box Buddy in the Mac menu bar to choose Open at Login or quit the app.</p>
         </details>
         <details>
           <summary>Do I need another subscription?</summary>
@@ -171,11 +171,11 @@
         <details>
           <summary>What can the browser and AI see?</summary>
           <p>Screen Recording is required to pair. One paired browser can see your main display. Agents run as your Mac user and may access your files. Hosted AI providers may receive prompts, file contents and screenshots.</p>
-          <p>To let the browser and agents click and type through Open Box, turn on <strong>Settings → Allow control</strong> and grant Accessibility on your Mac.</p>
+          <p><strong>Computer use</strong> is off by default. To let the browser and agents click and type anywhere on your Mac, turn it on before or during a session and grant Accessibility. Turn it off to revoke control immediately.</p>
         </details>
         <details>
           <summary>How do I stop sharing?</summary>
-          <p>Open the Driver window on your Mac to pause the screen view. Choose <strong>Stop sharing</strong> to disconnect the browser and stop the active task. Closing the browser tab alone leaves the task running.</p>
+          <p>Click Box Buddy in the Mac menu bar and choose <strong>Stop sharing</strong>, or select Disconnect in the browser. Both end the session, stop the task and turn off <strong>Computer use</strong>. Closing the browser tab alone leaves the task running.</p>
         </details>
       </div>
     </section>
@@ -185,7 +185,7 @@
     <img src="/obox.svg?v=4" alt="" width="68" height="68">
     <h2>Get Open Box.</h2>
     <div class="actions">
-      <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.5/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
+      <a class="primary" href="https://github.com/nathanchengx/obox/releases/download/v0.1.6/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
       <a class="tour" href="https://github.com/nathanchengx/obox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
     </div>
     <nav aria-label="More links">
@@ -205,7 +205,7 @@
         <div class="preview"><img loading="lazy" src="/pair.png?v=4" alt="Open Box pairing screen in a phone browser"></div>
         <figcaption>
           <h3>Pair a browser</h3>
-          <p>Drag Open Box Driver into Applications and open it. Check the network, click <strong>Start sharing</strong> and allow <strong>Screen Recording</strong>.</p>
+          <p>Drag Open Box Driver into Applications and open it. Check <strong>Network</strong> and <strong>Agent</strong>. Allow Screen Recording and click <strong>Start sharing</strong>.</p>
           <p>On the same trusted network, open the HTTPS address. Verify the certificate first, then enter the six digits or scan the QR code.</p>
           <details id="certificate">
             <summary>Check the certificate before pairing</summary>
@@ -225,8 +225,8 @@
         <div class="preview"><img loading="lazy" src="/desktop.png?v=5" alt="A simulated Mac desktop with the completed itinerary next to the chat"></div>
         <figcaption>
           <h3>See your Mac’s screen</h3>
-          <p>The paired browser sees your Mac’s screen. Opening the Driver window pauses the view. Close it to resume.</p>
-          <p>To click and type, turn on <strong>Settings → Allow control</strong> while sharing. Grant Accessibility, close the Driver window and select <strong>Take control</strong> in the browser.</p>
+          <p>Your Mac’s screen appears after pairing. Open the Driver window to pause the view. Close it to resume.</p>
+          <p>For clicks and typing, click <strong>Allow</strong> next to <strong>Computer use</strong> and grant Accessibility. Close the Driver window and select <strong>Take control</strong> in the browser.</p>
         </figcaption>
       </figure>
     </div>

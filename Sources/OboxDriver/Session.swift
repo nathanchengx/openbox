@@ -34,6 +34,7 @@ struct Pairing {
 
 protocol DesktopService: AnyObject {
     var hasScreenPermission: Bool { get }
+    var hasControlPermission: Bool { get }
     func requestView()
     func requestControl()
     var canView: Bool { get }
@@ -184,7 +185,7 @@ final class Session {
                     send(Response(status: 200, type: "image/jpeg", data: frame))
                 }
             case ("POST", "/api/input"):
-                guard canControl else { return send(.error(403, "Enable control on the Mac.")) }
+                guard canControl else { return send(.error(403, "Enable Computer use on the Mac.")) }
                 guard !runner.running else { return send(.error(409, "Stop the task before taking control.")) }
                 try desktop.send(decoder.decode(DesktopInput.self, from: req.body))
             case ("POST", "/api/chat"):

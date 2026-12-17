@@ -19,7 +19,9 @@ final class Driver: ObservableObject {
     @Published var address: LocalAddress
     @Published var choices: [LocalAddress]
     let workspace = Driver.base.appendingPathComponent("Workspace", isDirectory: true)
+    @Published private(set) var screenAllowed: Bool
     @Published private(set) var needsScreenPermission = false
+    @Published private(set) var needsControlPermission = false
     @Published private(set) var control = false
     @Published var sharing = false
     @Published var starting = false
@@ -72,6 +74,7 @@ final class Driver: ObservableObject {
 
     init(desktop: DesktopService = Desktop()) {
         self.desktop = desktop
+        screenAllowed = desktop.hasScreenPermission
         let list = LocalAddress.available() + [.loopback]
         choices = list
         address = list.first { !$0.usesSharedRange } ?? .loopback
@@ -90,14 +93,24 @@ final class Driver: ObservableObject {
         } catch { self.error = "Move Open Box Driver to Applications and check Login Items in System Settings." }
     }
 
-    // Only a local Start action may ask macOS for access. A locked display
-    // or an open Driver window pauses frames without revoking consent.
+    // Both Allow and Start sharing are local actions. Approving Screen
+    // Recording alone never starts the listener or creates an invitation.
+    func requestScreenPermission() {
+        guard !starting, !sharing else { return }
+        if !desktop.hasScreenPermission { desktop.requestView() }
+        screenAllowed = desktop.hasScreenPermission
+        needsScreenPermission = !screenAllowed
+    }
+
+    // A locked display or an open Driver window only pauses frames.
     private func requireScreenPermission() -> Bool {
         guard desktop.hasScreenPermission else {
             stop()
+            screenAllowed = false
             needsScreenPermission = true
             return false
         }
+        if !screenAllowed { screenAllowed = true }
         if needsScreenPermission { needsScreenPermission = false }
         return true
     }
@@ -108,27 +121,54 @@ final class Driver: ObservableObject {
         }
     }
 
-    func setControl(_ control: Bool) {
-        guard sharing, requireScreenPermission() else { return }
-        error = nil
-        if control && !desktop.canControl {
-            desktop.requestControl()
-            if !desktop.canControl {
-                error = "Allow Accessibility for Open Box Driver in Privacy & Security, then enable control here."
+    func showControlSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    // The switch can be armed locally before sharing. It never grants screen
+    // access or starts a listener. Only an explicit switch-on can request input.
+    func setControl(_ enabled: Bool) {
+        if enabled {
+            guard !starting, !sharing || requireScreenPermission() else { return }
+            if !desktop.hasControlPermission { desktop.requestControl() }
+            guard desktop.hasControlPermission else {
+                needsControlPermission = true
                 return
             }
+        } else {
+            active?.detachTools()
         }
-        if !control { active?.detachTools() }
-        self.control = control
-        active?.allowControl = control
+        needsControlPermission = false
+        control = enabled
+        active?.allowControl = enabled
+    }
+
+    // Losing Accessibility cancels the opt-in. Locking the display only pauses it.
+    func refreshPermissions() {
+        let allowed = desktop.hasScreenPermission
+        if (sharing || starting) && !allowed {
+            stop()
+            needsScreenPermission = true
+        }
+        if screenAllowed != allowed { screenAllowed = allowed }
+        if needsScreenPermission && allowed { needsScreenPermission = false }
+        if control && !desktop.hasControlPermission {
+            setControl(false)
+            needsControlPermission = true
+        } else if needsControlPermission && desktop.hasControlPermission {
+            needsControlPermission = false
+        }
     }
 
     func start() {
         guard server == nil && !starting else { return }
-        starting = true
+        refreshPermissions()
         error = nil
-        if !desktop.hasScreenPermission { desktop.requestView() }
+        requestScreenPermission()
         guard requireScreenPermission() else { return }
+        starting = true
         let id = UUID()
         startup = id
         let target = workspace
@@ -150,7 +190,7 @@ final class Driver: ObservableObject {
         fingerprint = identity.fingerprint
         let session = Session(runner: AgentRunner(workspace: workspace, mode: mode), desktop: desktop)
         session.panelVisible = panelVisible
-        session.allowControl = control
+        session.allowControl = control && desktop.hasControlPermission
         session.onChange = { [weak self] in self?.sync() }
         let listener = try LocalServer(address: address, port: Self.port, identity: identity, handler: session.handle)
         server = listener
@@ -188,6 +228,7 @@ final class Driver: ObservableObject {
         sharing = false
         starting = false
         control = false
+        needsControlPermission = false
         paired = false
         running = false
         updateIcon(false)
@@ -210,8 +251,7 @@ final class Driver: ObservableObject {
     }
 
     private func refresh() {
-        if sharing && !requireScreenPermission() { return }
-        if needsScreenPermission && desktop.hasScreenPermission { needsScreenPermission = false }
+        refreshPermissions()
         let available = LocalAddress.available() + [.loopback]
         if choices != available { choices = available }
         if !choices.contains(address) {

@@ -41,32 +41,59 @@ private func menuIcon(sharing: Bool) -> NSImage {
     return image
 }
 
+@MainActor
+func makeDriverWindow(_ driver: Driver) -> NSWindow {
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 386, height: 380),
+                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
+    window.titleVisibility = .hidden
+    window.titlebarAppearsTransparent = true
+    window.title = "Open Box Driver"
+    window.isReleasedWhenClosed = false
+    window.isMovableByWindowBackground = true
+
+    // Let the fixed-width content determine height in one direction. Giving
+    // AppKit both min and max constraints can feed title bar changes back
+    // into SwiftUI layout when a permission message appears or disappears.
+    let content = DriverView(driver: driver).background {
+        GeometryReader { [weak window] geometry in
+            Color.clear.onChange(of: geometry.size, initial: true) { _, size in
+                DispatchQueue.main.async {
+                    guard let window, let view = window.contentView else { return }
+                    let target = NSSize(width: ceil(size.width), height: ceil(size.height))
+                    if view.frame.size != target { window.setContentSize(target) }
+                }
+            }
+        }
+    }
+    let host = NSHostingView(rootView: content)
+    host.sizingOptions = []
+    window.contentView = host
+    return window
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let driver = Driver()
+    private let driver: Driver
     private var item: NSStatusItem!
     private var window: NSWindow!
+
+    init(driver: Driver = Driver()) {
+        self.driver = driver
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.target = self
         item.button?.action = #selector(toggle)
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         driver.updateIcon = { [weak self] sharing in
             let label = sharing ? "Open Box Driver sharing" : "Open Box Driver"
             let icon = menuIcon(sharing: sharing)
             icon.accessibilityDescription = label
             self?.item.button?.image = icon
-            self?.item.button?.toolTip = label
+            self?.item.button?.toolTip = label + " · Right-click for Open at Login and Quit"
         }
         driver.updateIcon(false)
-        let view = NSHostingController(rootView: DriverView(driver: driver))
-        view.sizingOptions = [.preferredContentSize, .minSize, .maxSize]
-        window = NSWindow(contentViewController: view)
-        window.styleMask = [.titled, .closable, .fullSizeContentView]
-        window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
-        window.title = "Open Box Driver"
-        window.isReleasedWhenClosed = false
-        window.isMovableByWindowBackground = true
+        window = makeDriverWindow(driver)
         driver.hidePanel = { [weak self] in self?.window.orderOut(nil) }
         driver.panelVisible = { [weak self] in self?.window.isVisible == true }
         window.center()
@@ -79,7 +106,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
+    @objc private func toggleLogin() {
+        driver.setLogin(!driver.login)
+        if driver.error != nil { show() }
+    }
+
+    func statusMenu() -> NSMenu {
+        let menu = NSMenu()
+        let login = menu.addItem(withTitle: "Open at Login", action: #selector(toggleLogin), keyEquivalent: "")
+        login.target = self
+        login.state = driver.login ? .on : .off
+        menu.addItem(.separator())
+        let quit = menu.addItem(withTitle: "Quit Open Box", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        quit.target = NSApp
+        return menu
+    }
+
     @objc private func toggle() {
+        if let event = NSApp.currentEvent, let button = item.button,
+           event.type == .rightMouseUp || event.modifierFlags.contains(.control) {
+            statusMenu().popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY), in: button)
+            return
+        }
         if window.isKeyWindow { window.orderOut(nil) } else { show() }
     }
 

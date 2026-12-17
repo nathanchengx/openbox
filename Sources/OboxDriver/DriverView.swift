@@ -6,7 +6,6 @@ private let orange = Color(red: 0.83, green: 0.28, blue: 0.04)
 
 struct DriverView: View {
     @ObservedObject var driver: Driver
-    @State private var settings = false
     @State private var certificate = false
     @State private var copied = false
 
@@ -37,35 +36,25 @@ struct DriverView: View {
                 Text(introduction).foregroundStyle(.secondary)
             }
 
-            VStack(alignment: .leading, spacing: 11) {
+            VStack(alignment: .leading, spacing: 15) {
                 if !driver.sharing {
                     network
-                    Divider()
                     agentChooser
                     Divider()
                 }
-                DisclosureGroup(isExpanded: $settings) {
-                    options.padding(.top, 8)
-                } label: {
-                    HStack {
-                        Text("Settings")
-                        Spacer()
-                        if !settings && driver.sharing {
-                            Text(driver.control ? "Control on" : "View only").foregroundStyle(.secondary)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture { settings.toggle() }
-                }
+                computerUse
+                screenSharing
             }
-            .padding(14)
-            .background(.background, in: RoundedRectangle(cornerRadius: 12))
+            .padding(16)
+            .background(.background, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.primary.opacity(0.13)))
 
             if driver.needsScreenPermission {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("Screen Recording is required. Allow Open Box Driver in System Settings, then reopen it and try again.")
-                    Button("Open System Settings", action: driver.showScreenSettings).buttonStyle(.link)
-                }.font(.callout)
+                Text("Allow Screen Recording for Open Box Driver in System Settings. Reopen the app if macOS asks.")
+                    .font(.callout)
+            } else if driver.needsControlPermission {
+                Text("Grant Accessibility to Open Box Driver, then click Allow next to Computer use again.")
+                    .font(.callout)
             } else if let agent = driver.mode.defaultAgent, !driver.agents.contains(agent) {
                 if agent == "codex" {
                     Text("For chat, install [Codex](https://developers.openai.com/codex/cli/) and sign in on this Mac, or choose another agent.").font(.callout)
@@ -98,7 +87,7 @@ struct DriverView: View {
 
     private var network: some View {
         HStack {
-            Label("Network", systemImage: "network")
+            Text("Network").fontWeight(.medium)
             Spacer()
             Menu {
                 ForEach(driver.choices, id: \.ip) { choice in
@@ -107,13 +96,13 @@ struct DriverView: View {
             } label: {
                 Text(localOnly ? "This Mac only" : driver.address.ip)
             }
-            .fixedSize().disabled(locked)
+            .frame(width: 154).disabled(locked)
         }
     }
 
     private var agentChooser: some View {
         HStack {
-            Label("Default agent", systemImage: "terminal")
+            Text("Agent").fontWeight(.medium)
             Spacer()
             Menu {
                 Button("Codex") { driver.mode = .codex }
@@ -123,35 +112,55 @@ struct DriverView: View {
                 Divider()
                 Button("Desktop only") { driver.mode = .desktop }
             } label: {
-                Text(driver.checkingModels ? "Checking…" : driver.modeLabel)
+                Text(driver.checkingModels ? "Checking…" : driver.mode.model ?? driver.modeLabel)
+                    .lineLimit(1).truncationMode(.middle)
             }
-            .fixedSize().disabled(locked || driver.checkingModels)
+            .frame(width: 154)
+            .disabled(locked || driver.checkingModels)
             .popover(isPresented: $driver.pickingModel) { modelPicker }
         }
     }
 
-    private var options: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Divider()
-            if driver.sharing {
-                Toggle(isOn: Binding(get: { driver.control }, set: driver.setControl)) {
-                    HStack { Label("Allow control", systemImage: "cursorarrow"); Spacer() }
-                }
-                Divider()
-            } else if let model = driver.mode.model {
-                Text(model).lineLimit(1).font(.callout).foregroundStyle(.secondary)
-            } else if driver.mode != .desktop {
-                Text("Sign in to [Codex](https://developers.openai.com/codex/cli/) or [Claude Code](https://code.claude.com/docs/en/overview) in Terminal on this Mac to use your subscription.")
-                    .font(.callout).foregroundStyle(.secondary)
+    private func permission(_ title: String, detail: String, status: String,
+                            action: String?, perform: @escaping () -> Void) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).fontWeight(.medium)
+                Text(detail).font(.callout).foregroundStyle(.secondary)
             }
-            HStack {
-                Toggle("Open at login", isOn: Binding(get: { driver.login }, set: driver.setLogin))
-                    .toggleStyle(.checkbox)
-                Spacer()
-                Button("Quit Open Box") { NSApp.terminate(nil) }.buttonStyle(.plain)
-            }.foregroundStyle(.secondary).font(.callout)
+            Spacer(minLength: 0)
+            Text(status).font(.callout).foregroundStyle(.secondary)
+            if let action {
+                Button(action, action: perform)
+                    .buttonStyle(PermissionButtonStyle())
+                    .accessibilityLabel(action + " " + title.lowercased())
+                    .disabled(driver.starting)
+            }
         }
-        .toggleStyle(.switch).controlSize(.small)
+    }
+
+    private var computerUse: some View {
+        permission("Computer use", detail: "Accessibility · Click and type",
+                   status: driver.control ? "On" : "Off", action: driver.control ? "Turn off" : "Allow") {
+            if driver.needsControlPermission {
+                driver.showControlSettings()
+            } else {
+                driver.setControl(!driver.control)
+            }
+        }
+    }
+
+    private var screenSharing: some View {
+        let state = driver.sharing ? (driver.paired ? "Paused" : "Waiting to pair")
+                                   : (driver.screenAllowed ? "Ready" : "Off")
+        return permission("Screen sharing", detail: "Screen Recording · Required",
+                          status: state, action: driver.screenAllowed ? nil : "Allow") {
+            if driver.needsScreenPermission {
+                driver.showScreenSettings()
+            } else {
+                driver.requestScreenPermission()
+            }
+        }
     }
 
     private var modelPicker: some View {
@@ -175,16 +184,15 @@ struct DriverView: View {
             return driver.control ? "Pair only a trusted browser. It can click and type anywhere on this Mac." : "Only share your screen with a browser you trust."
         }
         if driver.control {
-            return "Pair only a trusted browser. It and your agents can control this Mac. Agents may send screenshots to their provider."
+            return "Your browser and agents can click and type on this Mac. Agents may send screenshots to their provider."
         }
-        return "Your paired browser will see this Mac’s screen. Agents run as you and can access your files."
+        return "Your paired browser can see your screen. Agents run as you and can access your files."
     }
 
     private var actions: some View {
         HStack {
             if driver.running { Button("Stop task", action: driver.stopTask) }
             Button {
-                settings = false
                 if driver.sharing { driver.stop() } else { driver.start() }
             } label: {
                 Text(driver.starting ? "Starting…" : driver.sharing ? "Stop sharing" : "Start sharing")
@@ -250,5 +258,17 @@ struct DriverView: View {
         guard let image = filter.outputImage?.transformed(by: .init(scaleX: 6, y: 6)),
               let cg = CIContext().createCGImage(image, from: image.extent) else { return nil }
         return NSImage(cgImage: cg, size: .zero)
+    }
+}
+
+
+private struct PermissionButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.callout.weight(.medium))
+            .frame(minWidth: 62, minHeight: 28)
+            .background(.primary.opacity(configuration.isPressed ? 0.22 : 0.11), in: Capsule())
+            .overlay(Capsule().strokeBorder(.primary.opacity(0.22)))
+            .contentShape(Capsule())
     }
 }

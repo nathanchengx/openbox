@@ -81,7 +81,8 @@ final class Desktop {
 
     var hasScreenPermission: Bool { CGPreflightScreenCaptureAccess() }
     var canView: Bool { unlocked && hasScreenPermission }
-    var canControl: Bool { canView && CGPreflightPostEventAccess() }
+    var hasControlPermission: Bool { CGPreflightPostEventAccess() }
+    var canControl: Bool { canView && hasControlPermission }
 
     func requestView() { _ = CGRequestScreenCaptureAccess() }
     func requestControl() { _ = CGRequestPostEventAccess() }
