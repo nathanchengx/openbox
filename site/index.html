@@ -20,7 +20,6 @@
   <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script defer src="/site.js"></script>
-  <script defer src="/box-hop.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
@@ -158,7 +157,7 @@
       <div class="ideas-bar">
         <h2 id="ideas-title">What would you ask?</h2>
         <div class="choices" role="group" aria-label="Sample conversations" hidden>
-          <button aria-pressed="true" aria-controls="game">Game</button>
+          <button aria-pressed="true" aria-controls="instagram">Instagram</button>
           <button aria-pressed="false" aria-controls="poster">Poster</button>
           <button aria-pressed="false" aria-controls="pass">Find a file</button>
         </div>
@@ -174,30 +173,54 @@
           </button>
         </div>
 
-        <article class="example" id="game" aria-label="Make a game">
-          <div class="mac-screen">
+        <article class="example" id="instagram" aria-label="Post a dog photo on Instagram">
+          <div class="mac-screen" role="img"
+               aria-label="Instagram draft in Safari. A golden retriever carries an enormous stick on the beach. The caption reads “Promoted to branch manager.”"
+               data-result-label="Simulated Instagram post shared with the dog photo and the caption “Promoted to branch manager.”">
             <div class="app-window">
-              <div class="app-title">Box Hop — Safari</div>
-              <button id="box-hop" disabled aria-label="Play Box Hop. Tap or press Space to jump. Jump twice to go higher.">
-                <canvas width="640" height="332" aria-hidden="true"></canvas>
-                <span class="game-cta">Box Hop</span>
-              </button>
+              <div class="app-title">Instagram — Safari</div>
+              <div class="insta-post">
+                <img loading="lazy" src="/media/beach-dog.webp" width="860" height="860" alt="">
+                <div class="post-details">
+                  <div class="post-status">
+                    <svg class="draft" aria-hidden="true" viewBox="0 0 24 24">
+                      <rect x="3" y="3" width="18" height="18" rx="5"/>
+                      <circle cx="12" cy="12" r="4.25"/>
+                      <circle cx="17.4" cy="6.7" r="1.2" fill="currentColor" stroke="none"/>
+                    </svg>
+                    <svg class="shared" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                    <span class="draft">New post</span><span class="shared">Post shared</span>
+                  </div>
+                  <div class="post-user"><img src="/obox.svg?v=4" width="24" height="24" alt="">You</div>
+                  <div class="caption">Promoted to branch manager.</div>
+                  <div class="post-footer">
+                    <span class="draft">Draft</span>
+                    <div class="shared">
+                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3.5 12A5.8 5.8 0 0 1 12 4.4 5.8 5.8 0 0 1 20.5 12Z"/></svg>
+                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.6 17a9.7 9.7 0 1 0-4 4L22 22Z"/></svg>
+                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h20L13 22l-3-11L2 3Zm8 8 12-8"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="conversation">
-            <div class="thread" role="log" aria-label="Game conversation" aria-live="polite">
-              <p class="me">Can you build me a game in Safari?</p>
-              <p>I opened Box Hop in Safari. Tap to jump over the rocks.</p>
-              <p class="me">Can I double jump?</p>
-              <p>Now you can. Tap again in midair.</p>
-              <p class="me follow" hidden>Make it nighttime.</p>
-              <p class="result" hidden>I added a moon and a sky full of stars.</p>
+            <div class="thread" role="log" aria-label="Instagram conversation" aria-live="polite">
+              <p class="me">Can you draft an Instagram post with my dog’s beach photo?</p>
+              <p>The one with the giant stick?</p>
+              <p class="me">Yep. Give it a funny caption.</p>
+              <p>“Promoted to branch manager.” Want me to post it?</p>
+              <p class="me follow" hidden>Yes, post it.</p>
+              <p class="result" hidden>Posted to Instagram.</p>
             </div>
           </div>
         </article>
 
         <article class="example" id="poster" aria-label="Design a travel poster">
-          <div class="mac-screen" role="img" aria-label="Big Sur travel poster with a coastal bridge at sunset in Preview">
+          <div class="mac-screen" role="img"
+               aria-label="Big Sur travel poster with a coastal bridge at sunset in Preview"
+               data-result-label="Sunset at the Big Sur bridge as the Mac desktop wallpaper.">
             <div class="app-window">
               <div class="app-title">Big Sur.pdf — Preview</div>
               <div class="print">
@@ -218,7 +241,9 @@
         </article>
 
         <article class="example" id="pass" aria-label="Find a boarding pass">
-          <div class="mac-screen" role="img" aria-label="Sample boarding pass from San Francisco to Tokyo. Boarding at 6:20 PM at gate G4.">
+          <div class="mac-screen" role="img"
+               aria-label="Sample boarding pass from San Francisco to Tokyo. Boarding at 6:20 PM at gate G4."
+               data-result-label="Sample boarding pass from San Francisco to Tokyo. The 6:20 PM boarding time and gate G4 are highlighted.">
             <div class="app-window">
               <div class="app-title">Tokyo<span> copy</span>.pdf — Preview</div>
               <div class="pass-sheet">

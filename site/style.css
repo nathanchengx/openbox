@@ -426,26 +426,25 @@ summary { font-size: 14px; letter-spacing: -.015em; }
   background: #ff6059;
   box-shadow: 2.48cqw 0 #ffbc2e, 4.96cqw 0 #28c940;
 }
-#box-hop { position: relative; width: 100%; display: block; touch-action: manipulation; background: #80d6fd; }
-#box-hop:focus-visible { outline: .52cqw solid #fff; outline-offset: -.9cqw; }
-#box-hop canvas { display: block; width: 100%; height: auto; }
-.game-cta {
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-weight: 630;
-  letter-spacing: -.025em;
-  color: #20222a;
-  background: white;
-  box-shadow: 0 .42cqw #2a2647;
-  padding: 1.03cqw 2.65cqw;
-  font-size: 2.6cqw;
-  line-height: 1.2;
-  border-radius: 10cqw;
-  white-space: nowrap;
+.insta-post { display: grid; grid-template-columns: 43cqw 1fr; }
+.insta-post > img { width: 100%; height: auto; }
+.post-details { display: flex; flex-direction: column; font-size: 2.55cqw; letter-spacing: -.025em; }
+.post-status, .post-user, .post-footer .shared { display: flex; align-items: center; gap: 1.35cqw; }
+.post-status, .post-user { padding: 2.5cqw; font-weight: 600; }
+.post-status { border-bottom: 1px solid #efefef; }
+.post-status svg { width: 4.5cqw; height: 4.5cqw; color: white; padding: .36cqw; }
+.post-status svg.draft {
+  border-radius: 1.2cqw;
+  background: radial-gradient(circle at 20% 115%,#ffd35c 10%,#fc5539 39%,#dc158a 61%,#7244d6 85%);
 }
-#box-hop:hover .game-cta { background: #ffedaa; }
+.post-status svg.shared { background: #168457; border-radius: 50%; stroke-width: 2.75; }
+.post-user { padding-bottom: 1.3cqw; }
+.post-user img { width: 5cqw; height: 5cqw; }
+.caption { font-size: 3.05cqw; line-height: 1.28; padding-inline: 2.5cqw; text-wrap: balance; }
+.post-footer { margin-top: auto; padding: 2cqw 2.5cqw 2.6cqw; }
+.post-footer .draft { color: var(--muted); background: #f2f2ef; font-size: 2.18cqw; padding: .52cqw 1.4cqw; border-radius: 3cqw; }
+.post-footer svg { width: 3.6cqw; height: 3.6cqw; }
+#instagram:not(.applied) .shared, #instagram.applied .draft { display: none; }
 
 .print { padding: 1.5cqw; background: #fff6dd; }
 .coast {

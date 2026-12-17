@@ -172,8 +172,7 @@ for (const example of document.querySelectorAll('.example')) {
     const scrollY = window.scrollY
     setTimeout(() => {
       example.classList.add('applied')
-      if (example.id === 'poster') screen.setAttribute('aria-label', 'Sunset at the Big Sur bridge as the Mac desktop wallpaper.')
-      if (example.id === 'pass') screen.setAttribute('aria-label', description + ' The time and gate are highlighted.')
+      screen.setAttribute('aria-label', screen.dataset.resultLabel)
       result.lastChild.textContent = reply
       reset.hidden = false
       if (document.activeElement === send) reset.focus({ preventScroll: true })
