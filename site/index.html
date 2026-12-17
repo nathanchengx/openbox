@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fbfbf9">
-  <title>obox.dev — Talk to your Mac from any browser.</title>
-  <meta name="description" content="Tell Obox what to do on your Mac from a browser on your private network. Watch it open files and work in apps. Free and open source.">
+  <title>obox.dev — Put your Mac to work from your phone</title>
+  <meta name="description" content="Ask Obox to find emails that need a reply, draft responses and compare prices in Chrome. Watch your AI agent work on your Mac from a phone on the same private network.">
   <link rel="canonical" href="https://obox.dev/">
   <meta property="og:url" content="https://obox.dev/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="obox.dev — Talk to your Mac from any browser.">
-  <meta property="og:description" content="Tell Obox what to do on your Mac from a browser on your private network. Watch it open files and work in apps. Free and open source.">
-  <meta property="og:image" content="https://obox.dev/preview.png?v=9">
+  <meta property="og:title" content="obox.dev — Put your Mac to work from your phone">
+  <meta property="og:description" content="Ask Obox to find emails that need a reply, draft responses and compare prices in Chrome. Watch your AI agent work on your Mac from a phone on the same private network.">
+  <meta property="og:image" content="https://obox.dev/preview.png?v=10">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="/obox.svg?v=4">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=15">
   <script defer src="/site.js?v=13"></script>
 </head>
 <body>
@@ -39,58 +39,23 @@
 
     <div class="hero">
       <div class="intro">
-        <h1>Talk to your Mac <br>from any browser<span>.</span></h1>
-        <p>Tell Obox what to do from your phone. It works on your Mac using Codex or Claude Code.</p>
+        <h1>Put your Mac <br>to work<span>.</span></h1>
+        <p>From your phone, ask Obox to check your inbox, draft replies or compare prices. Watch your AI agent work in your Mac apps over your private network.</p>
         <div class="actions">
           <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.14/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
           <a class="tour" href="https://github.com/nathanchengx/openbox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
       </div>
       <div class="art">
-        <img src="/devices.svg?v=7" width="640" height="540" fetchpriority="high" alt="Open Box on a phone showing Obox organizing screenshots on a Mac mini.">
+        <img src="/devices.svg?v=8" width="640" height="540" fetchpriority="high" alt="Obox on a phone showing the email that needs a reply in Mail on a Mac mini.">
         <svg class="agent-preview" viewBox="0 0 640 540" aria-hidden="true">
           <defs>
-            <g id="folder">
-              <path fill="#2d95eb" d="M0 2Q0 0 2 0H9L12 3H22Q24 3 24 5V17Q24 19 22 19H2Q0 19 0 17Z"/>
-              <rect x=".6" y="5" width="22.8" height="12" rx="1" fill="white"/>
-              <rect y="6" width="24" height="13" rx="1.6" fill="url(#folder-blue)"/>
-            </g>
-            <linearGradient id="folder-blue" x2="0" y2="1">
-              <stop stop-color="#88deff"/><stop offset="1" stop-color="#3ba9fc"/>
-            </linearGradient>
-            <g id="photo">
-              <rect width="26" height="18" rx="1.5" fill="currentColor"/>
-              <circle cx="17" cy="5.7" r="3" fill="#fff6cc"/>
-              <path d="M0 11 7 6 17 13 23 10 26 13V18H0Z" fill="#30245b" opacity=".6"/>
-            </g>
             <clipPath id="demo-bounds"><rect width="176" height="101" rx="3"/></clipPath>
           </defs>
           <!-- Match the phone screen's projection in devices.svg. -->
           <g transform="matrix(.935 -.248 0 1 417 80)">
             <path class="preview-tool" transform="translate(150 75) scale(.57)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8 8 13 5-5.6 2.4L13 21zM8 2v2M2 8h2M3.5 3.5l1.4 1.4M12 5l1.6-1.6M5 12l-1.6 1.6"/>
             <g transform="translate(14 96)" clip-path="url(#demo-bounds)">
-              <g fill="white" font-family="Arial, sans-serif" text-anchor="middle" font-size="6.5" font-weight="600">
-                <use href="#folder" x="124" y="18"/>
-                <text x="136" y="45">Screenshots</text>
-              </g>
-              <g class="demo-window" font-family="Arial, sans-serif" font-size="7" fill="#242424" text-anchor="middle">
-                <rect x="18" y="14" width="140" height="73" rx="5" fill="#31102f" opacity=".22"/>
-                <rect x="18" y="12" width="140" height="72" rx="5" fill="white"/>
-                <circle cx="26" cy="20" r="2.5" fill="#ff6059"/>
-                <circle cx="34" cy="20" r="2.5" fill="#ffbd42"/>
-                <circle cx="42" cy="20" r="2.5" fill="#27c841"/>
-                <path d="M18 28h140" stroke="#e8e8e8" stroke-width=".8"/>
-                <g class="months">
-                  <text x="88" y="23" font-weight="600">Screenshots</text>
-                  <use href="#folder" x="34" y="39"/><use href="#folder" x="76" y="39"/><use href="#folder" x="118" y="39"/>
-                  <text x="46" y="69">April</text><text x="88" y="69">May</text><text x="130" y="69">June</text>
-                </g>
-                <g class="photos">
-                  <text x="88" y="23" font-weight="600">May</text>
-                  <use href="#photo" x="33" y="40" color="#ffad6a"/><use href="#photo" x="75" y="40" color="#a3d6ff"/><use href="#photo" x="117" y="40" color="#e796b8"/>
-                  <text x="46" y="69">May 3</text><text x="88" y="69">May 7</text><text x="130" y="69">May 9</text>
-                </g>
-              </g>
               <g class="demo-pointer">
                 <circle class="click-ring" r="15" fill="#ff7b27" fill-opacity=".19" stroke="#ff6c15" stroke-width="2"/>
                 <path class="arrow" d="M0 0 2 20 7 15 11 23 15 21 11 13 18 12Z" fill="#ff5d11" stroke="white" stroke-linejoin="round" stroke-width="1.8"/>
@@ -116,23 +81,23 @@
   <main>
     <section class="chapter" id="demo" aria-labelledby="demo-title">
       <div class="lead">
-        <h2 id="demo-title">Find a file by describing it.</h2>
-        <p>“Find my Big Sur posters.” Obox browses Downloads in Finder and shows you three. You reply, “Open the one with the bridge.”</p>
+        <h2 id="demo-title">“Who needs a reply today?”</h2>
+        <p>Obox checks Mail on your Mac and finds one message that needs an answer. Send a follow-up from your phone. “Suggest 2 PM. Save a draft only.”</p>
       </div>
       <div class="cinema">
-        <video id="walkthrough" controls autoplay muted loop playsinline preload="none" poster="/media/finder.webp?v=14" src="/media/finder.mp4?v=14" width="1600" height="900" aria-label="Find and open a poster in Finder with Obox" aria-describedby="demo-text"></video>
+        <video id="walkthrough" controls autoplay muted loop playsinline preload="none" poster="/media/mail.webp" src="/media/mail.mp4" width="1600" height="900" aria-label="Obox checks a sample inbox and drafts a reply in Mail" aria-describedby="demo-text"></video>
       </div>
       <div class="credits">
-        <p>Demos show an earlier version with sample replies. Obox now answers in chat. Pairing requires approval on the Mac.</p>
+        <p>Simulated demos use sample messages and prices. Pairing requires approval on your Mac.</p>
         <details>
           <summary>Video description</summary>
-          <p id="demo-text">Someone types “Find my Big Sur posters.” In Finder, Obox opens Downloads and the Big Sur folder. Three PDFs show redwoods, a bridge at sunset and a beach. Obox asks which to open. The reply is “Open the one with the bridge.” Obox opens Big Sur 02.pdf in Preview.</p>
+          <p id="demo-text">Obox reads three messages in Mail. Only Maya needs a reply. She wants a time for Friday’s design review. A follow-up asks for a draft suggesting 2 PM. Obox leaves the draft open in Mail without sending it.</p>
         </details>
       </div>
     </section>
 
     <section class="chapter" aria-labelledby="connect-title">
-      <h2 id="connect-title">From your phone to your Mac.</h2>
+      <h2 id="connect-title">Give Obox a task from your phone.</h2>
       <div class="steps">
         <article class="step">
           <div class="step-head">
@@ -144,22 +109,22 @@
         </article>
         <article class="step">
           <div class="step-head">
-            <h3>Ask in chat</h3>
-            <button class="switch" hidden aria-label="Play agent demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <h3>Compare prices in Chrome</h3>
+            <button class="switch" hidden aria-label="Play price comparison demo"><svg aria-hidden="true"><use href="#play"/></svg></button>
           </div>
-          <p>Allow <strong>Mouse and keyboard</strong>, grant Accessibility and hide Driver settings. Ask Obox, “Open my Kyoto plan.” It opens the PDF in Preview on your Mac. Send “What’s first?” while it works. Obox handles messages in order.</p>
-          <video controls src="/media/agent.mp4?v=14" poster="/media/agent.webp?v=14" autoplay muted loop playsinline preload="none" width="1200" height="600" aria-label="In response to a chat message, Obox searches for Kyoto.pdf, opens it and replies that the first stop is Fushimi Inari at 8 AM." data-demo="agent"></video>
+          <p>Allow <strong>Mouse and keyboard</strong>, grant Accessibility and hide Driver settings. Ask Obox to compare headphones in two open tabs. Follow up with “Include shipping.” In this example, the $89 pair beats the $84 pair by $7.</p>
+          <video controls src="/media/price.mp4" poster="/media/price.webp" autoplay muted loop playsinline preload="none" width="1200" height="600" aria-label="Obox compares two listings in Chrome. The $84 headphones cost $96 with shipping. The $89 listing ships free." data-demo="price comparison"></video>
         </article>
       </div>
     </section>
 
     <section class="chapter" id="examples" aria-labelledby="ideas-title">
       <div class="ideas-bar">
-        <h2 id="ideas-title">What would you ask?</h2>
+        <h2 id="ideas-title">Try a sample task.</h2>
         <div class="choices" role="group" aria-label="Sample conversations" hidden>
-          <button aria-pressed="true" aria-controls="instagram">Instagram</button>
-          <button aria-pressed="false" aria-controls="poster">Poster</button>
-          <button aria-pressed="false" aria-controls="pass">Find a file</button>
+          <button aria-pressed="true" aria-controls="email">Email</button>
+          <button aria-pressed="false" aria-controls="prices">Prices</button>
+          <button aria-pressed="false" aria-controls="pass">Travel</button>
         </div>
       </div>
 
@@ -173,69 +138,40 @@
           </button>
         </div>
 
-        <article class="example" id="instagram" aria-label="Post a dog photo on Instagram">
+        <article class="example" id="email" aria-label="Review email">
           <div class="mac-screen" role="img"
-               aria-label="Instagram draft in Safari. A golden retriever carries an enormous stick on the beach. The caption reads “Promoted to branch manager.”"
-               data-result-label="Simulated Instagram post shared with the dog photo and the caption “Promoted to branch manager.”">
-            <div class="app-window">
-              <div class="app-title">Instagram — Safari</div>
-              <div class="insta-post">
-                <img loading="lazy" src="/media/beach-dog.webp" width="860" height="860" alt="">
-                <div class="post-details">
-                  <div class="post-status">
-                    <svg class="draft" aria-hidden="true" viewBox="0 0 24 24">
-                      <rect x="3" y="3" width="18" height="18" rx="5"/>
-                      <circle cx="12" cy="12" r="4.25"/>
-                      <circle cx="17.4" cy="6.7" r="1.2" fill="currentColor" stroke="none"/>
-                    </svg>
-                    <svg class="shared" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg>
-                    <span class="draft">New post</span><span class="shared">Post shared</span>
-                  </div>
-                  <div class="post-user"><img src="/obox.svg?v=4" width="24" height="24" alt="">You</div>
-                  <div class="caption">Promoted to branch manager.</div>
-                  <div class="post-footer">
-                    <span class="draft">Draft</span>
-                    <div class="shared">
-                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3.5 12A5.8 5.8 0 0 1 12 4.4 5.8 5.8 0 0 1 20.5 12Z"/></svg>
-                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.6 17a9.7 9.7 0 1 0-4 4L22 22Z"/></svg>
-                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h20L13 22l-3-11L2 3Zm8 8 12-8"/></svg>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+               aria-label="Mail shows Maya’s email asking for a time for Friday’s design review."
+               data-result-label="An unsent draft in Mail asks Maya if 2 PM on Friday works for her.">
+            <img class="before" loading="lazy" src="/media/mail1.webp" width="1200" height="750" alt="">
+            <img class="after" loading="lazy" src="/media/mail3.webp" width="1200" height="750" alt="">
           </div>
           <div class="conversation">
-            <div class="thread" role="log" aria-label="Instagram conversation" aria-live="polite">
-              <p class="me">Can you draft an Instagram post with my dog’s beach photo?</p>
-              <p>The one with the giant stick?</p>
-              <p class="me">Yep. Give it a funny caption.</p>
-              <p>“Promoted to branch manager.” Want me to post it?</p>
-              <p class="me follow" hidden>Yes, post it.</p>
-              <p class="result" hidden>Posted to Instagram.</p>
+            <div class="thread" role="log" aria-label="Review email conversation" aria-live="polite">
+              <p class="me">Check my inbox. Who needs a reply today?</p>
+              <p>Just Maya. She needs a time for Friday’s design review.</p>
+              <p class="me">What times work for her?</p>
+              <p>She’s free all afternoon.</p>
+              <p class="me follow" hidden>Suggest 2 PM. Save a draft only.</p>
+              <p class="result" hidden>Draft saved in Mail. Nothing sent.</p>
             </div>
           </div>
         </article>
 
-        <article class="example" id="poster" aria-label="Design a travel poster">
+        <article class="example" id="prices" aria-label="Compare prices">
           <div class="mac-screen" role="img"
-               aria-label="Big Sur travel poster with a coastal bridge at sunset in Preview"
-               data-result-label="Sunset at the Big Sur bridge as the Mac desktop wallpaper.">
-            <div class="app-window">
-              <div class="app-title">Big Sur.pdf — Preview</div>
-              <div class="print">
-                <div class="coast"><b>BIG SUR</b><span>California</span></div>
-              </div>
-            </div>
+               aria-label="Beat Shop lists Arc One headphones at $84 plus $12 shipping."
+               data-result-label="Sound House lists the same headphones at $89 with free shipping.">
+            <img class="before" loading="lazy" src="/media/price0.webp" width="1200" height="750" alt="">
+            <img class="after" loading="lazy" src="/media/price1.webp" width="1200" height="750" alt="">
           </div>
           <div class="conversation">
-            <div class="thread" role="log" aria-label="Poster conversation" aria-live="polite">
-              <p class="me">Make a poster from my Big Sur photos.</p>
-              <p>I found a sunset shot of the bridge. What style do you want?</p>
-              <p class="me">Like a 1970s travel ad.</p>
-              <p>I saved it as Big Sur.pdf and opened it in Preview.</p>
-              <p class="me follow" hidden>Set the photo as your wallpaper.</p>
-              <p class="result" hidden>Done. The sunset fills my whole desktop.</p>
+            <div class="thread" role="log" aria-label="Compare prices conversation" aria-live="polite">
+              <p class="me">Compare the headphones in my two Chrome tabs. Don’t buy anything.</p>
+              <p>Both are Arc One in graphite. Beat Shop is $84 and Sound House is $89.</p>
+              <p class="me">How much is shipping here?</p>
+              <p>Beat Shop adds $12, so the total is $96.</p>
+              <p class="me follow" hidden>Check shipping at the other store.</p>
+              <p class="result" hidden>Sound House ships free. At $89, it saves you $7.</p>
             </div>
           </div>
         </article>
@@ -293,6 +229,11 @@
       <h2 id="faq-title">Before you start.</h2>
       <div>
         <details>
+          <summary>What can I hand off to Obox?</summary>
+          <p>Ask Obox to find emails that need a response, draft a reply in Mail, compare prices across Chrome tabs or pull a boarding pass from Downloads. It uses Codex or Claude Code on your Mac to read the screen, click and type. Sign in to the apps you want it to use first.</p>
+          <p>Be specific about where to stop. For example, “Save a draft only” or “Compare prices without buying.” These are instructions to the agent. Open Box doesn’t enforce a separate approval step for sending or buying. Check the work before you act.</p>
+        </details>
+        <details>
           <summary>What do I install?</summary>
           <p>Open the DMG, drag Open Box Driver to Applications and open it there. The signed, notarized app runs on Apple silicon and Intel Macs with macOS 14 or later. For AI commands, the Driver looks for bundled and standalone agents. If needed, install <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> or <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and sign in. Codex is selected by default. Your phone or other computer only needs a browser. Right-click Box Buddy in the Mac menu bar to choose Open at Login or quit the app.</p>
         </details>
@@ -325,7 +266,7 @@
 
   <footer class="finish">
     <img src="/obox.svg?v=4" alt="" width="68" height="68">
-    <h2>Get Open Box.</h2>
+    <h2>What will you hand off first?</h2>
     <div class="actions">
       <a class="primary" href="https://github.com/nathanchengx/openbox/releases/download/v0.1.14/Open-Box.dmg"><img src="/apple.svg" alt="" width="20" height="20">Download for Mac</a>
       <a class="tour" href="https://github.com/nathanchengx/openbox#on-your-mac">How it works<svg aria-hidden="true"><use href="#right"/></svg></a>
@@ -357,18 +298,18 @@
         </figcaption>
       </figure>
       <figure hidden>
-        <div class="preview"><img loading="lazy" src="/phone.png?v=7" alt="A phone showing three poster thumbnails in Finder and a simulated reply from Obox"></div>
+        <div class="preview"><img loading="lazy" src="/phone.png?v=8" alt="A phone showing Obox identifying the one email needing a reply in a sample inbox"></div>
         <figcaption>
-          <h3>Ask in your own words</h3>
-          <p>Type “Find my Big Sur posters.” Obox opens Finder on your Mac, finds three PDFs in Downloads and asks which one to open.</p>
+          <h3>Give Obox a goal</h3>
+          <p>Try “Which emails need a reply today?” Obox checks Mail on your Mac and reports back in your browser. In this sample inbox, Maya needs a time for Friday’s review.</p>
           <p>Send up to 20 follow-ups while Obox works. Remove a waiting message with its × button. Stop cancels the task and the queue.</p>
         </figcaption>
       </figure>
       <figure hidden>
-        <div class="preview"><img loading="lazy" src="/desktop.png?v=7" alt="The requested Big Sur bridge poster open in Preview beside the chat on a simulated Mac"></div>
+        <div class="preview"><img loading="lazy" src="/desktop.png?v=8" alt="A sample draft to Maya open in Mail beside the Obox conversation"></div>
         <figcaption>
-          <h3>Describe the one you want</h3>
-          <p>Reply “Open the one with the bridge.” Obox opens the poster in Preview, even if you don’t know the filename.</p>
+          <h3>Review the draft</h3>
+          <p>Follow up with “Suggest 2 PM. Save a draft only.” Read the draft in the live view. Select <strong>Take control</strong> to edit it yourself.</p>
           <p>When Obox uses the mouse, an orange cursor shows where it clicks. Use the cursor icon next to Expand to hide or show it.</p>
         </figcaption>
       </figure>
