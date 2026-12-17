@@ -6,19 +6,13 @@
   <meta name="theme-color" content="#f8f8f5">
   <meta name="referrer" content="no-referrer">
   <title>Obox</title>
+  <link rel="icon" type="image/png" href="obox.png">
+  <link rel="apple-touch-icon" href="obox.png">
   <link rel="stylesheet" href="app.css">
   <script defer src="app.js"></script>
 </head>
 <body>
   <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="box" viewBox="0 0 40 40">
-      <path fill="#ad3409" d="M5 16 20 8v16z"/>
-      <path fill="#d9480c" d="M35 16 20 8v16z"/>
-      <path fill="#ff9f62" d="M5 16 1 10 16 2l4 6z"/>
-      <path fill="#ff823a" d="M35 16 39 10 24 2l-4 6z"/>
-      <path fill="#ff651e" d="M5 16 20 24v14L5 30z"/>
-      <path fill="#f14308" d="M35 16 20 24v14l15-8z"/>
-    </symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
     <symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
     <symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6.5 14 0M8.5 16q3.5-3.5 7 0M12 20h.01"/></symbol>
@@ -37,7 +31,7 @@
 
   <main id="pairing" class="pairing">
     <div class="welcome">
-      <div class="brand"><svg aria-hidden="true"><use href="#box"/></svg>Obox</div>
+      <div class="brand"><img src="obox.png" alt="">Obox</div>
       <form id="pair-form" class="card pair-card">
         <h1>Pair your browser</h1>
         <p id="pair-help">Enter the six-digit code from Obox Driver<br>on the Mac you want to control.</p>
@@ -59,7 +53,7 @@
 
   <main id="workspace" hidden>
     <header class="topbar">
-      <div class="brand"><svg aria-hidden="true"><use href="#box"/></svg>Obox</div>
+      <div class="brand"><img src="obox.png" alt="">Obox</div>
       <div class="host"><span class="dot"></span><span id="host" class="truncate"></span></div>
       <button id="disconnect" aria-label="Disconnect" title="Disconnect">
         <svg class="icon" aria-hidden="true"><use href="#leave"/></svg><span>Disconnect</span>

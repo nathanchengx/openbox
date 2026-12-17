@@ -20,7 +20,7 @@ if [[ "${OBOX_UNIVERSAL:-0}" == 1 ]]; then
     lipo "$app/Contents/MacOS/OboxDriver" -verify_arch x86_64
 fi
 mkdir "$app/Contents/Resources/Web"
-cp Sources/OboxDriver/Web/{app.js,app.css,index.html} "$app/Contents/Resources/Web/"
+cp Sources/OboxDriver/Web/{app.js,app.css,index.html,obox.png} "$app/Contents/Resources/Web/"
 codesign --force --sign "${SIGN_IDENTITY:--}" --options runtime "$app"
 codesign --verify --deep --strict "$app"
 rm -rf 'dist/Obox Driver.app'

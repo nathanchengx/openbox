@@ -23,10 +23,14 @@ Local inference does not prevent an agent from accessing internet resources thro
 
 - `Driver.swift` and `DriverView.swift` own the menu bar app and explicit sharing controls.
 - `NetworkIdentity.swift` generates a per-Mac TLS identity with the system OpenSSL command. The private key stays under `~/Library/Application Support/Obox/Identity`. Keep that directory private. The default workspace is its sibling `Workspace`.
-- `HTTP.swift` handles a bounded subset of HTTP/1.1 over TLS. `Session.swift` serves three bundled assets, checks pairing, and dispatches authenticated requests. There is no file server or generic command endpoint.
+- `HTTP.swift` handles a bounded subset of HTTP/1.1 over TLS. `Session.swift` serves the bundled controller and icon, checks pairing, and dispatches authenticated requests. There is no file server or generic command endpoint.
 - `AgentRunner.swift` launches one installed CLI at a time, writes the task on standard input, and reads the final reply from structured output.
 - `Desktop.swift` uses ScreenCaptureKit and macOS input events. `DesktopTools.swift` exposes five tools over standard input and output to the current CLI. A per-turn local message port hands requests to the app that holds the permissions.
 - `Web/` contains the browser controller. The driver serves it directly.
+
+## Box Buddy artwork
+
+The editable [Box Buddy SVG](../site/obox.svg) is the source for the website logo. The build uses its 1024 × 1024 [PNG export](../Resources/BoxBuddy.png) to create the Mac icon set. The browser controller bundles a 180 × 180 copy in `Web/obox.png`, also used as `site/apple-touch-icon.png`. The menu bar uses a simplified monochrome shape for each sharing state.
 
 ## Manual test with two devices
 

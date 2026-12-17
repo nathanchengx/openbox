@@ -47,6 +47,17 @@ final class SessionTests: XCTestCase {
         XCTAssertThrowsError(try parse(String(repeating: "a", count: 8200)))
     }
 
+    func testControllerServesIconBeforePairing() throws {
+        let runner = AgentRunner(workspace: FileManager.default.temporaryDirectory, searchPaths: [])
+        let host = Session(runner: runner, desktop: Desktop())
+        var response: Response?
+        host.handle(Request(method: "GET", path: "/obox.png", headers: [:], body: Data())) { response = $0 }
+        let icon = try XCTUnwrap(response)
+        XCTAssertEqual(icon.status, 200)
+        XCTAssertEqual(icon.type, "image/png")
+        XCTAssertTrue(icon.data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]))
+    }
+
     func testAuthAndRevocation() throws {
         let runner = AgentRunner(workspace: FileManager.default.temporaryDirectory, searchPaths: [])
         let host = Session(runner: runner, desktop: Desktop())

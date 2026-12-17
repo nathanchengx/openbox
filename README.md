@@ -1,10 +1,12 @@
+<img src="site/obox.svg" alt="Box Buddy" width="80">
+
 # Obox
 
 Give Claude Code or Codex a Mac of its own. Send a task from your phone or laptop, watch the main display, and take over when you need to.
 
 **One menu bar app for macOS. One browser on your network.** No Obox account, hosted relay, or controller install.
 
-[Website](https://obox.dev) · [**Download Obox for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.0/Obox.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.0/Obox.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.0.zip)
+[Website](https://obox.dev) · [**Download Obox for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.1/Obox.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.1/Obox.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.1.zip)
 
 macOS 14+ · Apple silicon and Intel · MIT · Early access
 
@@ -33,7 +35,7 @@ Choose **Agents** on the Mac before starting a session. The browser cannot chang
 
 ## See and control the Mac
 
-Open the box icon in the menu bar. Enable **Share screen** for the main display and grant Screen Recording if prompted. **Allow browser and agent control** additionally requires Accessibility. Close the driver window to resume screen sharing. macOS may ask you to reopen the app after granting permission.
+Click Box Buddy in the menu bar. Enable **Share screen** for the main display and grant Screen Recording if prompted. **Allow browser and agent control** additionally requires Accessibility. Close the driver window to resume screen sharing. macOS may ask you to reopen the app after granting permission.
 
 - Select **Take control** to click, double-click, right-click, scroll or type. On touchscreens, long-press for a right-click and swipe to scroll. Taking control during a task asks you to stop the task first.
 - Choose **Release control** to return to chat. If control is enabled, new agent tasks can request screenshots and mouse or keyboard actions through the built-in MCP tools.
@@ -61,7 +63,7 @@ Obox shows the latest 40 messages in memory and resumes a separate CLI conversat
 
 ## Build and test
 
-Install Xcode Command Line Tools with `xcode-select --install` if needed. Unzip the [source archive](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.0.zip) and double-click **Build Obox.command** to compile and launch it, or use the terminal commands below.
+Install Xcode Command Line Tools with `xcode-select --install` if needed. Unzip the [source archive](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.1.zip) and double-click **Build Obox.command** to compile and launch it, or use the terminal commands below.
 
 The Swift package uses macOS frameworks. Browser assets are plain HTML, CSS and JavaScript. No npm install is required.
 

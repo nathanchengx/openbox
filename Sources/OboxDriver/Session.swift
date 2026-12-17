@@ -119,7 +119,7 @@ final class Session {
     private static let assets: [String: Response] = {
         var result = [String: Response]()
         let files = ["index.html": "text/html; charset=utf-8", "app.js": "text/javascript; charset=utf-8",
-                     "app.css": "text/css; charset=utf-8"]
+                     "app.css": "text/css; charset=utf-8", "obox.png": "image/png"]
         for (file, type) in files {
             let appResource = Bundle.main.url(forResource: file, withExtension: nil, subdirectory: "Web")
             guard let url = appResource ?? Bundle.module.url(forResource: file, withExtension: nil, subdirectory: "Web"),
