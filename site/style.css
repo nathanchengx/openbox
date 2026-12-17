@@ -48,7 +48,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 
 .hero { display: grid; grid-template-columns: 50% 50%; align-items: center; padding: 14px 0 30px; }
 h1 {
-  font-size: min(5.22vw, 70px);
+  font-size: min(4.85vw, 64px);
   line-height: 1.04;
   font-weight: 610;
   letter-spacing: -.056em;
@@ -162,7 +162,7 @@ summary { font-size: 14px; letter-spacing: -.015em; }
 @media (max-width: 850px) {
   :root { --pad: 6vw; }
   .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: clamp(20px, 4.8svh, 46px); padding: 34px 0 20px; align-content: center; }
-  h1 { font-size: min(10.45vw, 68px); }
+  h1 { font-size: min(10vw, 64px); }
   .intro p { font-size: clamp(16px, 3.9vw, 19px); margin: 19px auto 0; line-height: 1.5; }
   .actions { margin-top: 24px; justify-content: center; gap: 24px; }
   .actions a { min-height: 48px; font-size: 15px; }
@@ -237,7 +237,7 @@ summary { font-size: 14px; letter-spacing: -.015em; }
   :root { --pad: 4vw; }
   .topbar { height: 54px; }
   .hero { grid-template-columns: 55% 45%; text-align: left; gap: 0; padding: 6px 0; }
-  h1 { font-size: min(6vw, 11svh); }
+  h1 { font-size: min(5.65vw, 10svh); }
   .intro p { font-size: 14px; margin: 10px 0; line-height: 1.4; }
   .actions { justify-content: flex-start; gap: 12px; margin-top: 12px; }
   .actions a { font-size: 13px; min-height: 42px; gap: 6px; }
