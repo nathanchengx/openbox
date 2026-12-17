@@ -27,9 +27,5 @@ rm -rf 'dist/Obox Driver.app'
 ditto "$app" 'dist/Obox Driver.app'
 echo "Built dist/Obox Driver.app"
 if [[ "${1:-}" == "--dmg" ]]; then
-    mkdir "$tmp/install"
-    mv "$app" "$tmp/install/"
-    ln -s /Applications "$tmp/install/Applications"
-    hdiutil create -volname "Obox" -srcfolder "$tmp/install" -ov -format UDZO dist/Obox.dmg
-    (cd dist && shasum -a 256 Obox.dmg > Obox.dmg.sha256)
+    ./scripts/package.sh 'dist/Obox Driver.app'
 fi

@@ -6,7 +6,7 @@ Give Claude Code or Codex a Mac of its own. Send a task from your phone or lapto
 
 **One menu bar app for macOS. One browser on your network.** No Obox account, hosted relay, or controller install.
 
-[Website](https://obox.dev) · [**Download Obox for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.1/Obox.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.1/Obox.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.1.zip)
+[Website](https://obox.dev) · [**Download Obox for Mac**](https://github.com/nathanchengx/obox/releases/download/v0.1.2/Obox.dmg) · [Checksum](https://github.com/nathanchengx/obox/releases/download/v0.1.2/Obox.dmg.sha256) · [Source](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.2.zip)
 
 macOS 14+ · Apple silicon and Intel · MIT · Early access
 
@@ -18,7 +18,7 @@ macOS 14+ · Apple silicon and Intel · MIT · Early access
 
 Use a Mac on a trusted network. The other device only needs a modern browser. No phone app or GitHub login is required for the direct download.
 
-1. **Install the driver.** Open the disk image and drag **Obox Driver** into Applications. This preview uses an ad hoc signature and is not notarized by Apple. If macOS blocks the download, [build from source](#build-and-test) instead.
+1. **Install the driver.** Open the disk image and drag **Obox Driver** into Applications. The app is Developer ID signed and notarized by Apple. If you have an earlier preview, quit it and replace it with this version.
 2. **Start sharing.** Choose a project folder and network address. Select **Start sharing**. To try it on one computer, pick **This Mac only**.
 3. **Pair a browser.** On the same network, scan the QR code or open the displayed HTTPS address and enter the six digits. On first connection, check the self-signed certificate as described below.
 4. **Send a task.** Choose an agent and try “Summarize this project and tell me how to run its tests.” You can close the tab and return to the same session while sharing stays on.
@@ -63,7 +63,7 @@ Obox shows the latest 40 messages in memory and resumes a separate CLI conversat
 
 ## Build and test
 
-Install Xcode Command Line Tools with `xcode-select --install` if needed. Unzip the [source archive](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.1.zip) and double-click **Build Obox.command** to compile and launch it, or use the terminal commands below.
+Install Xcode Command Line Tools with `xcode-select --install` if needed. Unzip the [source archive](https://github.com/nathanchengx/obox/archive/refs/tags/v0.1.2.zip) and double-click **Build Obox.command** to compile and launch it, or use the terminal commands below.
 
 The Swift package uses macOS frameworks. Browser assets are plain HTML, CSS and JavaScript. No npm install is required.
 
@@ -78,6 +78,8 @@ open "dist/Obox Driver.app"
 To create a universal image with a compatible Xcode toolchain, run `OBOX_UNIVERSAL=1 ./scripts/build.sh --dmg`. Find the image and checksum in `dist/`. To verify a downloaded build, put the image and checksum in the same directory and run `shasum -a 256 -c Obox.dmg.sha256` there.
 
 Tests use temporary directories, local CLI doubles and a loopback HTTPS server. They require no AI accounts or active screen capture. See [testing and troubleshooting](docs/guide.md) for manual checks and project structure.
+
+To publish a signed and notarized build, follow the [release guide](docs/releasing.md).
 
 ## License
 
